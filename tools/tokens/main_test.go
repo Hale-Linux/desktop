@@ -2,7 +2,9 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -23,9 +25,9 @@ func TestShippedTokens(t *testing.T) {
 	}
 }
 
-// The copy in this repository must not drift away from the original next door.
+// The copy in this repository must not drift away from the original next door, or in HALE_BRAND.
 func TestSameAsBrand(t *testing.T) {
-	brand, err := os.ReadFile("../../../brand/tokens.json")
+	brand, err := os.ReadFile(filepath.Join(cmp.Or(os.Getenv("HALE_BRAND"), "../../../brand"), "tokens.json"))
 	if err != nil {
 		t.Skip("the brand repository is not next to this one")
 	}
