@@ -9,7 +9,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-for file in $(find plasmoids wallpapers tabbox layout -name metadata.json); do
+for file in $(find plasmoids wallpapers layout -name metadata.json); do
     python3 -I - "$file" <<'PY'
 import json, os, sys
 path = sys.argv[1]

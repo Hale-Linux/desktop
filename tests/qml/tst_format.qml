@@ -1,0 +1,115 @@
+import QtTest
+import org.halelinux.desktop as Hale
+
+TestCase {
+    name: "Format"
+
+    function test_days() {
+        const at = (y, m, d, h) => new Date(y, m, d, h).getTime();
+        compare(Hale.Format.daysBetween(at(2026, 11, 23, 23), at(2026, 11, 24, 1)), 1);
+        compare(Hale.Format.daysBetween(at(2026, 11, 24, 1), at(2026, 11, 24, 23)), 0);
+        compare(Hale.Format.daysBetween(at(2026, 11, 31, 12), at(2027, 0, 2, 12)), 2);
+        compare(Hale.Format.dayOf(at(2026, 11, 24, 17)), at(2026, 11, 24, 0));
+    }
+
+    function test_weeks() {
+        // December 2026 begins on a Tuesday
+        const monday = Hale.Format.weeks(2026, 11, 1), sunday = Hale.Format.weeks(2026, 11, 0);
+        compare(monday.length, 5);
+        compare(monday[0].join(), "0,1,2,3,4,5,6");
+        compare(monday[4].join(), "28,29,30,31,0,0,0");
+        compare(sunday[0].join(), "0,0,1,2,3,4,5");
+        compare(Hale.Format.weeks(2027, 1, 1).length, 4); // February 2027 fills four weeks exactly
+        const days = Hale.Format.weeks(2028, 1, 1).reduce((all, row) => all.concat(row), []).filter(day => day > 0);
+        compare(days.length, 29);
+    }
+
+    function test_dayMonthPattern_data() {
+        return [
+            { tag: "tr", long: "d MMMM yyyy dddd", want: "d MMMM" },
+            { tag: "en_US", long: "dddd, MMMM d, yyyy", want: "MMMM d" },
+            { tag: "quoted", long: "dddd, d 'de' MMMM 'de' yyyy", want: "d MMMM" }
+        ];
+    }
+    function test_dayMonthPattern(row) {
+        compare(Hale.Format.dayMonthPattern(row.long), row.want);
+    }
+
+    function test_sentence_data() {
+        return [
+            { tag: "one word", text: "dolphin", want: false },
+            { tag: "two words", text: "sistem ayarları", want: false },
+            { tag: "three words", text: "bana belgeleri bul", want: true },
+            { tag: "question", text: "hava nasıl?", want: true },
+            { tag: "only the mark", text: "?", want: false },
+            { tag: "spaces", text: "   iki   kelime  ", want: false },
+            { tag: "nothing", text: "", want: false }
+        ];
+    }
+    function test_sentence(row) {
+        compare(Hale.Format.isSentence(row.text), row.want);
+    }
+
+    function test_names() {
+        verify(Hale.Format.namesApplication("ışık", "Işık Ayarı"));
+        verify(Hale.Format.namesApplication("isik", "Işık Ayarı"));
+        verify(Hale.Format.namesApplication("AYAR", "Sistem Ayarları"));
+        verify(Hale.Format.namesApplication("kesfet", "Keşfet"));
+        verify(!Hale.Format.namesApplication("ayar", "Hesaplayıcı"));
+        verify(!Hale.Format.namesApplication("", "Dolphin"));
+    }
+
+    // What Enter does before anybody touched the arrow keys.
+    function test_firstMark_data() {
+        return [
+            { tag: "an application", typed: "dol", count: 4, first: "Dolphin", want: 0 },
+            { tag: "a sentence", typed: "wifi sürekli kopuyor", count: 3, first: "", want: 3 },
+            { tag: "a question", typed: "kaç dosya?", count: 2, first: "Dosya Arama", want: 2 },
+            { tag: "a long name of an application", typed: "kde bölüntü yöneticisi", count: 2, first: "KDE Bölüntü Yöneticisi", want: 0 },
+            { tag: "a file", typed: "aidat dekontu", count: 1, first: "", want: 0 },
+            { tag: "nothing found", typed: "qwx", count: 0, first: "", want: 0 }
+        ];
+    }
+    function test_firstMark(row) {
+        compare(Hale.Format.firstMark(row.typed, row.count, row.first), row.want);
+    }
+
+    // Three columns: two rows of applications, a request over the whole width, a row of words.
+    readonly property var boxes: [
+        Qt.rect(176, 0, 180, 40), Qt.rect(356, 0, 180, 40), Qt.rect(536, 0, 180, 40),
+        Qt.rect(176, 40, 180, 40), Qt.rect(356, 40, 180, 40),
+        Qt.rect(0, 100, 716, 40),
+        Qt.rect(0, 345, 134, 27), Qt.rect(158, 345, 50, 27), Qt.rect(546, 345, 40, 27), Qt.rect(610, 345, 106, 27)
+    ]
+    function test_nearest_data() {
+        return [
+            { tag: "right", from: 0, dx: 1, dy: 0, want: 1 },
+            { tag: "right at the end of a row", from: 2, dx: 1, dy: 0, want: 3 },
+            { tag: "left at the start of a row", from: 3, dx: -1, dy: 0, want: 2 },
+            { tag: "down", from: 1, dx: 0, dy: 1, want: 4 },
+            { tag: "down to a shorter row", from: 2, dx: 0, dy: 1, want: 4 },
+            { tag: "down to the wide row", from: 4, dx: 0, dy: 1, want: 5 },
+            { tag: "down to the words", from: 5, dx: 0, dy: 1, want: 6 },
+            { tag: "up from the words", from: 9, dx: 0, dy: -1, want: 5 },
+            { tag: "up at the top", from: 1, dx: 0, dy: -1, want: -1 },
+            { tag: "left at the very start", from: 0, dx: -1, dy: 0, want: -1 },
+            { tag: "right at the very end", from: 9, dx: 1, dy: 0, want: -1 }
+        ];
+    }
+    function test_nearest(row) {
+        compare(Hale.Format.nearest(boxes, boxes[row.from], row.dx, row.dy), row.want);
+    }
+    function test_nearestFromOutside() {
+        compare(Hale.Format.nearest(boxes, Qt.rect(0, 1400, 1, 1), 0, -1), 6);
+        compare(Hale.Format.nearest(boxes, Qt.rect(0, -1000, 1, 1), 0, 1), 0);
+        compare(Hale.Format.nearest([], Qt.rect(0, 0, 1, 1), 0, 1), -1);
+    }
+
+    function test_parse() {
+        compare(Hale.Format.parse('{"a":1}', {}).a, 1);
+        compare(Hale.Format.parse('[1,2]', []).length, 2);
+        compare(JSON.stringify(Hale.Format.parse('[1,2]', {})), "{}");
+        compare(JSON.stringify(Hale.Format.parse('null', {})), "{}");
+        compare(Hale.Format.parse('{broken', []).length, 0);
+    }
+}
