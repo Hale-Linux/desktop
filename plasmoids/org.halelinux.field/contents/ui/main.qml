@@ -21,11 +21,22 @@ PlasmoidItem {
     preferredRepresentation: fullRepresentation
     Plasmoid.icon: "search"
 
-    function toggle(): void {
-        if (!field) {
+    function prepare(): void {
+        if (!field && fullRepresentationItem) {
             field = sheet.createObject(root) as Field;
         }
-        field.toggle();
+    }
+
+    function toggle(): void {
+        prepare();
+        field?.toggle();
+    }
+
+    // Built once the desktop is quiet, so that the first press of the key is as fast as the next.
+    Timer {
+        interval: 4000
+        running: true
+        onTriggered: root.prepare()
     }
 
     Plasmoid.onActivated: toggle()
@@ -61,7 +72,8 @@ PlasmoidItem {
     fullRepresentation: Rest {
         tasks: windows
         room: root.room
-        open: root.field?.wanted ?? false
+        // The sheet draws the same line while it is on the screen.
+        opacity: (root.field?.rise ?? 0) > 0 ? 0 : 1
         onActivated: root.toggle()
     }
 
@@ -70,6 +82,7 @@ PlasmoidItem {
         Field {
             applet: root
             tasks: windows
+            rest: root.fullRepresentationItem
             area: Plasmoid.containment.screenGeometry
         }
     }

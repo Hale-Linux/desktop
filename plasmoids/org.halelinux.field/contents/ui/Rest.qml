@@ -12,7 +12,6 @@ Item {
 
     required property TaskManager.TasksModel tasks
     property real room: 0
-    property bool open: false
     signal activated
 
     readonly property int inset: 48
