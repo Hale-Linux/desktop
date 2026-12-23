@@ -19,6 +19,9 @@ PlasmaCore.Dialog {
     property real paperWidth: 520
     // from the line up
     property real paperHeight: 480
+    // The most the paper will reach while it is open. The window gets this size once: resizing it
+    // together with the paper would make its foot tremble.
+    property real reach: paperHeight
     property real rise: 0
     property bool wanted: false
 
@@ -28,13 +31,18 @@ PlasmaCore.Dialog {
     property alias foot: feet.data
 
     readonly property bool middle: stand === Sheet.Stand.Middle
-    readonly property int shade: 40
+    readonly property int shade: Math.max(0, Math.min(40, middle ? Math.floor((area.width - paperWidth) / 2) : 40))
     // what the strip draws of the paper
     readonly property int stripPart: middle ? 0 : Look.stripHeight - Look.below
     readonly property real tallest: area.height - Look.below - shade
 
+    // the height it has now, on its way to paperHeight
+    readonly property real standing: Math.min(paperHeight, tallest)
+
     signal opened
     signal closed
+    // Keys nobody inside wanted. Escape closes the sheet unless a handler accepts it.
+    signal keyPressed(var event)
 
     function open(): void {
         if (wanted) {
@@ -107,7 +115,16 @@ PlasmaCore.Dialog {
         id: board
 
         width: Math.round(sheet.paperWidth) + (sheet.middle ? 2 * sheet.shade : sheet.shade)
-        height: Math.round(Math.min(sheet.paperHeight, sheet.tallest)) - sheet.stripPart + sheet.shade
+        height: Math.round(Math.min(Math.max(sheet.reach, sheet.paperHeight), sheet.tallest)) - sheet.stripPart + sheet.shade
+        focus: true
+        Keys.onPressed: event => {
+            event.accepted = false;
+            sheet.keyPressed(event);
+            if (!event.accepted && event.key === Qt.Key_Escape) {
+                event.accepted = true;
+                sheet.close();
+            }
+        }
 
         // Beside the paper is outside.
         MouseArea {
@@ -118,12 +135,17 @@ PlasmaCore.Dialog {
         Item {
             id: paper
 
-            readonly property real full: board.height - sheet.shade + sheet.stripPart
+            property real full: Math.round(sheet.standing)
 
             x: sheet.stand === Sheet.Stand.Left ? 0 : sheet.shade
             y: board.height + sheet.stripPart - Math.round(full * sheet.rise)
             width: Math.round(sheet.paperWidth)
             height: full
+
+            Behavior on full {
+                enabled: !Look.still && sheet.rise === 1
+                NumberAnimation { duration: Look.quick; easing.type: Easing.OutCubic }
+            }
 
             SheetPaper {
                 anchors.fill: parent

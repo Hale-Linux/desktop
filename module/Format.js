@@ -72,26 +72,6 @@ function firstMark(typed, count, first) {
     return isSentence(typed) ? count : 0;
 }
 
-// Answers may come from the network. Pictures would be fetched without asking and HTML could draw
-// anything, so both lose their meaning; headings would be larger than the page they are on.
-function safeMarkdown(text) {
-    let inCode = false;
-    return String(text).split("\n").map(line => {
-        if (/^\s*(```|~~~)/.test(line)) {
-            inCode = !inCode;
-            return line;
-        }
-        if (inCode) {
-            return line;
-        }
-        return line
-            .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
-            .replace(/!\[([^\]]*)\]\[[^\]]*\]/g, "$1")
-            .replace(/</g, "&lt;")
-            .replace(/^\s{0,3}#{1,6}\s+(.*?)\s*#*\s*$/, "**$1**");
-    }).join("\n");
-}
-
 function isSafeLink(link) {
     return /^(https?:\/\/|mailto:)/i.test(String(link));
 }
@@ -105,4 +85,33 @@ function parse(text, otherwise) {
     } catch (e) {
         return otherwise;
     }
+}
+
+// Where an arrow key goes from the box `from`, all boxes being {x, y, width, height}: the nearest row
+// in that direction and in it the nearest place; at the end of a row on to the next one. -1 for
+// nowhere. dx and dy are -1, 0 or 1.
+function nearest(boxes, from, dx, dy) {
+    const middle = box => box.y + box.height / 2;
+    const pick = (wanted, cost) => boxes.reduce((best, box, i) =>
+        wanted(box) && (best < 0 || cost(box) < cost(boxes[best])) ? i : best, -1);
+    const sameRow = box => Math.abs(middle(box) - middle(from)) < Math.min(box.height, from.height) / 2;
+    if (dy !== 0) {
+        const way = box => (middle(box) - middle(from)) * dy;
+        const first = pick(box => !sameRow(box) && way(box) > 0, way);
+        if (first < 0) {
+            return -1;
+        }
+        const row = way(boxes[first]) + Math.min(boxes[first].height, from.height) / 2;
+        return pick(box => !sameRow(box) && way(box) > 0 && way(box) < row, box => Math.abs(box.x - from.x));
+    }
+    const along = pick(box => sameRow(box) && (box.x - from.x) * dx > 0, box => (box.x - from.x) * dx);
+    if (along >= 0) {
+        return along;
+    }
+    const next = nearest(boxes, from, 0, dx);
+    if (next < 0) {
+        return -1;
+    }
+    const row = boxes[next];
+    return pick(box => Math.abs(middle(box) - middle(row)) < box.height / 2, box => box.x * dx);
 }

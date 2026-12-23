@@ -3,6 +3,7 @@ singleton Look 1.0 Look.qml
 singleton Words 1.0 Words.qml
 singleton Session 1.0 Session.qml
 AppMark 1.0 AppMark.qml
+Block 1.0 Block.qml
 Copy 1.0 Copy.qml
 Glyph 1.0 Glyph.qml
 Heading 1.0 Heading.qml
@@ -15,3 +16,5 @@ Sheet 1.0 Sheet.qml
 SheetPaper 1.0 SheetPaper.qml
 TextAction 1.0 TextAction.qml
 Format 1.0 Format.js
+Marks 1.0 Marks.js
+RingPath 1.0 RingPath.js

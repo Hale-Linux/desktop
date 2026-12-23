@@ -61,6 +61,12 @@ QtObject {
     readonly property string open: say("Aç", "Open")
     readonly property string ask: say("İste", "Ask")
     readonly property string copy: say("Kopyala", "Copy")
+    readonly property string doIt: say("Yap", "Do it")
+    readonly property string show: say("Göster", "Show")
+    readonly property string enter: "Enter"
+    readonly property string searching: say("Aranıyor", "Searching")
+    readonly property string memoBusy: say("Memo şu an başka bir iş yapıyor", "Memo is busy with something else")
+    readonly property string toMemo: say("Ona dön", "Go to it")
     readonly property string nothing: say("Bu adla bir uygulama ya da dosya yok.", "No app or file has this name.")
 
     // applications
@@ -83,18 +89,28 @@ QtObject {
     readonly property string giveUp: say("Vazgeç", "Cancel")
     readonly property string inMemo: say("Memo’da aç", "Open in Memo")
     readonly property string thinking: say("Düşünüyor", "Thinking")
-    readonly property string sending: say("Memo’ya iletiliyor", "Passing it to Memo")
+
+    // what became of the last request
+    function outcome(state: string): string {
+        return state === "done" ? say("Bitti", "Done")
+            : state === "failed" ? say("Olmadı", "Didn’t work")
+            : state === "cancelled" ? say("Durduruldu", "Stopped") : "";
+    }
+
     readonly property string proposal: say("Memo bir şey yapmak için onayını istiyor", "Memo needs your approval to go on")
     readonly property string approveOn: say("Sistem ekranında onayla", "Approve on the system screen")
     readonly property string openApproval: say("Ekranı aç", "Open the screen")
-    readonly property string noAnswer: say("Memo yanıt vermedi. Birazdan yeniden dene.", "Memo did not answer. Try again in a moment.")
+    readonly property string allow: say("İzin ver", "Allow")
+    readonly property string next: say("Başka bir şey iste", "Ask for something else")
+    readonly property string notPassed: say("Memo’ya iletilemedi. Birazdan yeniden dene.", "This did not reach Memo. Try again in a moment.")
 
     // Memo is missing
     readonly property string setUp: say("Memo’yu kur", "Set up Memo")
     readonly property string setUpTitle: say("Memo henüz kurulmadı", "Memo is not set up yet")
     readonly property string setUpText: say("Kurulunca buraya yazdıklarını anlayıp yapar: ayarları değiştirir, dosyaları düzenler, soruları yanıtlar. Ücretsiz kullanabilir, kendi anahtarını girebilir ya da yalnızca bu bilgisayarda çalışan bir model seçebilirsin.",
         "Once it is, it understands what you write here and does it: changes settings, sorts files, answers questions. You can use it for free, bring your own key, or choose a model that runs only on this computer.")
-    readonly property string setUpShort: say("Memo henüz kurulmadı, yazdıkların yalnızca uygulama ve dosyalarda aranır.", "Memo is not set up yet, so this only searches apps and files.")
+    readonly property string setUpShort: say("Henüz kurulmadı. Kurunca yazdıklarını anlayıp yapar.", "Not set up yet. Once it is, it does what you write.")
+    readonly property string absentShort: say("Şu an çalışmıyor. Uygulamalar ve dosyalar her zamanki gibi açılır.", "Not running. Apps and files open as usual.")
     readonly property string absentTitle: say("Memo şu an çalışmıyor", "Memo is not running")
     readonly property string absentText: say("Uygulama açmak ve dosya bulmak her zamanki gibi sürüyor. Memo birazdan kendiliğinden döner; dönmezse bilgisayarı yeniden başlat.",
         "Opening apps and finding files still works. Memo should return by itself in a moment; if it does not, restart the computer.")
@@ -112,7 +128,9 @@ QtObject {
     readonly property string flowAbsent: say("Akış şu an okunamıyor", "The activity cannot be read right now")
     readonly property string flowAbsentText: say("Kaydı tutan bölüm yanıt vermiyor. Olanlar yine de kaydediliyor; sürerse bilgisayarı yeniden başlat.",
         "The part that keeps the record does not answer. Things are still being recorded; if this lasts, restart the computer.")
-    readonly property string notUndone: say("Geri alınamadı", "Could not be undone")
+    readonly property string notUndone: say("Geri alınamadı.", "Could not be undone.")
+    readonly property string notRetried: say("Yeniden denenemedi.", "Could not try again.")
+    readonly property string asBefore: say("Bir şey değişmedi, birazdan yeniden dene.", "Nothing changed, try again in a moment.")
     readonly property string today: say("Bugün", "Today")
     readonly property string yesterday: say("Dün", "Yesterday")
 

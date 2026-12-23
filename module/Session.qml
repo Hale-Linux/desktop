@@ -36,6 +36,9 @@ Item {
     readonly property int pending: number("Pending")
     readonly property string mood: text("Mood") === "day" ? "day" : text("Mood") === "night" ? "night" : ""
 
+    // It can be asked, even while it sleeps: asking starts it.
+    readonly property bool able: configured && phase !== "off"
+
     // The running or last request, as contract 4 describes it; {} when there is none. Kept up to
     // date only while somebody is looking.
     property var current: ({})
@@ -53,6 +56,7 @@ Item {
         lookers = Math.max(0, lookers - 1);
     }
 
+    // `failed` gets the name of the error, without the part all of them share.
     function ask(question: string, failed: var): void {
         const asked = question.trim();
         current = { id: "", ask: asked, state: "working", answer: "", steps: [] };
@@ -71,8 +75,21 @@ Item {
         call("Cancel", "(s)", [new DBus.string(id)], () => fetch.restart(), () => fetch.restart());
     }
 
+    // Taking something back can itself need approval; then the stream shows how it goes on.
     function undo(event: string, done: var, failed: var): void {
-        call("Undo", "(s)", [new DBus.string(event)], done, failed);
+        call("Undo", "(s)", [new DBus.string(event)], json => {
+            const status = String(Format.parse(json, {}).status ?? "ok");
+            if (["ok", "running", "pending_approval"].includes(status)) {
+                done?.(status);
+            } else {
+                failed?.(status);
+            }
+        }, failed);
+    }
+
+    // The answer to a question Memo asks inside the session.
+    function decide(id: string, allow: bool): void {
+        call("Decide", "(sb)", [new DBus.string(id), new DBus.bool(allow)], () => fetch.restart(), () => fetch.restart());
     }
 
     function retry(event: string, failed: var): void {
@@ -119,7 +136,7 @@ Item {
             message.arguments = args;
         }
         DBus.SessionBus.asyncCall(message, reply => done?.(plain(reply.value)),
-            reply => failed?.(String(reply.error.message)));
+            reply => failed?.(String(reply.error.name).replace(/^.*\./, "")));
     }
 
     // What was read arrives wrapped in a type of D-Bus, what changed later arrives without.

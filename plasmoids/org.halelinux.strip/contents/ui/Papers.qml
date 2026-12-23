@@ -37,7 +37,7 @@ Item {
                 x: end.atLeft ? 0 : end.width - width
                 y: end.height - height
                 width: end.sheet ? Math.round(end.sheet.paperWidth) : 0
-                height: end.sheet ? Math.round(end.sheet.paperHeight * end.sheet.rise) : 0
+                height: end.sheet ? Math.round(end.sheet.standing * end.sheet.rise) : 0
                 leftEdge: !end.atLeft
                 rightEdge: end.atLeft
             }

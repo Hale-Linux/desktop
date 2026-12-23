@@ -12,7 +12,7 @@ Item {
     property string day: ""
     property bool first: false
     property bool marked: false
-    // what became of a click: "undoing", or the reason why it did not work
+    // what became of a click: "undoing", "not undone" or "not retried"
     property string answer: ""
 
     readonly property string outcome: String(event.state ?? "done")
@@ -43,11 +43,12 @@ Item {
             Hale.Session.openApproval();
             break;
         case "retry":
-            Hale.Session.retry(event.id, reason => entry.answer = reason);
+            answer = "";
+            Hale.Session.retry(event.id, () => entry.answer = "not retried");
             break;
         case "undo":
             answer = "undoing";
-            Hale.Session.undo(event.id, () => {}, reason => entry.answer = reason);
+            Hale.Session.undo(event.id, () => entry.answer = "", () => entry.answer = "not undone");
             break;
         }
     }
@@ -136,8 +137,8 @@ Item {
     function said(): string {
         const plain = text => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, " ");
         const red = text => "<font color='" + Hale.Look.red + "'>" + plain(text) + "</font>";
-        if (answer !== "" && answer !== "undoing") {
-            return red(Hale.Words.notUndone + ".") + " " + plain(answer);
+        if (answer.startsWith("not")) {
+            return red(answer === "not undone" ? Hale.Words.notUndone : Hale.Words.notRetried) + " " + plain(Hale.Words.asBefore);
         }
         switch (outcome) {
         case "running":

@@ -9,6 +9,7 @@ Flickable {
     default property alias column: holder.data
     property bool atEnd: contentY >= contentHeight - height - 4
 
+    implicitHeight: contentHeight
     contentWidth: width
     contentHeight: holder.childrenRect.height
     boundsBehavior: Flickable.StopAtBounds
@@ -18,10 +19,11 @@ Flickable {
 
     function show(item: Item): void {
         const top = item.mapToItem(holder, 0, 0).y;
+        const most = Math.max(0, contentHeight - height);
         if (top < contentY) {
-            contentY = Math.max(0, top);
+            contentY = Math.min(most, Math.max(0, top));
         } else if (top + item.height > contentY + height) {
-            contentY = Math.min(contentHeight - height, top + item.height - height);
+            contentY = Math.min(most, top + item.height - height);
         }
     }
 
