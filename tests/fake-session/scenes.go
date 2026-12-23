@@ -5,63 +5,96 @@ import (
 	"time"
 )
 
-var scenes = map[string]func(*stage){
-	"idle":  func(*stage) {},
-	"empty": func(s *stage) { s.events = nil },
-	"unconfigured": func(s *stage) {
-		s.state, s.ready, s.configured = "off", false, false
-		s.word = both{"Kurulmadı", "Not set up"}
-	},
-	"off": func(s *stage) {
-		s.state, s.ready = "off", false
-		s.word = both{"Çalışmıyor", "Not running"}
-	},
-	"working": func(s *stage) {
-		s.state, s.word = "working", both{"Bakıyor", "Looking"}
-		s.detail = both{"çevredeki ağlara", "at the networks nearby"}
-		s.step, s.steps, s.since = 4, 5, time.Now().UnixMilli()
-		s.current = wifi(s.lang, 3)
-	},
-	"waiting": func(s *stage) {
-		s.state, s.word = "waiting", both{"Onayını bekliyor", "Waiting for you"}
-		s.pending = 1
-		s.current = wifi(s.lang, 4)
-		s.current.State = "waiting"
-		s.current.Pending = &proposal{
-			ID:    "P1",
-			Title: both{"Memo, kartın güç tasarrufunu kapatmayı öneriyor", "Memo suggests turning off the card’s power saving"}.in(s.lang),
-			Text: both{"Bir ayar dosyası eklenir, bağlantı birkaç saniye kesilip geri gelir. Pil biraz daha çabuk biter. Sonradan geri alınabilir.",
-				"One settings file is added and the connection drops for a few seconds. The battery drains a little faster. It can be undone later."}.in(s.lang),
-		}
-	},
-	"done": func(s *stage) {
-		s.since = time.Now().Add(-time.Minute).UnixMilli()
-		s.current = wifi(s.lang, 4)
-		s.current.State = "done"
-		s.current.Answer = both{
-			"Kartın güç tasarrufunu kapattım. **O zamandan beri kopmadı**, sinyal −48 dBm.\n\nPil akşama kadar biraz daha çabuk bitebilir. Yolculukta `Pil tasarrufu` açılırsa ayar kendiliğinden geri gelir.",
-			"I turned off the card’s power saving. **It has not dropped since**, the signal is −48 dBm.\n\nThe battery may drain a little faster. When `Power saver` is on, the setting returns by itself."}.in(s.lang)
-		s.events = append([]event{{ID: "E0", Time: time.Now().UnixMilli(), Actor: "memo", UID: 1000, Tool: "sys_network_security", Action: "powersave",
-			Title:  both{"Kablosuz kartın güç tasarrufu kapatıldı", "Power saving of the wireless card turned off"},
-			Detail: both{"Onayınla yapıldı.", "Done with your approval."}, State: "done", Undo: "yes"}}, s.events...)
-	},
-	"answer": func(s *stage) {
-		s.since = time.Now().Add(-time.Minute).UnixMilli()
-		s.current = &request{ID: "R7", Ask: both{"yarın hava nasıl olacak?", "what will the weather be tomorrow?"}.in(s.lang), State: "done",
-			Steps: []step{{Name: both{"Hava durumuna baktı", "Checked the weather"}.in(s.lang), Found: both{"İstanbul, 25 Aralık", "Istanbul, 25 December"}.in(s.lang), State: "done"}},
-			Answer: both{"Yarın İstanbul’da **parçalı bulutlu**, en yüksek 11°, en düşük 6°.\n\n- Sabah sis olabilir, 10.00’a doğru açılır.\n- Akşam lodos 40 km/sa hıza çıkar.\n- Yağmur beklenmiyor.",
-				"Tomorrow in Istanbul: **partly cloudy**, high 11°, low 6°.\n\n- Fog in the morning, clearing by 10.\n- Southerly wind up to 40 km/h in the evening.\n- No rain expected."}.in(s.lang)}
-	},
-	"failed": func(s *stage) {
-		s.state, s.word = "failed", both{"Olmadı", "Didn’t work"}
-		s.detail = both{"yazıcı ağda görünmüyor", "the printer is not on the network"}
-		s.current = &request{ID: "R5", Ask: both{"yazıcıyı ekle", "add the printer"}.in(s.lang), State: "failed",
-			Steps: []step{
-				{Name: both{"Ağı taradı", "Scanned the network"}.in(s.lang), Found: both{"6 aygıt var, yazıcı yok.", "6 devices, no printer."}.in(s.lang), State: "done"},
-				{Name: both{"Yazıcıyı aradı", "Looked for it"}.in(s.lang), Found: both{"Son bilinen adresinde yanıt yok.", "No reply at its last address."}.in(s.lang), State: "failed"}},
-			Answer: both{"Yazıcı ağda görünmüyor, hiçbir şey değişmedi. Açık olduğundan ve aynı ağa bağlı olduğundan emin olup yeniden dene.",
-				"The printer is not on the network, so nothing changed. Make sure that it is on and on the same network, then try again."}.in(s.lang)}
-	},
+var scenes map[string]func(*stage)
+
+func init() {
+	scenes = map[string]func(*stage){
+		"idle":  func(*stage) {},
+		"empty": func(s *stage) { s.events = nil },
+		"unconfigured": func(s *stage) {
+			s.state, s.ready, s.configured = "off", false, false
+			s.word, s.detail = both{"Kapalı", "Off"}, both{"Yardımcının ayarı yapılmadı", "The assistant is not set up yet"}
+		},
+		"off": func(s *stage) {
+			s.state, s.ready = "off", false
+			s.word, s.detail = both{"Kapalı", "Off"}, both{"Yardımcı kurulu değil", "The assistant is not installed"}
+		},
+		"working": func(s *stage) {
+			s.state, s.word = "working", both{"Bakıyor", "Looking"}
+			s.detail = both{"çevredeki ağlara", "at the networks nearby"}
+			s.step, s.steps, s.since = 4, 5, time.Now().UnixMilli()
+			s.current = wifi(s.lang, 3)
+		},
+		"stopped": func(s *stage) {
+			s.current = wifi(s.lang, 2)
+			s.current.State, s.current.Steps[2].State = "cancelled", "done"
+			s.current.Answer = both{"Durduruldu", "Stopped"}.in(s.lang)
+		},
+		// a question that is answered inside the session, not on the screen of the system
+		"asking": func(s *stage) {
+			s.state, s.word = "waiting", both{"Onayını bekliyor", "Waiting for you"}
+			s.current = &request{ID: "R8", Ask: both{"indirilenlerdeki eski kurulum dosyalarını sil", "delete the old installers in downloads"}.in(s.lang), State: "waiting",
+				Steps: []step{{Name: both{"Klasöre baktı", "Looked in a folder"}.in(s.lang), Found: both{"14 kurulum dosyası var, en eskisi geçen yıldan.", "14 installers, the oldest from last year."}.in(s.lang), State: "done"}},
+				Pending: &proposal{ID: "P2", Title: both{"14 dosya çöp kutusuna taşınsın mı?", "Move 14 files to the trash?"}.in(s.lang),
+					Text: both{"Toplam 2,1 GB. Çöp kutusunu boşaltana kadar geri alabilirsin.", "2.1 GB in all. You can get them back until you empty the trash."}.in(s.lang)}}
+		},
+		"allowed": func(s *stage) {
+			scenes["asking"](s)
+			s.state, s.word = "idle", both{"Hazır", "Ready"}
+			s.current.State, s.current.Pending = "done", nil
+			s.current.Steps = append(s.current.Steps, step{Name: both{"Dosyaları taşıdı", "Moved the files"}.in(s.lang), Found: both{"14 dosya çöp kutusunda.", "14 files are in the trash."}.in(s.lang), State: "done"})
+			s.current.Answer = both{"Eski kurulum dosyalarını çöp kutusuna taşıdım, 2,1 GB yer açıldı.", "I moved the old installers to the trash, that frees 2.1 GB."}.in(s.lang)
+		},
+		"waiting": func(s *stage) {
+			s.state, s.word = "waiting", both{"Onayını bekliyor", "Waiting for you"}
+			s.pending = 1
+			s.current = wifi(s.lang, 4)
+			s.current.State = "waiting"
+			s.current.Pending = &proposal{
+				ID:    "P1",
+				Title: both{"Memo, kartın güç tasarrufunu kapatmayı öneriyor", "Memo suggests turning off the card’s power saving"}.in(s.lang),
+				Text: both{"Bir ayar dosyası eklenir, bağlantı birkaç saniye kesilip geri gelir. Pil biraz daha çabuk biter. Sonradan geri alınabilir.",
+					"One settings file is added and the connection drops for a few seconds. The battery drains a little faster. It can be undone later."}.in(s.lang),
+			}
+		},
+		"done": func(s *stage) {
+			s.since = time.Now().Add(-time.Minute).UnixMilli()
+			s.current = wifi(s.lang, 4)
+			s.current.State = "done"
+			s.current.Answer = both{
+				"Kartın güç tasarrufunu kapattım. **O zamandan beri kopmadı**, sinyal −48 dBm.\n\nPil akşama kadar biraz daha çabuk bitebilir. Yolculukta `Pil tasarrufu` açılırsa ayar kendiliğinden geri gelir.",
+				"I turned off the card’s power saving. **It has not dropped since**, the signal is −48 dBm.\n\nThe battery may drain a little faster. When `Power saver` is on, the setting returns by itself."}.in(s.lang)
+			s.events = append([]event{{ID: "E0", Time: time.Now().UnixMilli(), Actor: "memo", UID: 1000, Tool: "sys_network_security", Action: "powersave",
+				Title:  both{"Kablosuz kartın güç tasarrufu kapatıldı", "Power saving of the wireless card turned off"},
+				Detail: both{"Onayınla yapıldı.", "Done with your approval."}, State: "done", Undo: "yes", Reason: s.current.Ask}}, s.events...)
+		},
+		"answer": func(s *stage) {
+			s.since = time.Now().Add(-time.Minute).UnixMilli()
+			s.current = &request{ID: "R7", Ask: both{"yarın hava nasıl olacak?", "what will the weather be tomorrow?"}.in(s.lang), State: "done",
+				Steps: []step{{Name: both{"Hava durumuna baktı", "Checked the weather"}.in(s.lang), Found: both{"İstanbul, 25 Aralık", "Istanbul, 25 December"}.in(s.lang), State: "done"}},
+				Answer: both{"Yarın İstanbul’da **parçalı bulutlu**, en yüksek 11°, en düşük 6°.\n\n- Sabah sis olabilir, 10.00’a doğru açılır.\n- Akşam lodos 40 km/sa hıza çıkar.\n- Yağmur beklenmiyor.",
+					"Tomorrow in Istanbul: **partly cloudy**, high 11°, low 6°.\n\n- Fog in the morning, clearing by 10.\n- Southerly wind up to 40 km/h in the evening.\n- No rain expected."}.in(s.lang)}
+		},
+		// every mark an answer can contain
+		"long": func(s *stage) {
+			s.current = &request{ID: "R9", Ask: both{"hangi yedekleme yöntemini seçmeliyim, farkları ne?", "which backup should I choose, how do they differ?"}.in(s.lang), State: "done",
+				Answer: both{"## Kısa yanıt\nHarici diskin varsa **Kup** yeter. Yoksa _buluta_ yedekle, `rclone` ile kurulabilir.\n\n" +
+					"| Yöntem | Yer | Süre |\n|---|---|---|\n| Kup | harici disk | 4 dk |\n| rclone | bulut | 40 dk |\n\n" +
+					"1. Diski tak ve adını not et.\n2. Kup’ta klasörleri seç:\n   - Belgeler\n   - Resimler, ama ekran görüntüleri klasörü olmadan, çünkü o klasör her ay kendiliğinden boşalıyor\n3. İlk yedeği hemen al.\n\n" +
+					"```sh\nrclone sync ~/Belgeler bulut:Belgeler --dry-run\n```\n> Önce denemeyi çalıştır, hiçbir şey kopyalamaz.\n\nAyrıntılar: [rclone.org](https://rclone.org/docs/)",
+					"## In short\nWith an external disk **Kup** is enough. Without one use the _cloud_, `rclone` can do that.\n\n1. Plug in the disk.\n2. Choose the folders:\n   - Documents\n   - Pictures\n3. Make the first backup now."}.in(s.lang)}
+		},
+		"failed": func(s *stage) {
+			s.state, s.word = "failed", both{"Olmadı", "Didn’t work"}
+			s.detail = both{"yazıcı ağda görünmüyor", "the printer is not on the network"}
+			s.current = &request{ID: "R5", Ask: both{"yazıcıyı ekle", "add the printer"}.in(s.lang), State: "failed",
+				Steps: []step{
+					{Name: both{"Ağı taradı", "Scanned the network"}.in(s.lang), Found: both{"6 aygıt var, yazıcı yok.", "6 devices, no printer."}.in(s.lang), State: "done"},
+					{Name: both{"Yazıcıyı aradı", "Looked for it"}.in(s.lang), Found: both{"Son bilinen adresinde yanıt yok.", "No reply at its last address."}.in(s.lang), State: "failed"}},
+				Answer: both{"Yazıcı ağda görünmüyor, hiçbir şey değişmedi. Açık olduğundan ve aynı ağa bağlı olduğundan emin olup yeniden dene.",
+					"The printer is not on the network, so nothing changed. Make sure that it is on and on the same network, then try again."}.in(s.lang)}
+		},
+	}
 }
 
 func wifi(lang string, reached int) *request {

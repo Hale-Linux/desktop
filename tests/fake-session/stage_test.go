@@ -51,3 +51,18 @@ func TestFlowPages(t *testing.T) {
 		t.Errorf("the pages do not fit together: %d and %d of %d", len(first), len(second), len(s.events))
 	}
 }
+
+func TestEveryEntryHasBothLanguages(t *testing.T) {
+	s := newStage("night", "tr")
+	if err := s.set("done"); err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range s.events {
+		if e.Title.TR == "" || e.Title.EN == "" || (e.Detail.TR == "") != (e.Detail.EN == "") {
+			t.Errorf("%s: a language is missing", e.ID)
+		}
+	}
+	if s.events[0].Reason != s.current.Ask {
+		t.Error("the change cannot be found from the request that made it")
+	}
+}

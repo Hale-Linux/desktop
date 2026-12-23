@@ -40,7 +40,7 @@ type request struct {
 	State   string    `json:"state"`
 	Answer  string    `json:"answer"`
 	Steps   []step    `json:"steps"`
-	Pending *proposal `json:"pending,omitempty"`
+	Pending *proposal `json:"pending"`
 }
 
 type event struct {
@@ -62,6 +62,7 @@ type stage struct {
 	mu         sync.Mutex
 	lang       string
 	mood       string
+	moodChoice string
 	state      string
 	word       both
 	detail     both
@@ -77,7 +78,7 @@ type stage struct {
 }
 
 func newStage(mood, lang string) *stage {
-	return &stage{mood: mood, lang: lang, events: story(time.Now())}
+	return &stage{mood: mood, moodChoice: "auto", lang: lang, events: story(time.Now())}
 }
 
 func sceneNames() []string {

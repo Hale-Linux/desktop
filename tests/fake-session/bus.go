@@ -67,21 +67,27 @@ func (v *service) properties() map[string]*prop.Prop {
 	values := map[string]any{
 		"State": s.state, "Word": s.word.in(s.lang), "Detail": s.detail.in(s.lang),
 		"Step": s.step, "Steps": s.steps, "Since": s.since,
-		"Ready": s.ready, "Configured": s.configured, "Pending": s.pending, "Mood": s.mood,
+		"Ready": s.ready, "Configured": s.configured, "Pending": s.pending, "Mood": s.mood, "MoodChoice": s.moodChoice,
 	}
+	// tell announces the changes itself: the library would send a signal for each of them.
 	out := make(map[string]*prop.Prop, len(values))
 	for name, value := range values {
-		out[name] = &prop.Prop{Value: value, Emit: prop.EmitTrue}
+		out[name] = &prop.Prop{Value: value, Emit: prop.EmitFalse}
 	}
 	return out
 }
 
-// tell sends the properties that differ from what was sent last.
+// tell sends the properties that differ from what was sent last, all in one signal.
 func (v *service) tell() {
+	changed := map[string]dbus.Variant{}
 	for name, p := range v.properties() {
 		if old, err := v.props.Get(busName, name); err != nil || old.Value() != p.Value {
 			v.props.SetMust(busName, name, p.Value)
+			changed[name] = dbus.MakeVariant(p.Value)
 		}
+	}
+	if len(changed) > 0 {
+		_ = v.conn.Emit(path, "org.freedesktop.DBus.Properties.PropertiesChanged", busName, changed, []string{})
 	}
 }
 
@@ -93,15 +99,16 @@ func (v *service) flowChanged() {
 	_ = v.conn.Emit(path, busName+".FlowChanged")
 }
 
-func failed(err error) *dbus.Error {
-	return dbus.NewError(busName+".Error.Failed", []any{err.Error()})
+// refused makes one of the errors of the contract: Unknown, Invalid, Busy, NotReady or Failed.
+func refused(name string, err error) *dbus.Error {
+	return dbus.NewError(busName+".Error."+name, []any{err.Error()})
 }
 
 func (v *service) Current() (string, *dbus.Error) { return v.stage.currentJSON(), nil }
 
 func (v *service) Flow(limit int32, before int64) (string, *dbus.Error) {
 	if limit < 1 || limit > 500 {
-		return "", failed(errors.New("the limit is between 1 and 500"))
+		return "", refused("Invalid", errors.New("the limit is between 1 and 500"))
 	}
 	return v.stage.flow(limit, before), nil
 }
@@ -109,10 +116,18 @@ func (v *service) Flow(limit int32, before int64) (string, *dbus.Error) {
 func (v *service) Ask(text string) (string, *dbus.Error) {
 	text = strings.TrimSpace(text)
 	if text == "" {
-		return "", failed(errors.New("nothing was asked"))
+		return "", refused("Invalid", errors.New("nothing was asked"))
 	}
 	s := v.stage
 	s.mu.Lock()
+	if !s.configured || s.state == "off" {
+		s.mu.Unlock()
+		return "", refused("NotReady", errors.New("the assistant cannot be asked"))
+	}
+	if s.state == "working" || s.state == "waiting" {
+		s.mu.Unlock()
+		return "", refused("Busy", errors.New("something is going on already"))
+	}
 	s.turn++
 	turn, id := s.turn, fmt.Sprintf("R%d", 100+s.turn)
 	s.state, s.word, s.detail, s.since = "working", both{"Düşünüyor", "Thinking"}, both{}, time.Now().UnixMilli()
@@ -172,8 +187,8 @@ func (v *service) Cancel(id string) *dbus.Error {
 	if s.current != nil && (s.current.ID == id || s.current.Pending != nil && s.current.Pending.ID == id) {
 		s.turn++
 		s.state, s.word, s.detail, s.pending = "idle", both{"Hazır", "Ready"}, both{}, 0
-		s.current.State, s.current.Pending = "done", nil
-		s.current.Answer = both{"Durduruldu, hiçbir şey değişmedi.", "Stopped. Nothing changed."}.in(s.lang)
+		s.current.State, s.current.Pending = "cancelled", nil
+		s.current.Answer = both{"Durduruldu", "Stopped"}.in(s.lang)
 		for i := range s.current.Steps {
 			s.current.Steps[i].State = "done"
 		}
@@ -195,16 +210,16 @@ func (v *service) Undo(id string) (string, *dbus.Error) {
 	time.Sleep(400 * time.Millisecond)
 	err := v.stage.change(id, func(e *event) error {
 		if e.Undo != "yes" {
-			return errors.New("bunun geri alınacak bir hâli yok")
+			return errors.New("there is no way back from this")
 		}
 		e.State, e.Undo = "undone", "done"
 		return nil
 	})
 	if err != nil {
-		return "", failed(err)
+		return "", refused("Failed", err)
 	}
 	v.flowChanged()
-	return id, nil
+	return fmt.Sprintf(`{"status":"ok","ring":1,"output":"","reason":"","snapshot_id":%q,"undo_available":false}`, id), nil
 }
 
 func (v *service) Retry(id string) *dbus.Error {
@@ -213,9 +228,34 @@ func (v *service) Retry(id string) *dbus.Error {
 		return nil
 	})
 	if err != nil {
-		return failed(err)
+		return refused("Unknown", err)
 	}
 	v.flowChanged()
+	return nil
+}
+
+// Decide answers a question inside the session. What waits for the system screen is only withdrawn.
+func (v *service) Decide(id string, allow bool) *dbus.Error {
+	s := v.stage
+	s.mu.Lock()
+	if s.current == nil || s.current.Pending == nil || s.current.Pending.ID != id {
+		s.mu.Unlock()
+		return refused("Unknown", errors.New("nothing with this id waits"))
+	}
+	onScreen := s.pending > 0
+	request := s.current.ID
+	s.mu.Unlock()
+	switch {
+	case !allow:
+		return v.Cancel(request)
+	case onScreen:
+		return v.OpenApproval()
+	}
+	if err := s.set("allowed"); err != nil {
+		return refused("Failed", err)
+	}
+	v.tell()
+	v.say(request, "done", "")
 	return nil
 }
 
@@ -224,14 +264,15 @@ func (v *service) OpenAssistant() *dbus.Error { fmt.Println("assistant"); return
 
 func (v *service) SetMood(mood string) *dbus.Error {
 	if mood != "auto" && mood != "night" && mood != "day" {
-		return failed(fmt.Errorf("%q is no mood", mood))
+		return refused("Invalid", fmt.Errorf("%q is no mood", mood))
 	}
+	v.stage.mu.Lock()
+	v.stage.moodChoice = mood
 	if mood != "auto" {
-		v.stage.mu.Lock()
 		v.stage.mood = mood
-		v.stage.mu.Unlock()
-		v.tell()
 	}
+	v.stage.mu.Unlock()
+	v.tell()
 	return nil
 }
 
@@ -240,7 +281,7 @@ type control struct{ v *service }
 
 func (c control) Scene(name string) *dbus.Error {
 	if err := c.v.stage.set(name); err != nil {
-		return failed(err)
+		return refused("Invalid", err)
 	}
 	c.v.tell()
 	c.v.flowChanged()
