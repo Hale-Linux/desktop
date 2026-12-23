@@ -1,0 +1,146 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"maps"
+	"slices"
+	"sync"
+	"time"
+)
+
+// both is a text in the two languages of Hale, as services hand it out.
+type both struct {
+	TR string `json:"tr"`
+	EN string `json:"en"`
+}
+
+func (b both) in(lang string) string {
+	if lang == "en" {
+		return b.EN
+	}
+	return b.TR
+}
+
+type step struct {
+	Name  string `json:"name"`
+	Found string `json:"found"`
+	State string `json:"state"`
+}
+
+type proposal struct {
+	ID    string `json:"id"`
+	Title string `json:"title"`
+	Text  string `json:"text"`
+}
+
+type request struct {
+	ID      string    `json:"id"`
+	Ask     string    `json:"ask"`
+	State   string    `json:"state"`
+	Answer  string    `json:"answer"`
+	Steps   []step    `json:"steps"`
+	Pending *proposal `json:"pending,omitempty"`
+}
+
+type event struct {
+	ID     string `json:"id"`
+	Time   int64  `json:"time"`
+	Actor  string `json:"actor"`
+	UID    int    `json:"uid"`
+	Tool   string `json:"tool"`
+	Action string `json:"action"`
+	Title  both   `json:"title"`
+	Detail both   `json:"detail"`
+	State  string `json:"state"`
+	Undo   string `json:"undo"`
+	Reason string `json:"reason,omitempty"`
+}
+
+// stage holds everything the desktop can see.
+type stage struct {
+	mu         sync.Mutex
+	lang       string
+	mood       string
+	state      string
+	word       both
+	detail     both
+	step       int32
+	steps      int32
+	since      int64
+	ready      bool
+	configured bool
+	pending    int32
+	current    *request
+	events     []event
+	turn       int // grows with every question; an older script stops when it sees that
+}
+
+func newStage(mood, lang string) *stage {
+	return &stage{mood: mood, lang: lang, events: story(time.Now())}
+}
+
+func sceneNames() []string {
+	return slices.Sorted(maps.Keys(scenes))
+}
+
+// set brings a scene on the stage.
+func (s *stage) set(name string) error {
+	play, ok := scenes[name]
+	if !ok {
+		return fmt.Errorf("there is no scene %q", name)
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.turn++
+	s.state, s.word, s.detail = "idle", both{"Hazır", "Ready"}, both{}
+	s.step, s.steps, s.since, s.pending = 0, 0, 0, 0
+	s.ready, s.configured, s.current = true, true, nil
+	play(s)
+	return nil
+}
+
+func (s *stage) currentJSON() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.current == nil {
+		return "{}"
+	}
+	text, err := json.Marshal(s.current)
+	if err != nil {
+		return "{}"
+	}
+	return string(text)
+}
+
+// flow lists the newest events older than before, at most limit of them.
+func (s *stage) flow(limit int32, before int64) string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	found := []event{}
+	for _, e := range s.events {
+		if len(found) >= int(limit) {
+			break
+		}
+		if before == 0 || e.Time < before {
+			found = append(found, e)
+		}
+	}
+	text, err := json.Marshal(found)
+	if err != nil {
+		return "[]"
+	}
+	return string(text)
+}
+
+// change finds an event and lets edit look at it.
+func (s *stage) change(id string, edit func(*event) error) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for i := range s.events {
+		if s.events[i].ID == id {
+			return edit(&s.events[i])
+		}
+	}
+	return fmt.Errorf("there is no event %q", id)
+}

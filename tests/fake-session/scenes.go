@@ -1,0 +1,117 @@
+package main
+
+import (
+	"fmt"
+	"time"
+)
+
+var scenes = map[string]func(*stage){
+	"idle":  func(*stage) {},
+	"empty": func(s *stage) { s.events = nil },
+	"unconfigured": func(s *stage) {
+		s.state, s.ready, s.configured = "off", false, false
+		s.word = both{"Kurulmadı", "Not set up"}
+	},
+	"off": func(s *stage) {
+		s.state, s.ready = "off", false
+		s.word = both{"Çalışmıyor", "Not running"}
+	},
+	"working": func(s *stage) {
+		s.state, s.word = "working", both{"Bakıyor", "Looking"}
+		s.detail = both{"çevredeki ağlara", "at the networks nearby"}
+		s.step, s.steps, s.since = 4, 5, time.Now().UnixMilli()
+		s.current = wifi(s.lang, 3)
+	},
+	"waiting": func(s *stage) {
+		s.state, s.word = "waiting", both{"Onayını bekliyor", "Waiting for you"}
+		s.pending = 1
+		s.current = wifi(s.lang, 4)
+		s.current.State = "waiting"
+		s.current.Pending = &proposal{
+			ID:    "P1",
+			Title: both{"Memo, kartın güç tasarrufunu kapatmayı öneriyor", "Memo suggests turning off the card’s power saving"}.in(s.lang),
+			Text: both{"Bir ayar dosyası eklenir, bağlantı birkaç saniye kesilip geri gelir. Pil biraz daha çabuk biter. Sonradan geri alınabilir.",
+				"One settings file is added and the connection drops for a few seconds. The battery drains a little faster. It can be undone later."}.in(s.lang),
+		}
+	},
+	"done": func(s *stage) {
+		s.since = time.Now().Add(-time.Minute).UnixMilli()
+		s.current = wifi(s.lang, 4)
+		s.current.State = "done"
+		s.current.Answer = both{
+			"Kartın güç tasarrufunu kapattım. **O zamandan beri kopmadı**, sinyal −48 dBm.\n\nPil akşama kadar biraz daha çabuk bitebilir. Yolculukta `Pil tasarrufu` açılırsa ayar kendiliğinden geri gelir.",
+			"I turned off the card’s power saving. **It has not dropped since**, the signal is −48 dBm.\n\nThe battery may drain a little faster. When `Power saver` is on, the setting returns by itself."}.in(s.lang)
+		s.events = append([]event{{ID: "E0", Time: time.Now().UnixMilli(), Actor: "memo", UID: 1000, Tool: "sys_network_security", Action: "powersave",
+			Title:  both{"Kablosuz kartın güç tasarrufu kapatıldı", "Power saving of the wireless card turned off"},
+			Detail: both{"Onayınla yapıldı.", "Done with your approval."}, State: "done", Undo: "yes"}}, s.events...)
+	},
+	"answer": func(s *stage) {
+		s.since = time.Now().Add(-time.Minute).UnixMilli()
+		s.current = &request{ID: "R7", Ask: both{"yarın hava nasıl olacak?", "what will the weather be tomorrow?"}.in(s.lang), State: "done",
+			Steps: []step{{Name: both{"Hava durumuna baktı", "Checked the weather"}.in(s.lang), Found: both{"İstanbul, 25 Aralık", "Istanbul, 25 December"}.in(s.lang), State: "done"}},
+			Answer: both{"Yarın İstanbul’da **parçalı bulutlu**, en yüksek 11°, en düşük 6°.\n\n- Sabah sis olabilir, 10.00’a doğru açılır.\n- Akşam lodos 40 km/sa hıza çıkar.\n- Yağmur beklenmiyor.",
+				"Tomorrow in Istanbul: **partly cloudy**, high 11°, low 6°.\n\n- Fog in the morning, clearing by 10.\n- Southerly wind up to 40 km/h in the evening.\n- No rain expected."}.in(s.lang)}
+	},
+	"failed": func(s *stage) {
+		s.state, s.word = "failed", both{"Olmadı", "Didn’t work"}
+		s.detail = both{"yazıcı ağda görünmüyor", "the printer is not on the network"}
+		s.current = &request{ID: "R5", Ask: both{"yazıcıyı ekle", "add the printer"}.in(s.lang), State: "failed",
+			Steps: []step{
+				{Name: both{"Ağı taradı", "Scanned the network"}.in(s.lang), Found: both{"6 aygıt var, yazıcı yok.", "6 devices, no printer."}.in(s.lang), State: "done"},
+				{Name: both{"Yazıcıyı aradı", "Looked for it"}.in(s.lang), Found: both{"Son bilinen adresinde yanıt yok.", "No reply at its last address."}.in(s.lang), State: "failed"}},
+			Answer: both{"Yazıcı ağda görünmüyor, hiçbir şey değişmedi. Açık olduğundan ve aynı ağa bağlı olduğundan emin olup yeniden dene.",
+				"The printer is not on the network, so nothing changed. Make sure that it is on and on the same network, then try again."}.in(s.lang)}
+	},
+}
+
+func wifi(lang string, reached int) *request {
+	all := []struct{ name, found both }{
+		{both{"Kayıtları okudu", "Read the logs"}, both{"Akşamdan beri 7 kez kopmuş, her seferinde kablosuz kart boştaymış.", "It dropped 7 times since the evening, each time while the card was idle."}},
+		{both{"Sinyali ölçtü", "Measured the signal"}, both{"Güçlü, −48 dBm. Sorun modemin uzaklığı değil.", "Strong, −48 dBm. The distance to the router is not the problem."}},
+		{both{"Kartın ayarına baktı", "Checked the card"}, both{"Güç tasarrufu açık. Kart boştayken uyuyor, uyanırken bağlantı düşüyor.", "Power saving is on. The card sleeps when idle and drops the connection on waking."}},
+		{both{"Çevreyi dinliyor", "Listening around"}, both{"Komşu ağlarla aynı kanalda mı, ona bakıyor.", "Checking whether it shares a channel with the neighbours."}},
+	}
+	r := &request{ID: "R6", Ask: both{"wifi sürekli kopuyor, bak bakalım", "the wifi keeps dropping, have a look"}.in(lang), State: "working"}
+	for i, s := range all {
+		if i > reached {
+			break
+		}
+		state := "done"
+		if i == reached {
+			state = "working"
+		}
+		r.Steps = append(r.Steps, step{Name: s.name.in(lang), Found: s.found.in(lang), State: state})
+	}
+	return r
+}
+
+// story is a day in the life of a computer, and the two before it.
+func story(now time.Time) []event {
+	midnight := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	// Early in the day the hours move closer together, so that everything still happened today.
+	today := func(ago time.Duration) int64 {
+		if gone := now.Sub(midnight); gone < 11*time.Hour {
+			ago = time.Duration(float64(ago) * gone.Hours() / 11)
+		}
+		return now.Add(-ago).UnixMilli()
+	}
+	older := func(days, hour, minute int) int64 {
+		return midnight.AddDate(0, 0, -days).Add(time.Duration(hour)*time.Hour + time.Duration(minute)*time.Minute).UnixMilli()
+	}
+	events := []event{
+		{Time: today(3 * time.Minute), Actor: "memo", Title: both{"Belgeler yedekleniyor", "Backing up documents"}, Detail: both{"harici diske kopyalıyor.", "copying to the external disk."}, State: "running", Undo: "no"},
+		{Time: today(11 * time.Minute), Actor: "memo", Title: both{"Kablosuz kartın güç tasarrufu kapatıldı", "Wireless power saving turned off"}, Detail: both{"Onayınla yapıldı, o zamandan beri kopmadı.", "Done with your approval, no drops since."}, State: "done", Undo: "yes"},
+		{Time: today(168 * time.Minute), Actor: "memo", Title: both{"Taşınma fotoğrafları adlandırıldı", "Moving photos renamed"}, Detail: both{"18 dosya, çekildikleri güne göre.", "18 files, by the day they were taken."}, State: "done", Undo: "yes"},
+		{Time: today(326 * time.Minute), Actor: "memo", Title: both{"Yazıcı eklenemedi", "The printer was not added"}, Detail: both{"Ağda görünmüyor, hiçbir şey değişmedi.", "It is not on the network. Nothing changed."}, State: "failed", Undo: "no"},
+		{Time: today(593 * time.Minute), Actor: "user", Title: both{"Eski kurulum dosyaları silindi", "Old installers deleted"}, Detail: both{"İndirilenler’de 2,1 GB yer açıldı.", "2.1 GB freed in Downloads."}, State: "done", Undo: "no"},
+		{Time: older(1, 21, 40), Actor: "memo", Title: both{"Güvenlik duvarına 8080 kapısı eklenmek istendi", "Opening port 8080 was asked for"}, Detail: both{}, State: "refused", Undo: "no"},
+		{Time: older(1, 9, 20), Actor: "system", Title: both{"Sistem güncellendi", "System updated"}, Detail: both{"Önceki sürüm duruyor.", "The previous version is kept."}, State: "done", Undo: "yes"},
+		{Time: older(3, 18, 5), Actor: "memo", Title: both{"Bluetooth yeniden başlatıldı", "Bluetooth restarted"}, Detail: both{"Kulaklık yeniden bağlandı.", "The headphones are connected again."}, State: "undone", Undo: "done"},
+		{Time: older(3, 11, 12), Actor: "memo", Title: both{"GIMP kuruldu", "GIMP installed"}, Detail: both{"Uygulama mağazasından, 118 MB.", "From the app store, 118 MB."}, State: "done", Undo: "yes"},
+	}
+	for i := range events {
+		events[i].ID = fmt.Sprintf("E%d", i+1)
+		events[i].UID = 1000
+	}
+	return events
+}
