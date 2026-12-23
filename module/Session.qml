@@ -1,0 +1,192 @@
+/*
+    The session service, org.halelinux.Session1: the only thing the desktop talks to.
+
+    One object for the whole shell, so there is one connection however many parts look at it.
+    Everything keeps working while the service is away: `present` is false, `phase` is "off", and
+    calls end in their `failed` function.
+*/
+pragma Singleton
+
+import QtQuick
+import org.kde.plasma.workspace.dbus as DBus
+import "Format.js" as Format
+
+Item {
+    id: session
+
+    readonly property string name: "org.halelinux.Session1"
+    readonly property string path: "/org/halelinux/Session1"
+
+    readonly property bool present: watcher.registered && properties.loaded
+    readonly property bool ready: present && flag("Ready")
+    readonly property bool configured: present && flag("Configured")
+    readonly property string phase: {
+        const state = text("State");
+        return present && ["idle", "working", "waiting", "failed"].includes(state) ? state : "off";
+    }
+    readonly property string word: text("Word") || ({
+        working: Words.working,
+        waiting: Words.waiting,
+        failed: Words.failed
+    })[phase] || Words.ready
+    readonly property string detail: text("Detail")
+    readonly property int step: number("Step")
+    readonly property int steps: number("Steps")
+    readonly property real since: number("Since")
+    readonly property int pending: number("Pending")
+    readonly property string mood: text("Mood") === "day" ? "day" : text("Mood") === "night" ? "night" : ""
+
+    // The running or last request, as contract 4 describes it; {} when there is none. Kept up to
+    // date only while somebody is looking.
+    property var current: ({})
+    property int lookers: 0
+    readonly property bool busy: phase === "working" || phase === "waiting"
+
+    signal flowChanged
+
+    function look(): void {
+        lookers += 1;
+        refresh();
+    }
+
+    function lookAway(): void {
+        lookers = Math.max(0, lookers - 1);
+    }
+
+    function ask(question: string, failed: var): void {
+        const asked = question.trim();
+        current = { id: "", ask: asked, state: "working", answer: "", steps: [] };
+        call("Ask", "(s)", [new DBus.string(asked)], id => {
+            if (current.id === "" && current.ask === asked) {
+                current = Object.assign({}, current, { id: String(id) });
+            }
+            fetch.restart();
+        }, reason => {
+            current = {};
+            failed?.(reason);
+        });
+    }
+
+    function cancel(id: string): void {
+        call("Cancel", "(s)", [new DBus.string(id)], () => fetch.restart(), () => fetch.restart());
+    }
+
+    function undo(event: string, done: var, failed: var): void {
+        call("Undo", "(s)", [new DBus.string(event)], done, failed);
+    }
+
+    function retry(event: string, failed: var): void {
+        call("Retry", "(s)", [new DBus.string(event)], undefined, failed);
+    }
+
+    function openApproval(): void {
+        call("OpenApproval", "", []);
+    }
+
+    function openAssistant(failed: var): void {
+        call("OpenAssistant", "", [], undefined, failed);
+    }
+
+    // Newest first; `before` in milliseconds, 0 for the newest there are.
+    function flow(limit: int, before: real, done: var, failed: var): void {
+        call("Flow", "(ix)", [new DBus.int32(limit), new DBus.int64(before)],
+            json => done(Format.parse(json, [])), failed);
+    }
+
+    function forget(): void {
+        current = {};
+    }
+
+    function refresh(): void {
+        if (!present) {
+            current = {};
+            return;
+        }
+        call("Current", "", [], json => {
+            const now = Format.parse(json, {});
+            // an answer that was on its way when the person already asked the next thing
+            if (current.id === "" && now.ask !== current.ask) {
+                return;
+            }
+            current = now;
+        }, () => {});
+    }
+
+    function call(member: string, signature: string, args: var, done: var, failed: var): void {
+        const message = { service: name, path: path, iface: name, member: member };
+        if (signature !== "") {
+            message.signature = signature;
+            message.arguments = args;
+        }
+        DBus.SessionBus.asyncCall(message, reply => done?.(plain(reply.value)),
+            reply => failed?.(String(reply.error.message)));
+    }
+
+    // What was read arrives wrapped in a type of D-Bus, what changed later arrives without.
+    function plain(value: var): var {
+        return value?.value ?? value;
+    }
+
+    function flag(key: string): bool {
+        return plain(properties.properties[key]) === true;
+    }
+
+    function text(key: string): string {
+        const value = plain(properties.properties[key]);
+        return typeof value === "string" ? value : "";
+    }
+
+    function number(key: string): real {
+        const value = Number(plain(properties.properties[key]));
+        return Number.isFinite(value) ? value : 0;
+    }
+
+    onPresentChanged: if (lookers > 0) {
+        refresh();
+    }
+
+    DBus.DBusServiceWatcher {
+        id: watcher
+        busType: DBus.BusType.Session
+        watchedService: session.name
+        onRegisteredChanged: properties.loaded = false
+    }
+
+    DBus.Properties {
+        id: properties
+        property bool loaded: false
+        busType: DBus.BusType.Session
+        service: watcher.registered ? session.name : ""
+        path: session.path
+        iface: session.name
+        onRefreshed: loaded = properties.properties["State"] !== undefined
+        onPropertiesChanged: if (session.lookers > 0) {
+            fetch.start();
+        }
+    }
+
+    DBus.SignalWatcher {
+        busType: DBus.BusType.Session
+        service: session.name
+        path: session.path
+        iface: session.name
+
+        function dbusFlowChanged(): void {
+            session.flowChanged();
+        }
+
+        // Answers arrive in small pieces. The service keeps the whole, so it is read again a few
+        // times a second instead of putting the pieces together here.
+        function dbusAnswer(id: string, kind: string, text: string): void {
+            if (session.lookers > 0 && !fetch.running) {
+                fetch.start();
+            }
+        }
+    }
+
+    Timer {
+        id: fetch
+        interval: 100
+        onTriggered: session.refresh()
+    }
+}

@@ -1,0 +1,125 @@
+/*
+    What the desktop says. Turkish and English are written separately, not translated.
+*/
+pragma Singleton
+
+import QtQuick
+
+QtObject {
+    id: words
+
+    // The language of the interface, which can differ from the one for dates and numbers.
+    readonly property bool turkish: {
+        const languages = Qt.locale().uiLanguages;
+        return languages.length > 0 && String(languages[0]).startsWith("tr");
+    }
+
+    function say(tr: string, en: string): string {
+        return turkish ? tr : en;
+    }
+
+    // Services hand out both languages: {"tr": "…", "en": "…"}
+    function pick(both: var): string {
+        if (typeof both === "string") {
+            return both;
+        }
+        if (!both || typeof both !== "object") {
+            return "";
+        }
+        return String((turkish ? both.tr : both.en) || both.tr || both.en || "");
+    }
+
+    // the ring
+    readonly property string ready: say("Hazır", "Ready")
+    readonly property string working: say("Çalışıyor", "Working")
+    readonly property string waiting: say("Onayını bekliyor", "Waiting for you")
+    readonly property string failed: say("Olmadı", "Didn’t work")
+
+    // the field
+    readonly property string field: say("Komut alanı", "Command field")
+    readonly property string hint: say("Uygulama aç, dosya bul ya da Memo’dan iste", "Open an app, find a file or ask Memo")
+    readonly property string hintAlone: say("Uygulama aç ya da dosya bul", "Open an app or find a file")
+    readonly property string hintShort: say("Ara ya da iste", "Search or ask")
+
+    // start view
+    readonly property string pinned: say("Sabitlediklerin", "Pinned")
+    readonly property string often: say("Sık açtıkların", "Used often")
+    readonly property string allApps: say("Bütün uygulamalar", "All apps")
+    readonly property string settings: say("Ayarlar", "Settings")
+    readonly property string lock: say("Kilitle", "Lock")
+    readonly property string sleep: say("Uyut", "Sleep")
+    readonly property string logOut: say("Oturumu kapat", "Log out")
+    readonly property string restart: say("Yeniden başlat", "Restart")
+    readonly property string shutDown: say("Kapat", "Shut down")
+    readonly property string back: say("Geri", "Back")
+
+    // results
+    function askFor(text: string): string {
+        return say("Memo’dan iste: %1", "Ask Memo: %1").arg(text);
+    }
+    readonly property string askMemo: say("Memo’dan iste", "Ask Memo")
+    readonly property string open: say("Aç", "Open")
+    readonly property string ask: say("İste", "Ask")
+    readonly property string copy: say("Kopyala", "Copy")
+    readonly property string nothing: say("Bu adla bir uygulama ya da dosya yok.", "No app or file has this name.")
+
+    // applications
+    readonly property string newWindow: say("Yeni pencere", "New window")
+    readonly property string keep: say("Çizgide tut", "Keep on the line")
+    readonly property string drop: say("Çizgiden kaldır", "Remove from the line")
+    readonly property string pin: say("Sabitle", "Pin")
+    readonly property string unpin: say("Sabitlemeyi kaldır", "Unpin")
+    readonly property string close: say("Kapat", "Close")
+    readonly property string closeAll: say("Bütün pencerelerini kapat", "Close all its windows")
+    readonly property string minimize: say("Küçült", "Minimize")
+    readonly property string running: say("açık", "running")
+
+    // a request
+    readonly property string stop: say("Durdur", "Stop")
+    readonly property string undo: say("Geri al", "Undo")
+    readonly property string undoing: say("Geri alınıyor", "Undoing")
+    readonly property string undone: say("Geri alındı", "Undone")
+    readonly property string retry: say("Yeniden dene", "Try again")
+    readonly property string giveUp: say("Vazgeç", "Cancel")
+    readonly property string inMemo: say("Memo’da aç", "Open in Memo")
+    readonly property string thinking: say("Düşünüyor", "Thinking")
+    readonly property string sending: say("Memo’ya iletiliyor", "Passing it to Memo")
+    readonly property string proposal: say("Memo bir şey yapmak için onayını istiyor", "Memo needs your approval to go on")
+    readonly property string approveOn: say("Sistem ekranında onayla", "Approve on the system screen")
+    readonly property string openApproval: say("Ekranı aç", "Open the screen")
+    readonly property string noAnswer: say("Memo yanıt vermedi. Birazdan yeniden dene.", "Memo did not answer. Try again in a moment.")
+
+    // Memo is missing
+    readonly property string setUp: say("Memo’yu kur", "Set up Memo")
+    readonly property string setUpTitle: say("Memo henüz kurulmadı", "Memo is not set up yet")
+    readonly property string setUpText: say("Kurulunca buraya yazdıklarını anlayıp yapar: ayarları değiştirir, dosyaları düzenler, soruları yanıtlar. Ücretsiz kullanabilir, kendi anahtarını girebilir ya da yalnızca bu bilgisayarda çalışan bir model seçebilirsin.",
+        "Once it is, it understands what you write here and does it: changes settings, sorts files, answers questions. You can use it for free, bring your own key, or choose a model that runs only on this computer.")
+    readonly property string setUpShort: say("Memo henüz kurulmadı, yazdıkların yalnızca uygulama ve dosyalarda aranır.", "Memo is not set up yet, so this only searches apps and files.")
+    readonly property string absentTitle: say("Memo şu an çalışmıyor", "Memo is not running")
+    readonly property string absentText: say("Uygulama açmak ve dosya bulmak her zamanki gibi sürüyor. Memo birazdan kendiliğinden döner; dönmezse bilgisayarı yeniden başlat.",
+        "Opening apps and finding files still works. Memo should return by itself in a moment; if it does not, restart the computer.")
+
+    // the stream
+    readonly property string flow: say("Akış", "Activity")
+    readonly property string cannotUndo: say("Geri alınamaz", "Can’t be undone")
+    readonly property string runs: say("Sürüyor", "In progress")
+    readonly property string waitsForYou: say("Onayını bekliyor", "Waiting for you")
+    readonly property string refused: say("Onaylamadın, hiçbir şey değişmedi.", "You said no, so nothing changed.")
+    readonly property string toApproval: say("Onaya git", "Go to approval")
+    readonly property string flowEmpty: say("Bugün henüz bir şey olmadı", "Nothing has happened today")
+    readonly property string flowEmptyText: say("Memo bir iş yapınca ya da sistemde bir şey değişince burada görünür. Geri alınabilenler buradan tek tıkla geri alınır.",
+        "Whatever Memo does and whatever changes in the system appears here. What can be undone is undone here with one click.")
+    readonly property string flowAbsent: say("Akış şu an okunamıyor", "The activity cannot be read right now")
+    readonly property string flowAbsentText: say("Kaydı tutan bölüm yanıt vermiyor. Olanlar yine de kaydediliyor; sürerse bilgisayarı yeniden başlat.",
+        "The part that keeps the record does not answer. Things are still being recorded; if this lasts, restart the computer.")
+    readonly property string notUndone: say("Geri alınamadı", "Could not be undone")
+    readonly property string today: say("Bugün", "Today")
+    readonly property string yesterday: say("Dün", "Yesterday")
+
+    // the clock
+    readonly property string clock: say("Saat ve takvim", "Clock and calendar")
+    readonly property string toToday: say("Bugüne dön", "Back to today")
+    readonly property string clockSettings: say("Tarih ve saat ayarları", "Date and time settings")
+    readonly property string earlier: say("Önceki ay", "Previous month")
+    readonly property string later: say("Sonraki ay", "Next month")
+}
