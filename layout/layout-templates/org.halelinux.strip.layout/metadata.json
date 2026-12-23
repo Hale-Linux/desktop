@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Authors": [ { "Name": "Hale" } ],
+        "Category": "",
+        "Description": "Time, field, applications, status and activity on one line",
+        "Description[tr]": "Saat, komut alanı, uygulamalar, durum ve akış tek çizgide",
+        "Id": "org.halelinux.strip.layout",
+        "Name": "Hale strip",
+        "Name[tr]": "Hale çizgisi",
+        "Version": "1.0"
+    },
+    "KPackageStructure": "Plasma/LayoutTemplate",
+    "X-Plasma-ContainmentCategories": [ "panel" ],
+    "X-Plasma-Shell": "plasmashell"
+}
