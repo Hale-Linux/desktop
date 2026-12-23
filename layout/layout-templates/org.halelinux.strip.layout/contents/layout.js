@@ -1,7 +1,7 @@
 // The strip at the bottom of a screen, with everything that stands on it.
 //
-// Used by the default layout of the look and feel package, by the update script for people who
-// arrive with the stock panel, and by "Add Panel" on the desktop.
+// Used by the first layout of the shell package, by the update script for people who arrive with the
+// stock panel, and by "Add Panel" on the desktop.
 const strip = new Panel("org.halelinux.strip");
 strip.location = "bottom";
 strip.height = 56;

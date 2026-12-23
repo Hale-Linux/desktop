@@ -1,0 +1,6 @@
+# Fedora pins its own choice of applications in every start menu. Hale's choice is the default of the
+# field itself (plasmoids/org.halelinux.field/contents/config/main.xml). To pin others for everybody
+# on this computer, write them into /etc/hale/xdg/kicker-extra-favoritesrc.
+[General]
+Prepend=
+IgnoreDefaults=false

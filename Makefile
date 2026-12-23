@@ -20,12 +20,18 @@ build:
 	cp -r wallpapers/. $(SHARE)/plasma/wallpapers/
 	mkdir -p $(SKY)/images
 	go run ./tools/cloud > $(SKY)/images/cloud.png
-	cp -r layout/. $(SHARE)/plasma/
+	cp -r layout/layout-templates layout/shells $(SHARE)/plasma/
+	install -D -m644 -t $(SHARE)/hale/xdg defaults/xdg/*
+	@# These two packages belong to the theme repository, which knows nothing about the sky.
+	for mood in gece gunduz; do \
+		install -D -m644 layout/look-and-feel/org.kde.plasma.folder.js \
+			$(SHARE)/plasma/look-and-feel/org.halelinux.$$mood.desktop/contents/plasmoidsetupscripts/org.kde.plasma.folder.js || exit 1; \
+	done
 
 check: build lint test
 
 lint:
-	test -z "$$(gofmt -l tools tests cmd 2>/dev/null)" || { gofmt -l tools tests cmd; exit 1; }
+	test -z "$$(gofmt -l tools tests)" || { gofmt -d tools tests; exit 1; }
 	go vet ./...
 	bash tests/lint.sh
 
