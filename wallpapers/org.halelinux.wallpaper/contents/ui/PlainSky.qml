@@ -1,0 +1,26 @@
+/*
+    The sky for a screen that is drawn without any graphics interface: one colour and a thin ring.
+*/
+import QtQuick
+import org.halelinux.desktop as Hale
+
+Rectangle {
+    id: sky
+
+    property bool day: false
+    readonly property real radius_: Math.min(height * 0.5556, width * 0.46)
+
+    clip: true
+    color: day ? Hale.Look.daySky.middle : Hale.Look.nightSky
+
+    Rectangle {
+        x: sky.width * 0.6146 - sky.radius_
+        y: sky.height * 0.6481 - sky.radius_
+        width: 2 * sky.radius_
+        height: width
+        radius: sky.radius_
+        color: "transparent"
+        antialiasing: true
+        border { width: 2; color: sky.day ? Hale.Look.dayRing : "#7D7466" }
+    }
+}

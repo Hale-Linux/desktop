@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Authors": [ { "Name": "Hale" } ],
+        "Category": "",
+        "Description": "The halo, by night and by day; it shows what Memo is doing",
+        "Description[tr]": "Gece ve gündüz hale; Memo’nun ne yaptığını gösterir",
+        "Icon": "preferences-desktop-wallpaper",
+        "Id": "org.halelinux.wallpaper",
+        "Name": "Hale",
+        "Name[tr]": "Hale",
+        "Version": "1.0"
+    },
+    "KPackageStructure": "Plasma/Wallpaper"
+}
