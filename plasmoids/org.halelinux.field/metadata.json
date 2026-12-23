@@ -1,0 +1,16 @@
+{
+    "KPlugin": {
+        "Authors": [ { "Name": "Hale" } ],
+        "Category": "Application Launchers",
+        "Description": "Open apps, find files, ask Memo; the pinned and running apps stand on the same line",
+        "Description[tr]": "Uygulama aç, dosya bul, Memo’dan iste; sabit ve açık uygulamalar aynı çizgide durur",
+        "Icon": "search",
+        "Id": "org.halelinux.field",
+        "Name": "Hale field",
+        "Name[tr]": "Hale komut alanı",
+        "Version": "1.0"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": [ "org.kde.plasma.launchermenu", "org.kde.plasma.multitasking" ]
+}

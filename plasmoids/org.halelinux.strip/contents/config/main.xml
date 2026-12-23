@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="AppletOrder" type="String">
+      <label>identifiers of the widgets, separated by semicolons</label>
+    </entry>
+    <entry name="traySeen" type="StringList">
+      <label>programs whose tray icon was moved behind the arrow when it first appeared</label>
+    </entry>
+  </group>
+</kcfg>

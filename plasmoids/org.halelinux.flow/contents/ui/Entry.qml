@@ -1,0 +1,155 @@
+/*
+    One thing that happened: when, what, how it ended, and the one thing that can be done about it.
+*/
+import QtQuick
+import org.halelinux.desktop as Hale
+
+Item {
+    id: entry
+
+    required property var event
+    // the name of the day, for the first entry of an older one
+    property string day: ""
+    property bool first: false
+    property bool marked: false
+    // what became of a click: "undoing", or the reason why it did not work
+    property string answer: ""
+
+    readonly property string outcome: String(event.state ?? "done")
+    readonly property string phase: ({ running: "working", waiting: "waiting", failed: "failed" })[outcome] ?? ""
+    readonly property string detail: Hale.Words.pick(event.detail)
+    readonly property string title: Hale.Words.pick(event.title)
+    // stop, approve, retry, undo or ""
+    readonly property string offer: answer === "undoing" ? ""
+        : outcome === "running" ? "stop"
+        : outcome === "waiting" ? "approve"
+        : outcome === "failed" || outcome === "refused" ? "retry"
+        : outcome === "done" && event.undo === "yes" ? "undo" : ""
+    readonly property string note: offer !== "" ? ""
+        : answer === "undoing" ? Hale.Words.undoing
+        : outcome === "undone" || event.undo === "done" ? Hale.Words.undone
+        : outcome === "done" && event.undo === "no" ? Hale.Words.cannotUndo : ""
+
+    implicitHeight: body.y + body.height
+    Accessible.role: Accessible.ListItem
+    Accessible.name: time.text + ", " + title + ". " + result.text
+
+    function act(): void {
+        switch (offer) {
+        case "stop":
+            Hale.Session.cancel(event.id);
+            break;
+        case "approve":
+            Hale.Session.openApproval();
+            break;
+        case "retry":
+            Hale.Session.retry(event.id, reason => entry.answer = reason);
+            break;
+        case "undo":
+            answer = "undoing";
+            Hale.Session.undo(event.id, () => {}, reason => entry.answer = reason);
+            break;
+        }
+    }
+
+    Hale.Copy {
+        id: heading
+        visible: entry.day !== ""
+        height: visible ? implicitHeight + 14 : 0
+        topPadding: entry.first ? 0 : 8
+        size: 14
+        weight: Font.Medium
+        color: Hale.Look.text3
+        text: entry.day
+    }
+
+    Item {
+        id: body
+        y: heading.height
+        width: parent.width
+        height: Math.max(result.y + result.height, action.y + action.height - 4)
+
+        Hale.Copy {
+            id: time
+            size: 15
+            color: Hale.Look.text3
+            anchors.baseline: name.baseline
+            text: Qt.locale().toString(new Date(entry.event.time), Qt.locale().timeFormat(Locale.ShortFormat))
+        }
+        Hale.Copy {
+            id: name
+            x: 60
+            width: parent.width - x
+            wrapMode: Text.Wrap
+            maximumLineCount: 2
+            elide: Text.ElideRight
+            weight: Font.DemiBold
+            color: Hale.Look.text
+            text: entry.title
+        }
+        Hale.Ring {
+            id: ring
+            visible: entry.phase !== ""
+            x: 60
+            y: result.y
+            size: 20
+            stroke: 1.6
+            phase: entry.phase === "" ? "idle" : entry.phase
+            color: entry.phase === "failed" ? Hale.Look.red : Hale.Look.ring
+        }
+        // The first line makes room for the ring, the others begin at the edge.
+        Text {
+            id: result
+            anchors { left: name.left; top: name.bottom; topMargin: 3 }
+            width: parent.width - 60 - (action.visible ? action.width + 20 : note.visible ? note.width + 20 : 0)
+            wrapMode: Text.Wrap
+            maximumLineCount: 4
+            elide: Text.ElideRight
+            textFormat: Text.StyledText
+            color: Hale.Look.text2
+            font.family: Hale.Look.textFont
+            font.pixelSize: 15
+            font.features: ({ "tnum": 1 })
+            lineHeight: 1.2
+            text: (ring.visible ? "<img src='" + Qt.resolvedUrl("space.svg") + "' width='28' height='1'>" : "") + entry.said()
+            Accessible.ignored: true
+        }
+        Hale.TextAction {
+            id: action
+            visible: entry.offer !== ""
+            anchors { right: parent.right; baseline: result.baseline }
+            marked: activeFocus || entry.marked
+            text: ({ stop: Hale.Words.stop, approve: Hale.Words.toApproval, retry: Hale.Words.retry, undo: Hale.Words.undo })[entry.offer] ?? ""
+            onTriggered: entry.act()
+        }
+        Hale.Copy {
+            id: note
+            visible: entry.note !== ""
+            anchors { right: parent.right; baseline: result.baseline }
+            size: 15
+            color: Hale.Look.text3
+            text: entry.note
+        }
+    }
+
+    // How it ended, as styled text: only the word for a failure has a colour.
+    function said(): string {
+        const plain = text => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, " ");
+        const red = text => "<font color='" + Hale.Look.red + "'>" + plain(text) + "</font>";
+        if (answer !== "" && answer !== "undoing") {
+            return red(Hale.Words.notUndone + ".") + " " + plain(answer);
+        }
+        switch (outcome) {
+        case "running":
+            return plain(Hale.Words.runs + (detail !== "" ? ", " + detail : "."));
+        case "waiting":
+            return plain(Hale.Words.waitsForYou + (detail !== "" ? ": " + detail : "."));
+        case "failed":
+            return red(Hale.Words.failed + ".") + " " + plain(detail || String(event.reason ?? ""));
+        case "refused":
+            return plain(Hale.Words.refused);
+        default:
+            return plain(detail);
+        }
+    }
+}

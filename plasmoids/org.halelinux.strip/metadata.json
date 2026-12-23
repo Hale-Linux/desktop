@@ -1,0 +1,16 @@
+{
+    "KPlugin": {
+        "Authors": [ { "Name": "Hale" } ],
+        "Category": "",
+        "Description": "The line at the bottom of the screen",
+        "Description[tr]": "Ekranın altındaki çizgi",
+        "Id": "org.halelinux.strip",
+        "Name": "Hale strip",
+        "Name[tr]": "Hale çizgisi",
+        "Version": "1.0"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "NoDisplay": true,
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-ContainmentType": "Panel"
+}

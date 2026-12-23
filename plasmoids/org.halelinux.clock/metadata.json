@@ -1,0 +1,16 @@
+{
+    "KPlugin": {
+        "Authors": [ { "Name": "Hale" } ],
+        "Category": "Date and Time",
+        "Description": "The time, and the month behind it",
+        "Description[tr]": "Saat ve arkasında ay",
+        "Icon": "preferences-system-time",
+        "Id": "org.halelinux.clock",
+        "Name": "Hale clock",
+        "Name[tr]": "Hale saati",
+        "Version": "1.0"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": [ "org.kde.plasma.time", "org.kde.plasma.date" ]
+}

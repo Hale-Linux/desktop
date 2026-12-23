@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Authors": [ { "Name": "Hale" } ],
+        "Category": "System Information",
+        "Description": "What Memo and the system did, and what of it can be undone",
+        "Description[tr]": "Memo’nun ve sistemin yaptıkları, geri alınabilenlerle birlikte",
+        "Icon": "view-history",
+        "Id": "org.halelinux.flow",
+        "Name": "Hale activity",
+        "Name[tr]": "Hale akışı",
+        "Version": "1.0"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
