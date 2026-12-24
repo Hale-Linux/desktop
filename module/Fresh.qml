@@ -5,8 +5,8 @@
     After a change of the icons alone it kept the old drawing until something else happened. The
     message of KDE about icons does not reach QML, as its watcher wants to know the sender. The one
     about colours, which KDE sends with every look, and a new design do reach it: some time after the
-    last of them, when KDE has read its files (measured: within half a second), all icons are drawn
-    once more, and once again for a slow computer.
+    last of them, when KDE has read its files, all icons are drawn once more, and once again for a slow
+    computer or a change that takes longer.
 */
 pragma Singleton
 
@@ -18,7 +18,7 @@ Item {
     // Whoever shows an icon draws it again.
     signal icons
 
-    property list<int> waits: [900, 3000]
+    property list<int> waits: [400, 3000]
     property int turn: 0
     readonly property bool busy: later.running
 
