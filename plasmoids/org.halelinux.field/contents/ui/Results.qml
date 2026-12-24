@@ -186,19 +186,19 @@ Item {
 
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         group: "Memo"
-        able: Hale.Session.able || missing
         marked: results.mark >= results.count && (!results.unsure || results.sentence)
         title: busy ? Hale.Words.memoBusy
             : missing ? Hale.Words.setUpTitle
             : Hale.Session.able ? Hale.Words.askFor(results.typed) : Hale.Words.absentTitle
-        verb: busy ? Hale.Words.toMemo : missing ? Hale.Words.setUp : Hale.Words.ask
+        verb: busy ? Hale.Words.toMemo : missing ? Hale.Words.setUp : Hale.Session.able ? Hale.Words.ask : Hale.Words.show
         onTriggered: {
             if (busy) {
                 results.followed();
-            } else if (missing) {
-                results.setUp();
-            } else if (able) {
+            } else if (Hale.Session.able) {
                 results.asked(results.typed);
+            } else {
+                // to the page that says why, and what can be done about it
+                results.setUp();
             }
         }
 

@@ -12,7 +12,6 @@ Item {
     property string detail
     property string verb: Hale.Words.open
     property bool marked: false
-    property bool able: true
     default property alias sign: sign.data
     readonly property int column: 176
     readonly property bool warm: marked || area.containsMouse
@@ -45,7 +44,7 @@ Item {
         anchors { left: sign.right; leftMargin: 12; verticalCenter: parent.verticalCenter }
         width: Math.min(implicitWidth, most)
         elide: Text.ElideRight
-        color: !find.able ? Hale.Look.text3 : find.warm ? Hale.Look.text : Hale.Look.text2
+        color: find.warm ? Hale.Look.text : Hale.Look.text2
         text: find.title
         Accessible.ignored: true
     }
@@ -64,7 +63,7 @@ Item {
         id: hint
         x: find.width - (visible ? width : 0)
         anchors.verticalCenter: parent.verticalCenter
-        visible: find.marked && find.able
+        visible: find.marked
         spacing: 10
         Hale.Copy {
             anchors.verticalCenter: parent.verticalCenter
@@ -78,7 +77,7 @@ Item {
         }
     }
     Rectangle {
-        visible: find.marked && find.able
+        visible: find.marked
         x: find.column - 7
         y: parent.height - height
         width: name.x + name.width + 14 - find.column
@@ -89,7 +88,6 @@ Item {
         id: area
         anchors { fill: parent; leftMargin: find.column - 8 }
         hoverEnabled: true
-        enabled: find.able
         cursorShape: Qt.PointingHandCursor
         onClicked: find.triggered()
     }
