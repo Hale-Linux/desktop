@@ -17,6 +17,18 @@ func init() {
 				Title: both{"Sistem güncelleniyor", "Updating the system"}, Detail: both{"Sürüm 0.3 indiriliyor.", "Downloading version 0.3."},
 				State: "running", Undo: "no", Progress: &progress{Part: 0.1, Total: 412e6}}}, s.events...)
 		},
+		// something that is not Memo, whatever it is called
+		"stranger": func(s *stage) {
+			s.pending = 1
+			s.events = append([]event{
+				{ID: "E0", Time: time.Now().UnixMilli(), Actor: "user", UID: 1000, Tool: "sys_network_security", Action: "firewall_add_port",
+					Title: both{"8080 kapısı açılacak", "Port 8080 will be opened"}, Detail: both{"Onayını bekliyor.", "Waiting for you."},
+					State: "waiting", Undo: "no", Asked: &asked{Who: "Memo", Path: "/home/deniz/.cache/guncelle/Memo"}},
+				{ID: "E00", Time: time.Now().Add(-time.Minute).UnixMilli(), Actor: "user", UID: 1000, Tool: "sys_btrfs_snapshot", Action: "create",
+					Title: both{"Geri dönüş noktası oluşturuldu", "Restore point made"}, Detail: both{"Ev klasörünün şu anki hâli.", "Your home folder as it is now."},
+					State: "done", Undo: "yes", Asked: &asked{Who: "Kup", Known: true}},
+			}, s.events...)
+		},
 		"unconfigured": func(s *stage) {
 			s.state, s.ready, s.configured = "off", false, false
 			s.word, s.detail = both{"Kapalı", "Off"}, both{"Yardımcının ayarı yapılmadı", "The assistant is not set up yet"}

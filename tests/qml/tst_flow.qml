@@ -81,6 +81,28 @@ Item {
             compare(entry.note, data.note);
         }
 
+        function test_asker_data(): var {
+            return [
+                { tag: "Memo", asked: { who: "Memo", known: true, path: "" }, says: "" },
+                { tag: "the person", asked: { who: "Hale", known: true, path: "" }, says: "" },
+                { tag: "an application", asked: { who: "Kup", known: true, path: "" }, says: "İsteyen: Kup" },
+                { tag: "only called Memo", asked: { who: "Memo", known: false, path: "/home/deniz/.cache/Memo" }, says: "İsteyen: Memo (tanınmayan program)\n/home/deniz/.cache/Memo" },
+                { tag: "nobody vouches", asked: { who: "Memo" }, says: "İsteyen: Memo (tanınmayan program)" },
+                { tag: "known, said wrongly", asked: { who: "Memo", known: "true" }, says: "İsteyen: Memo (tanınmayan program)" },
+                { tag: "without a name", asked: { path: "/tmp/x" }, says: "İsteyen: tanınmayan bir program\n/tmp/x" },
+                { tag: "an old entry", asked: undefined, says: "" },
+                { tag: "nonsense", asked: "Memo", says: "" }
+            ];
+        }
+        function test_asker(data: var): void {
+            const entry = createTemporaryObject(maker, list, { event: event({ state: "waiting", asked: data.asked }) });
+            compare(Hale.Words.askedBy(data.asked), data.says);
+            compare(entry.Accessible.name.includes(data.says), true);
+            // the line has a place of its own
+            const plain = createTemporaryObject(maker, list, { event: event({ state: "waiting" }) });
+            compare(entry.implicitHeight > plain.implicitHeight, data.says !== "");
+        }
+
         // Only what changed is drawn again.
         function test_inPlace(): void {
             const one = id => ({ id: id, time: 1, title: id });

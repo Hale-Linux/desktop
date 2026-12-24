@@ -129,6 +129,19 @@ QtObject {
     readonly property string waitsForYou: say("Onayını bekliyor", "Waiting for you")
     readonly property string refused: say("Onaylamadın, hiçbir şey değişmedi.", "You said no, so nothing changed.")
     readonly property string toApproval: say("Onaya git", "Go to approval")
+    // Who wants something, as `asked` of contract 3.4; "" for Memo and for the person. A program can
+    // call itself anything: without the word of haled its name is only that of a file.
+    function askedBy(asked: var): string {
+        if (!asked || typeof asked !== "object") {
+            return "";
+        }
+        const who = String(asked.who ?? ""), path = String(asked.path ?? "");
+        if (asked.known === true) {
+            return ["", "Memo", "Hale", "Terminal (hale)"].includes(who) ? "" : say("İsteyen: ", "Asked by: ") + who;
+        }
+        return say("İsteyen: ", "Asked by: ") + (who === "" ? say("tanınmayan bir program", "an unknown program")
+            : who + say(" (tanınmayan program)", " (unknown program)")) + (path === "" ? "" : "\n" + path);
+    }
     readonly property string flowEmpty: say("Bugün henüz bir şey olmadı", "Nothing has happened today")
     readonly property string flowEmptyText: say("Memo bir iş yapınca ya da sistemde bir şey değişince burada görünür. Geri alınabilenler buradan tek tıkla geri alınır.",
         "Whatever Memo does and whatever changes in the system appears here. What can be undone is undone here with one click.")

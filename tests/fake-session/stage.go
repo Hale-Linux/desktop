@@ -56,8 +56,15 @@ type event struct {
 	State  string `json:"state"`
 	Undo   string `json:"undo"`
 	Reason string `json:"reason,omitempty"`
+	Asked  *asked `json:"asked,omitempty"`
 
 	Progress *progress `json:"progress,omitempty"`
+}
+
+type asked struct {
+	Who   string `json:"who"`
+	Known bool   `json:"known"`
+	Path  string `json:"path"`
 }
 
 type progress struct {

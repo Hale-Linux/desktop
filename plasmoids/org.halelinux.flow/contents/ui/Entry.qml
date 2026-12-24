@@ -34,7 +34,7 @@ Item {
 
     implicitHeight: body.y + body.height
     Accessible.role: Accessible.ListItem
-    Accessible.name: time.text + ", " + title + ". " + result.text
+    Accessible.name: [time.text + ", " + title, said().replace(/<[^>]*>/g, ""), asker.text].filter(part => part !== "").join(". ")
 
     function act(): void {
         switch (offer) {
@@ -73,7 +73,7 @@ Item {
         id: body
         y: heading.height
         width: parent.width
-        height: Math.max(result.y + result.height, action.y + action.height - 4)
+        height: Math.max(asker.visible ? asker.y + asker.height : result.y + result.height, action.y + action.height - 4)
 
         Hale.Copy {
             id: time
@@ -118,6 +118,18 @@ Item {
             lineHeight: 1.2
             text: (ring.visible ? "<img src='" + Qt.resolvedUrl("space.svg") + "' width='28' height='1'>" : "") + entry.said()
             Accessible.ignored: true
+        }
+        Hale.Copy {
+            id: asker
+            visible: text !== ""
+            anchors { left: name.left; right: parent.right; top: result.bottom; topMargin: 3 }
+            wrapMode: Text.WrapAnywhere
+            maximumLineCount: 4
+            elide: Text.ElideRight
+            size: 14
+            lineHeight: 1.2
+            color: Hale.Look.text3
+            text: Hale.Words.askedBy(entry.event.asked)
         }
         Hale.TextAction {
             id: action
