@@ -35,7 +35,7 @@ Item {
             .map(kind => String(StandardPaths.writableLocation(kind)))
             .filter(url => url !== "" && url !== home)
             .map(url => ({ title: decodeURIComponent(url.split("/").pop()), detail: "", group: Hale.Words.folders, icon: "folder",
-                app: "", url: url, sum: false, deed: false, bare: false, source: null }));
+                app: "", url: url, sum: false, deed: false, bare: false, own: true, source: null }));
     }
 
     // Whether the results belong to what is typed now: old ones stay on the screen until new ones

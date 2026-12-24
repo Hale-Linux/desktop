@@ -30,6 +30,21 @@ TestCase {
         compare(found.map(row => row.group + ": " + row.title).join(), "Sistem Ayarları: Ses,Sistem Bilgisi: Ses");
     }
 
+    // People type what an application is more often than what it is called.
+    function test_kindOfApplication() {
+        const calculator = app("KCalc", "Bilimsel Hesap Makinesi"), files = app("Dolphin", "Dosya Yöneticisi"), viewer = app("Okular", "Belge Görüntüleyici");
+        const monitor = app("Sistem Monitörü", "Uygulama ve sistem özkaynak kullanımını izleyin");
+        const documents = { title: "Belgeler", detail: "", group: "Klasörler", app: "", url: "file:///home/a/Belgeler", own: true };
+        compare(titles([setting("Çevrim İçi Hesaplar", ""), setting("Kullanıcılar", "Kullanıcı hesaplarını yönetin"), calculator], "hesap").join(),
+            "KCalc,Çevrim İçi Hesaplar,Kullanıcılar");
+        compare(titles([setting("Hesap Makinesi", ""), calculator], "hesap makinesi")[0], "Hesap Makinesi");
+        compare(titles([setting("Dosya İlişkilendirmeleri", ""), files], "dosya")[0], "Dolphin");
+        compare(titles([viewer, documents], "belge").join(), "Belgeler,Okular");
+        compare(titles([viewer, documents], "belge görüntüleyici")[0], "Okular");
+        // a sentence about an application is not its name
+        compare(titles([monitor, setting("Uygulama İzinleri", "")], "uygulama")[0], "Uygulama İzinleri");
+    }
+
     function test_punctuationAndCase() {
         const rows = [info("Ağ Arayüzleri", "Ağ Arayüzleri Bilgisi"), setting("Wi-Fi ve Ağ", "Ağ bağlantılarını düzenleyin")];
         compare(titles(rows, "wifi")[0], "Wi-Fi ve Ağ");

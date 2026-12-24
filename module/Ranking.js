@@ -40,22 +40,41 @@ function near(typed, text) {
     return false;
 }
 
-// 0 is best. A row is { title, detail, sum, deed, bare }: `sum` is a result of the calculator, `deed`
-// something an application can do, `bare` a row without an address (switches and system information).
+// What an application is, "Web Tarayıcı", or "" when its detail is a whole sentence about it.
+function kindOf(row) {
+    const kind = row.app && !row.deed ? plain(row.detail) : "";
+    return kind.split(" ").length <= 4 ? kind : "";
+}
+
+// 0 is best. A row is { title, detail, app, sum, deed, bare, own }: `sum` is a result of the
+// calculator, `deed` something an application can do, `bare` a row without an address (switches and
+// system information), `own` a folder of the person. Among equals applications and own folders come
+// first, then applications by what they are, then settings and files.
 function fit(row, typed) {
     if (row.sum) {
         return 0;
     }
-    const words = plain(typed), name = plain(row.title), more = plain(row.detail);
+    const words = plain(typed), name = plain(row.title), more = plain(row.detail), kind = kindOf(row);
     const later = row.deed ? 3.5 : row.bare ? 0.5 : 0;
+    const other = later || (row.app || row.own ? 0 : 0.4);
     if (name === words) {
         return 1 + later;
     }
-    if (name.startsWith(words)) {
-        return 2 + later;
+    if (kind === words) {
+        return 1.2;
     }
-    if (words.split(" ").every(word => hasWord(name, word))) {
-        return 3 + later;
+    if (name.startsWith(words)) {
+        return 2 + other;
+    }
+    if (kind.startsWith(words)) {
+        return 2.2;
+    }
+    const every = text => words.split(" ").every(word => hasWord(text, word));
+    if (every(name)) {
+        return 3 + other;
+    }
+    if (every(kind)) {
+        return 3.2;
     }
     if (name.replace(/ /g, "").includes(words.replace(/ /g, ""))) {
         return 4 + later;
