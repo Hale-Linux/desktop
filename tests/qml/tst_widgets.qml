@@ -88,4 +88,19 @@ TestCase {
         compare(Form.mistake("file:///widgets/ab/main.qml:9 Type Part unavailable\nfile:///widgets/ab/Part.qml:2 X is not a type").file, "Part.qml");
         compare(Form.mistake("").line, 0);
     }
+
+    // A widget comes to its place through a model, and Qt makes lists of its own from those in it.
+    Instantiator {
+        id: through
+        model: [{ form: { corners: [28, 6, 28, 6], gradient: { angle: 90, colors: { night: ["#112233", "#445566"], day: ["#FFFFFF", "#EEEEEE"] } } } }]
+        delegate: QtObject {
+            required property var modelData
+        }
+    }
+    function test_formThroughModel(): void {
+        const form = Form.read(through.objectAt(0).modelData.form, Design.read("{}"), false);
+        compare(form.corners, [28, 6, 28, 6]);
+        compare(form.colors.length, 2);
+        verify(!Qt.colorEqual(form.colors[0], form.colors[1]));
+    }
 }

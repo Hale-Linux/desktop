@@ -8,15 +8,18 @@ const colorOf = (pair, day, otherwise) => {
     return Design.isColor(value) ? Design.forQt(value) : otherwise;
 };
 
+// A list that came through a property of QML is one of Qt's own, which Array.isArray does not know.
+const list = value => value !== null && typeof value === "object" && typeof value.length === "number" ? Array.from(value) : [];
+
 function read(given, design, day) {
     const form = Design.object(given), mood = day ? design.moods.day : design.moods.night;
-    const corners = Array.isArray(form.corners) && form.corners.length === 4 ? form.corners : [0, 0, 0, 0].map(() => design.radius);
+    const given4 = list(form.corners), corners = given4.length === 4 ? given4 : [0, 0, 0, 0].map(() => design.radius);
     const gradient = Design.object(form.gradient), border = Design.object(form.border), shadow = Design.object(form.shadow);
-    const stops = Design.object(gradient.colors)[day ? "day" : "night"];
+    const stops = list(Design.object(gradient.colors)[day ? "day" : "night"]);
     const ground = colorOf(form.ground, day, mood.sheet);
     return {
         corners: corners.map(v => Design.number(v, 0, 64, design.radius)),
-        colors: Array.isArray(stops) && stops.length >= 2 && stops.length <= 4 && stops.every(Design.isColor) ? stops.map(Design.forQt) : [ground, ground],
+        colors: stops.length >= 2 && stops.length <= 4 && stops.every(Design.isColor) ? stops.map(Design.forQt) : [ground, ground],
         angle: Design.number(gradient.angle, 0, 360, 180),
         opacity: Design.number(form.opacity, 0, 1, 1),
         border: { width: Design.number(border.width, 0, 12, 1), color: colorOf(border.color, day, mood.hairline) },
