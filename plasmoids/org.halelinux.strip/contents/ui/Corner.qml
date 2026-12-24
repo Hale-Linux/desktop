@@ -67,6 +67,8 @@ Row {
                 const icons = part(widget, "smallSizeCellLength"), arrow = part(widget, "arrowAnimationDuration");
                 if (icons && arrow && icons["cellWidth"] > 0) {
                     arrow.Layout.minimumWidth = icons["cellWidth"];
+                    // it fills what it gets, and would be larger than the icons
+                    arrow.Layout.maximumHeight = 24;
                 }
             }
 

@@ -24,13 +24,16 @@ Item {
     property bool loose: false
     readonly property bool covered: tasks.count > 0
     readonly property real thin: Hale.Look.strip.opacity
+    // Thinner places between the words are worth it only where one sees through them. Otherwise they
+    // would look like stains, and the whole strip is as dense as its words need.
+    readonly property bool patchy: dense && thin < Hale.Look.density - 0.15
 
     readonly property real corner: loose ? Hale.Look.round : 0
     readonly property bool dense: covered || strange || Hale.Look.strip.ground
 
     Rectangle {
         anchors.fill: parent
-        color: ground.dense ? Hale.Look.faint(Hale.Look.sky, ground.thin) : Hale.Look.faint(Hale.Look.sheet, Hale.Look.day ? 0.5 : 0.6)
+        color: ground.dense ? Hale.Look.faint(Hale.Look.sky, ground.patchy ? ground.thin : Math.max(ground.thin, Hale.Look.density)) : Hale.Look.faint(Hale.Look.sheet, Hale.Look.day ? 0.5 : 0.6)
         radius: ground.corner
         Behavior on color {
             enabled: !Hale.Look.still
@@ -38,7 +41,7 @@ Item {
         }
     }
     Repeater {
-        model: ground.dense && ground.thin < Hale.Look.density ? ground.groups : []
+        model: ground.patchy ? ground.groups : []
         delegate: Rectangle {
             id: patch
             required property Item modelData

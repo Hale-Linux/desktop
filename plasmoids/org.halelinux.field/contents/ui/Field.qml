@@ -34,7 +34,7 @@ Hale.Sheet {
 
     // what the page with the applications may take
     readonly property int roomy: Math.max(640, Hale.Look.type(600))
-    paperWidth: Math.min(Hale.Look.type(720), area.width - 48)
+    paperWidth: Math.min(Math.max(Hale.Look.type(720), doors.implicitWidth + 2 * side), area.width - 48)
     paperHeight: shown === "index" ? roomy : shown === "results" ? 2 * side + results.taken
         : listing ? Math.min(roomy, 2 * side + head.height + 8 + (body.item?.implicitHeight ?? 0) + 25 + doors.implicitHeight)
         : Math.max(200, 2 * side + (body.item?.implicitHeight ?? 0) + (deeds.visible ? deeds.height + 20 : 0))

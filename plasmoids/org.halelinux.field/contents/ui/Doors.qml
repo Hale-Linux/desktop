@@ -13,6 +13,8 @@ Item {
     signal leave
 
     implicitHeight: row.height
+    // settings and the rest must not touch, whatever the typeface
+    implicitWidth: row.width + 24 + ends.width
 
     Sessions.SessionManagement {
         id: session
@@ -40,6 +42,7 @@ Item {
         }
     }
     Row {
+        id: ends
         anchors.right: parent.right
         Way {
             cursor: doors.cursor

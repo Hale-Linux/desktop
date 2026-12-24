@@ -31,12 +31,12 @@ TestCase {
             stand: Hale.Sheet.Stand.Right
             hideOnWindowDeactivate: false
             paperWidth: 520
-            paperHeight: Math.min(30 + inside.wanted + stripPart, 680)
+            paperHeight: Math.min(30 + inside.wanted + 14, 680)
             onOpened: inside.active = true
             onClosed: inside.active = false
             Flow.Stream {
                 id: inside
-                anchors { fill: parent; leftMargin: 34; rightMargin: 40; topMargin: 30 }
+                anchors { fill: parent; leftMargin: 34; rightMargin: 40; topMargin: 30; bottomMargin: 14 }
             }
         }
     }
@@ -265,7 +265,7 @@ TestCase {
             tryCompare(sheet, "rise", 1);
             tryCompare(sheet.stream.events, "length", 9);
             tryCompare(sheet, "paperHeight", 680);
-            tryCompare(sheet.stream, "height", 680 - sheet.stripPart - 30);
+            tryCompare(sheet.stream, "height", 680 - 14 - 30);
             verify(sheet.stream.mapToItem(null, 0, 0).y >= 30);
             const list = findChild(sheet.stream, "list");
             verify(list.atYBeginning);
