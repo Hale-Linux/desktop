@@ -96,6 +96,7 @@ type stage struct {
 	current    *request
 	events     []event
 	look       string // what the person changed, JSON
+	usual      string // the mood without a design that fixes it
 	chats      []*chat
 	lastChat   string
 	helpers    []helper

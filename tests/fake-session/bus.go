@@ -57,6 +57,7 @@ func serve(s *stage) (*dbus.Conn, error) {
 	if reply != dbus.RequestNameReplyPrimaryOwner {
 		return nil, errors.New(busName + " is already there")
 	}
+	go v.follow()
 	return conn, nil
 }
 

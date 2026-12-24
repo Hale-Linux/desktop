@@ -66,3 +66,13 @@ func TestEveryEntryHasBothLanguages(t *testing.T) {
 		t.Error("the change cannot be found from the request that made it")
 	}
 }
+
+func TestDesignFixesTheMood(t *testing.T) {
+	s := newStage("night", "tr")
+	for _, step := range []struct{ design, mood string }{{`{"look": "day"}`, "day"}, {`{"look": "auto"}`, "night"}, {`{"look": "day"}`, "day"}, {"broken", "night"}, {"", "night"}} {
+		s.wear(step.design)
+		if s.mood != step.mood || s.look != step.design {
+			t.Errorf("%s: %s, %s", step.design, s.mood, s.look)
+		}
+	}
+}
