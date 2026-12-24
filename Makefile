@@ -22,10 +22,18 @@ build:
 	go run ./tools/cloud > $(SKY)/images/cloud.png
 	cp -r layout/layout-templates layout/shells $(SHARE)/plasma/
 	CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o $(OUT)/libexec/hale-field ./cmd/hale-field
+	mkdir -p $(OUT)/libexec/hale
+	CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o $(OUT)/libexec/hale/hale-widgets ./cmd/hale-widgets
+	mkdir -p $(SHARE)/hale/widgets
+	cp -r widgets/. $(SHARE)/hale/widgets/
+	@# The sandbox of the widgets has no modules of Hale, only the two files that read a design.
+	cp module/Design.js $(MODULE)/Tokens.js $(SHARE)/hale/widgets/frame/
 	install -D -m644 -t $(OUT)/lib/systemd/user/plasma-krunner.service.d systemd/plasma-krunner.service.d/*
-	install -D -m644 -t $(OUT)/lib/systemd/user systemd/hale-strip.service
+	install -D -m644 -t $(OUT)/lib/systemd/user systemd/hale-strip.service systemd/hale-widgets.service systemd/hale-widgets.path
 	mkdir -p $(OUT)/lib/systemd/user/plasma-workspace.target.wants
 	ln -sf ../hale-strip.service $(OUT)/lib/systemd/user/plasma-workspace.target.wants/hale-strip.service
+	ln -sf ../hale-widgets.service $(OUT)/lib/systemd/user/plasma-workspace.target.wants/hale-widgets.service
+	ln -sf ../hale-widgets.path $(OUT)/lib/systemd/user/plasma-workspace.target.wants/hale-widgets.path
 	install -D -m644 -t $(SHARE)/hale/xdg defaults/xdg/*
 	@# These two packages belong to the theme repository, which knows nothing about the sky.
 	for mood in gece gunduz; do \
@@ -49,7 +57,8 @@ test:
 # A whole session of Plasma without a screen. A computer without Plasma cannot play it, and says so.
 SESSION := bash tests/session/run.sh
 session: build
-	@status=0; $(SESSION) -s 1024x768 grown keys panel helpers ground look month parts wallpaper || status=$$?; \
+	@status=0; $(SESSION) -w widgets hostile large || status=$$?; [ $$status = 0 ] || [ $$status = 77 ] || exit $$status; \
+	$(SESSION) -s 1024x768 grown keys panel helpers ground look month parts wallpaper || status=$$?; \
 	if [ $$status = 77 ]; then echo "the scenes in tests/session were NOT played"; else exit $$status; fi
 
 install: build

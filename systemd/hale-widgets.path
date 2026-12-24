@@ -1,0 +1,8 @@
+# The first widget of a design starts the program that shows it. The kernel tells about the file, nothing asks.
+[Unit]
+Description=Widgets on the desktop, once the design has one
+After=plasma-kwin_wayland.service
+PartOf=graphical-session.target
+
+[Path]
+PathChanged=%E/hale/look.json

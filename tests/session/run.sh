@@ -1,7 +1,8 @@
 #!/bin/bash
 # Starts Plasma without a screen as a new person, plays a scene in it and says whether it went as it should.
 #
-# usage: run.sh [-s WIDTHxHEIGHT] [-x SCALE] [-l tr|en] [-m night|day] [-f SCENE] [-r ROOT] [-b TREE]... [-H HOME] [-o DIR] SCENE...
+# usage: run.sh [-w] [-s WIDTHxHEIGHT] [-x SCALE] [-l tr|en] [-m night|day] [-f SCENE] [-r ROOT] [-b TREE]... [-H HOME] [-o DIR] SCENE...
+#   -w  only the window manager, without the shell of Plasma
 #   -f  scene of fake-session, "none" for a session without the service
 #   -r  an unpacked system to use instead of the one of this computer, for example the image of Hale
 #   -b  tree with more of Hale in it, for pictures as people see them: what brand and theme install with DESTDIR
@@ -15,7 +16,9 @@ set -euo pipefail
 here=$(dirname "$(realpath "$0")") repo=$(realpath "$(dirname "$0")/../..")
 usage() { sed -n '2,/^set/{/^#/s/^# \?//p}' "$0" >&2; exit 64; }
 size=1920x1080 scale=1 lang=tr mood=night fake=idle root= out=$repo/build/session home= trees=()
-while getopts s:x:l:m:f:r:b:H:o: opt; do case $opt in
+bare=
+while getopts ws:x:l:m:f:r:b:H:o: opt; do case $opt in
+    w) bare=yes ;;
     s) [[ $OPTARG =~ ^[0-9]{3,4}x[0-9]{3,4}$ ]] || usage; size=$OPTARG ;;
     x) scale=$OPTARG ;; l) lang=$OPTARG ;; m) mood=$OPTARG ;; f) fake=$OPTARG ;;
     r) root=$(realpath "$OPTARG") ;; b) trees+=("$(realpath "$OPTARG")") ;; H) home=$(realpath "$OPTARG") ;; o) out=$(realpath -m "$OPTARG") ;; *) usage ;;
@@ -29,7 +32,7 @@ done
 work=$(mktemp -d)
 trap 'chmod -R u+rwX "$work"; rm -rf "$work"' EXIT
 mkdir -p "$work/bin" "$out"
-(cd "$repo" && CGO_ENABLED=0 go build -o "$work/bin/" ./tests/hands ./tests/see ./tests/fake-session)
+(cd "$repo" && CGO_ENABLED=0 go build -o "$work/bin/" ./tests/hands ./tests/see ./tests/fake-session ./tests/offers)
 # Where this computer keeps QML modules can differ from the place in the image.
 qml=lib64/qt6/qml
 [[ -L $root/usr/lib64 ]] && qml=lib/qt6/qml
@@ -68,7 +71,7 @@ sandbox=(--unshare-all --die-with-parent --new-session
     --overlay-src "$root/usr" --overlay-src "$work/tree" --tmp-overlay /usr --overlay-src "$root/etc" --overlay-src "$work/etc" --ro-overlay /etc --ro-bind /sys /sys --dev-bind /dev /dev --proc /proc
     --tmpfs /tmp --tmpfs /run --tmpfs /home --tmpfs /var --tmpfs /dev/shm --ro-bind-try /var/cache/fontconfig /var/cache/fontconfig
     --dir /run/user/1000 --chmod 0700 /run/user/1000 --dir /var/tmp
-    --ro-bind "$here" /scenes --ro-bind "$work/bin" /tools
+    --ro-bind "$here" /scenes --ro-bind "$work/bin" /tools --ro-bind "$repo/widgets" /src/widgets --ro-bind "$repo/tests/widgets" /src/tests/widgets
     --uid 1000 --gid 1000 --hostname hale
     --clearenv --setenv PATH /tools:/usr/bin:/usr/sbin --setenv HOME /home/deniz --setenv USER deniz --setenv LANG "$locale" --setenv TZ Europe/Istanbul
     --setenv XDG_RUNTIME_DIR /run/user/1000 --setenv XDG_CURRENT_DESKTOP KDE --setenv XDG_SESSION_TYPE wayland --setenv XDG_MENU_PREFIX plasma-
@@ -77,7 +80,7 @@ sandbox=(--unshare-all --die-with-parent --new-session
     --setenv XCURSOR_PATH /usr/share/icons --setenv QT_QPA_PLATFORM wayland
     --setenv KWIN_SCREENSHOT_NO_PERMISSION_CHECKS 1 --setenv KWIN_WAYLAND_NO_PERMISSION_CHECKS 1 --setenv QT_FORCE_STDERR_LOGGING 1
     --setenv DBUS_SYSTEM_BUS_ADDRESS unix:path=/run/no-system-bus
-    --setenv W "${size%x*}" --setenv H "${size#*x}" --setenv SCALE "$scale" --setenv OUTPUTS "${OUTPUTS:-1}" --setenv FAKE "$fake" --setenv FAKE_LANG "$lang" --setenv MOOD "$mood")
+    --setenv W "${size%x*}" --setenv H "${size#*x}" --setenv SCALE "$scale" --setenv OUTPUTS "${OUTPUTS:-1}" --setenv FAKE "$fake" --setenv FAKE_LANG "$lang" --setenv MOOD "$mood" --setenv BARE "$bare")
 for link in bin sbin lib lib64; do
     if [[ -L $root/$link ]]; then sandbox+=(--symlink "$(readlink "$root/$link")" /$link); fi
 done

@@ -10,7 +10,10 @@ screen, the command field, the side panel for talking to Memo, the activity stre
 | `wallpapers/` | `/usr/share/plasma/wallpapers/` | the living sky, the wallpapers of Hale or an own picture, with the ring that shows what Memo is doing |
 | `layout/` | `/usr/share/plasma/` | gives every new user and every new screen this desktop, once |
 | `cmd/hale-field/` | `/usr/libexec/hale-field` | stands where Plasma expects its search window and leads to the field; `--mend` puts back lost parts of the strip |
-| `systemd/` | `/usr/lib/systemd/user/` | starts `hale-field` where Plasma would start its search window, and `--mend` once after login |
+| `cmd/hale-widgets/` | `/usr/libexec/hale/hale-widgets` | shows the widgets of a person, each in a sandbox, see below |
+| `internal/` | | its parts: the filter before the window manager, the design and the state of widgets, what they can know |
+| `widgets/` | `/usr/share/hale/widgets/` | the frame that draws them, the reference for assistants (`guide.json`) and examples |
+| `systemd/` | `/usr/lib/systemd/user/` | starts `hale-field` where Plasma would start its search window, `--mend` once after login, and `hale-widgets` when a design has a widget |
 | `defaults/` | `/usr/share/hale/` | which applications the field shows first |
 | `tools/` | | Go programs that write `Tokens.js` and the cloud of the sky |
 | `tests/fake-session/` | | plays `org.halelinux.Session1` for pictures and tests |
@@ -49,6 +52,31 @@ day they get a ground, as dense as they need to be read; the scene `ground` meas
 The field with its ring, the side panel, the stream, the status icons and the strip can look different but not go
 away: edit mode does not offer to remove them, and once after login `hale-strip.service` puts back a missing one.
 A desktop that somebody arranged without the strip is left alone.
+
+## Widgets
+
+A person asks an assistant for a widget, and it writes one: a folder with `main.qml` and `widget.json`. `hale-design` keeps
+it and lists it in `look.json`; `hale-widgets` shows it. `widgets/guide.json` says what a widget has and may do.
+
+Nobody trusts that code. It runs outside of Plasma in bubblewrap, without the home, a network, a message bus, devices or other
+programs, all widgets together in one program of Qt (`qml`) with the software renderer. Its way to the window manager
+leads through two more doors in `internal/shield`: KWin holds the connection for sandboxed (security context), and a filter shows
+it 11 interfaces of 67. It has no clipboard, no normal windows and no way to press keys or to record. Whatever it asks
+for, it never gets the keyboard, lies below the strip, sheets and approval, and is at most 900 x 700 large; one widget, behind
+the windows, may be as large as the screen, and clicks go through it unless it has something to press. Opening an
+application, filling the field, moving and removing need a real press of the person, which the filter sees.
+
+* Data comes from `internal/feed`, and only what a widget names is measured, never while the screen is locked.
+* A person drags a widget, pulls its lower right corner, or presses the right button: move and resize, change, remove. The end
+  of a move goes to `hale-design apply`, so it can be taken back.
+* What became of each widget stands in `~/.local/state/hale/widgets.json`, with the last mistake for the assistant that repairs it.
+  What widgets keep is in `~/.local/state/hale/widget-values/`.
+* When the sandbox ends, or does not answer for 5 seconds, its widgets are split into two sandboxes, and again, until the one that did
+  it is alone. That one is left out until its source changes, and says so in one sentence.
+* Limits: 200 MB for each program, and in `hale-widgets.service` 256 MB and 60 % of a core for everything together. Without a widget
+  nothing runs; `hale-widgets.path` waits for the first one.
+
+The image needs `bubblewrap`, `layer-shell-qt`, `pactl`, `wpctl` and the program `qml` of Qt, as `/usr/libexec/hale-qml` or `/usr/bin/qml-qt6`.
 
 ## Building
 

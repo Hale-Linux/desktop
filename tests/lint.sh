@@ -35,7 +35,7 @@ if [[ -z $lint ]]; then
     [[ ${HALE_LINT:-} == optional ]] && exit 0
     exit 1
 fi
-files=$(cd build/root && find . -name '*.qml' | sort | sed "s|^\.|$root/build/root|")
+files=$(cd build/root && find . -name '*.qml' -not -path '*/widgets/examples/*' | sort | sed "s|^\.|$root/build/root|")
 imports="-I $root/build/root/lib64/qt6/qml -I /usr/lib64/qt6/qml"
 # Kirigami.Theme, Plasmoid and the model roles are attached or handed over at run time; what qmllint
 # cannot know about them is not a mistake. Everything else is.
@@ -43,4 +43,9 @@ $run env LD_LIBRARY_PATH=/t/usr/lib64 "$lint" $imports --max-warnings 0 \
     --unqualified warning --missing-property info --unresolved-type info --import info \
     --uncreatable-type info --context-properties warning --signal-handler-parameters info \
     --use-proper-function info --read-only-property info $files
+# A widget gets the name "hale" from whoever shows it. Every other name has to be its own.
+strange=$($run env LD_LIBRARY_PATH=/t/usr/lib64 "$lint" -I /usr/lib64/qt6/qml --unqualified warning --missing-property info \
+    $(find build/root/share/hale/widgets/examples -name '*.qml' | sort | sed "s|^|$root/|") 2>&1 | grep -A2 '^\(Warning\|Error\)' | awk '
+    /^(Warning|Error)/ { head = $0; next } /^ *\^/ { if (substr(line, index($0, "^"), 5) != "hale." || head !~ /unqualified/) print head; next } { line = $0 }' || true)
+[[ -z $strange ]] || { echo "$strange" >&2; exit 1; }
 echo "QML: fine"

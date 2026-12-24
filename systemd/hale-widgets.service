@@ -1,0 +1,22 @@
+# Shows the widgets of a person, see cmd/hale-widgets. Without one it ends at once.
+[Unit]
+Description=Widgets on the desktop
+After=plasma-kwin_wayland.service
+PartOf=graphical-session.target
+StartLimitIntervalSec=120
+StartLimitBurst=5
+
+[Service]
+ExecStart=/usr/libexec/hale/hale-widgets
+Restart=on-failure
+RestartSec=3
+Slice=background.slice
+# For all widgets together. Who takes too much memory is ended alone, and hale-widgets finds out who it was.
+MemoryHigh=224M
+MemoryMax=256M
+MemorySwapMax=64M
+OOMPolicy=continue
+CPUQuota=60%
+CPUWeight=20
+TasksMax=256
+LimitCORE=0

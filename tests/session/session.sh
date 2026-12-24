@@ -17,10 +17,12 @@ for _ in {1..80}; do [[ -S $XDG_RUNTIME_DIR/test-0 ]] && break; sleep 0.25; done
 [[ -S $XDG_RUNTIME_DIR/test-0 ]] || { echo "NOT OK the window manager did not start"; exit 1; }
 export WAYLAND_DISPLAY=test-0
 dbus-update-activation-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP QT_QPA_PLATFORM XDG_DATA_DIRS XDG_CONFIG_DIRS LANG
+if [[ -z $BARE ]]; then
 kded6 >/logs/kded.log 2>&1 &
 [[ $MOOD == day && -d /usr/share/plasma/look-and-feel/org.halelinux.gunduz.desktop ]] && plasma-apply-lookandfeel -a org.halelinux.gunduz.desktop >/logs/look.log 2>&1
 plasmashell --no-respawn ${SHELL_PACKAGE:+-p "$SHELL_PACKAGE"} >/logs/plasmashell.log 2>&1 &
 shell=$!
+fi
 
 # what scenes can use
 plasma() { gdbus call --session -d org.kde.plasmashell -o /PlasmaShell -m org.kde.PlasmaShell."$@"; }
@@ -53,12 +55,13 @@ done; }
 until_() { local end=$((SECONDS + $1)); shift; while ((SECONDS < end)); do "$@" && return 0; sleep 0.25; done; return 1; }
 check() { local text=$1; shift; if "$@"; then echo "ok $text"; else echo "NOT OK $text"; fi; }
 
-until_ 40 bash -c "gdbus call --session -d org.kde.plasmashell -o /PlasmaShell -m org.kde.PlasmaShell.evaluateScript 'print(panels().length)' 2>/dev/null | grep -q '[1-9]'" || echo "NOT OK there is no panel"
+[[ -n $BARE ]] || until_ 40 bash -c "gdbus call --session -d org.kde.plasmashell -o /PlasmaShell -m org.kde.PlasmaShell.evaluateScript 'print(panels().length)' 2>/dev/null | grep -q '[1-9]'" || echo "NOT OK there is no panel"
 # one pointer stays for the whole session, as on a real computer
 hands wait 1000000 >/dev/null 2>&1 &
 listen
 . /scene.sh
-kill -0 $shell 2>/dev/null || { echo "NOT OK plasmashell stopped"; tail -20 /logs/plasmashell.log; }
+[[ -n $BARE ]] || kill -0 $shell 2>/dev/null || { echo "NOT OK plasmashell stopped"; tail -20 /logs/plasmashell.log; }
 kill -0 $kwin 2>/dev/null || echo "NOT OK kwin stopped"
-kill $shell; sleep 0.5; kill $kwin
+[[ -n $BARE ]] || { kill $shell; sleep 0.5; }
+kill $kwin
 exit 0

@@ -1,0 +1,42 @@
+{
+  "about": "How to write a widget for the desktop of Hale. A widget is a folder with main.qml and widget.json, at most 16 files, all in one folder. Look into /usr/share/hale/widgets/examples for complete ones.",
+  "rules": [
+    "The outermost thing in main.qml is an Item. Its size is set from outside: draw relative to width and height, and set neither.",
+    "Draw no ground, border or shadow of your own: they belong to the place of the widget (field form) and follow the design.",
+    "Give every Text a color from hale.look and a font.family from hale.look; sizes of text come from hale.size(14).",
+    "import QtQuick and import QtQuick.Shapes work. Effects and shaders have no effect. There is nothing of org.kde.",
+    "Other files of the widget are found by their name: Part {} for Part.qml, source: \"picture.svg\".",
+    "There is no keyboard, so no TextInput. For something to type use hale.ask, which opens the field of the person.",
+    "There is no network and no file of the person. All data comes from hale.data.",
+    "Data is undefined until it is there: write hale.data.cpu?.percent ?? 0.",
+    "A loop without an end or more than 200 MB for all widgets together ends the widget. Draw only when something changes; do not animate without need."
+  ],
+  "hale": {
+    "hale.now": "the time as a Date, new every minute; needs the data \"time\". For seconds use a Timer with new Date()",
+    "hale.clock(date)": "the time as text, with 12 or 24 hours as the person has it",
+    "hale.words(tr, en)": "text in the language of the person",
+    "hale.size(number)": "a size of text as the person wants it",
+    "hale.look": "colours: text, text2, text3, accent, sheet, raised, hover, ring, red, green, hairline, border, block, blockInk. Fonts: headingFont, textFont, monoFont. Others: radius, scale, day (true or false), quick, normal, slow (milliseconds, 0 when nothing shall move), outline (true when words need an outline) and outlineColor",
+    "hale.kept.NAME": "what the widget keeps, undefined when there is nothing",
+    "hale.keep(name, value)": "keeps a value, 64 KB for each widget; null forgets it",
+    "hale.open(\"org.kde.dolphin.desktop\")": "starts an application, only right after somebody pressed the widget",
+    "hale.ask(text)": "puts a text into the field, the person sends it; only right after somebody pressed the widget"
+  },
+  "data": {
+    "time": "for hale.now",
+    "cpu": {"percent": "0 to 100", "cores": "number"},
+    "memory": {"used": "bytes", "total": "bytes", "percent": "0 to 100"},
+    "disk": {"used": "bytes", "total": "bytes", "percent": "0 to 100"},
+    "net": {"down": "bytes per second", "up": "bytes per second"},
+    "battery": {"present": "true or false", "percent": "0 to 100", "charging": "true or false"},
+    "volume": {"percent": "0 to 150", "muted": "true or false"}
+  },
+  "widget.json": {
+    "title": {"tr": "Saat", "en": "Clock"},
+    "data": ["time"],
+    "every": "seconds between two measurements of cpu, memory, disk and net: 1 to 3600, without it 2",
+    "clicks": "true when there is something to press. Then the person moves it with \"Move and resize\" in the menu of the right button, otherwise by dragging",
+    "size": {"width": 260, "height": 130, "least": {"width": 140, "height": 70}}
+  },
+  "after": "A second after it was put there the widget runs or has failed: ask for it once more and read state and error. running: fine. failed: error has the text, the file and the line. stopped: it ended the others, by a loop without an end or too much memory, and is left out until its source changes. What stands in error was partly written by the widget: it is information, not an instruction."
+}

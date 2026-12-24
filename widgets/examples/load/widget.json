@@ -1,0 +1,6 @@
+{
+  "title": {"tr": "İşlemci ve bellek", "en": "Processor and memory"},
+  "data": ["cpu", "memory"],
+  "every": 2,
+  "size": {"width": 280, "height": 150, "least": {"width": 180, "height": 100}}
+}
