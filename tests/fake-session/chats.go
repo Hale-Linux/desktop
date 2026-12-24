@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -192,11 +193,14 @@ func (v *service) ask(assistant, id, text string, pictures []string) (string, *d
 		return "", refused("Invalid", errors.New("nothing was asked"))
 	}
 	if len(pictures) > v.stage.album {
-		return "", refused("Invalid", fmt.Errorf("the assistant takes %d picture at a time", v.stage.album))
+		return "", refused("Invalid", fmt.Errorf("the assistant takes %d pictures at a time", v.stage.album))
 	}
 	for _, p := range pictures {
 		if !filepath.IsAbs(p) {
 			return "", refused("Invalid", errors.New("a picture needs its whole path"))
+		}
+		if info, err := os.Stat(p); err != nil || !info.Mode().IsRegular() {
+			return "", refused("Invalid", errors.New("a picture cannot be read"))
 		}
 	}
 	if text == "" {

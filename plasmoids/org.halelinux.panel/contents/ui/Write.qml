@@ -41,7 +41,13 @@ Item {
             gallery.paths = pictures;
         }
     }
+    // Enter came while a pasted picture was still on its way
+    property bool eager: false
     function send(): void {
+        eager = gallery.pending;
+        if (eager) {
+            return;
+        }
         const words = input.text.trim(), pictures = gallery.paths;
         if (words === "" && pictures.length === 0) {
             return;
@@ -54,6 +60,9 @@ Item {
     Album {
         id: gallery
         onAdded: write.take()
+        onPendingChanged: if (!pending && write.eager) {
+            write.send();
+        }
         onWished: text => {
             if (input.text === "") {
                 input.text = text;
@@ -177,8 +186,9 @@ Item {
                             event.accepted = true;
                             gallery.paste(board.content);
                         } else if (event.matches(StandardKey.Paste) && Array.from(board.formats, String).includes("text/uri-list")
-                                && gallery.addAll(board.contentFormat("text/uri-list")) > 0) {
+                                && Array.from(board.contentFormat("text/uri-list")).some(url => Hale.Format.picturePath(String(url)) !== "")) {
                             event.accepted = true;
+                            gallery.addAll(board.contentFormat("text/uri-list"));
                         } else if (event.key === Qt.Key_Tab && event.modifiers === Qt.NoModifier) {
                             event.accepted = true;
                             nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason);

@@ -107,7 +107,7 @@ type stage struct {
 }
 
 func newStage(mood, lang string) *stage {
-	return &stage{mood: mood, moodChoice: "auto", lang: lang, events: story(time.Now()), chats: tales(lang, time.Now()), lastChat: "C1", album: 1, helpers: helpers()}
+	return &stage{mood: mood, moodChoice: "auto", lang: lang, events: story(time.Now()), chats: tales(lang, time.Now()), lastChat: "C1", album: 4, helpers: helpers()}
 }
 
 func sceneNames() []string {

@@ -32,6 +32,12 @@ function read(json) {
     return all;
 }
 
+// Whether Memo has a place to install it or to sign in. The main one stays in the list as missing when
+// Memo no longer offers it, and nothing in the list tells the two apart, so nobody is sent there in vain.
+function preparable(one) {
+    return one.state === "sign-in" || one.state === "missing" && !one.main;
+}
+
 // An assistant that is gone from the list still has its chats, so it keeps its name as well as it can.
 function find(all, id) {
     return all.find(one => one.id === id) ?? { id: id, name: id, state: "missing", main: false };

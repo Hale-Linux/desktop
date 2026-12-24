@@ -44,7 +44,14 @@ wl-copy -t image/png < /logs/new.png & sleep 1
 hands move $(see at "$WRITE") click wait 300 press Control V wait 1500; shot pasted
 check "a picture is pasted" until_ 5 see is "$(say "Çıkar" "Take out"): hale-picture-1.png"
 check "as a real one" cmp -s -n 8 /logs/new.png "$XDG_RUNTIME_DIR/hale-picture-1.png"
-hands press Return wait 900; shot sent
+for name in open running answered asking; do wl-copy -t image/png < "/logs/$name.png" & sleep 1; hands press Control V wait 1300; done
+shot four
+check "four are taken" until_ 5 see is "$(say "Çıkar" "Take out"): hale-picture-4.png"
+check "a fifth is not" no see is "$(say "Çıkar" "Take out"): hale-picture-5.png"
+check "and it is said" see is "$(say "Bir soruya en çok dört resim eklenir." "A question can have four pictures at most.")"
+hands move $(see at "$(say "Çıkar" "Take out"): hale-picture-2.png") click wait 600
+check "a click takes one out" until_ 5 no see is "$(say "Çıkar" "Take out"): hale-picture-2.png"
+hands move $(see at "$WRITE") click wait 200 press Return wait 900; shot sent
 check "and goes away with the question" until_ 5 no see is "$(say "Çıkar" "Take out"): hale-picture-1.png"
 sleep 5
 play Scene off; sleep 1; shot off

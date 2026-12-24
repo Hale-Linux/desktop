@@ -145,9 +145,9 @@ QtObject {
     readonly property string takeOut: say("Çıkar", "Take out")
     readonly property string dropHere: say("Resmi buraya bırak", "Drop the picture here")
     readonly property string fourPictures: say("Bir soruya en çok dört resim eklenir.", "A question can have four pictures at most.")
-    readonly property string onePicture: say("Memo şimdilik bir soruda tek resme bakabiliyor. Ötekileri çıkarıp yeniden gönder.",
-        "For now Memo can look at one picture per question. Take the others out and send it again.")
     readonly property string badPicture: say("Bu resim alınamadı. PNG, JPEG ya da WebP olmalı, en çok 20 MB.", "This picture could not be taken. It has to be PNG, JPEG or WebP, 20 MB at most.")
+    readonly property string badPictures: say("Resimlerden biri alınamadı. Hepsi PNG, JPEG ya da WebP olmalı, her biri en çok 20 MB.",
+        "One of the pictures could not be taken. All have to be PNG, JPEG or WebP, 20 MB each at most.")
     readonly property string chatGone: say("Bu sohbet artık yok.", "This chat is gone.")
     readonly property string memoNotReady: say("Memo henüz hazır değil. Birazdan yeniden dene.", "Memo is not ready yet. Try again in a moment.")
     // other assistants beside Memo; their names get no endings, because those depend on the sound
@@ -158,6 +158,10 @@ QtObject {
     readonly property string mainOne: say("Ana yardımcı", "Main assistant")
     readonly property string makeMain: say("Ana yardımcı yap", "Make this the main one")
     readonly property string signIn: say("Giriş yap", "Sign in")
+    readonly property string notThere: say("Şu an yok", "Not there now")
+    function goneSentence(name: string): string {
+        return say("%1 şu an yok. Listeden başka birini seç.", "%1 is not there now. Choose another one from the list.").arg(name);
+    }
     readonly property string notInstalled: say("Kurulu değil, kur", "Not installed, set it up")
     readonly property string otherBeginsNew: say("Başkasını seçersen yeni bir sohbet başlar.", "Choosing another one begins a new chat.")
     function newWith(name: string): string {

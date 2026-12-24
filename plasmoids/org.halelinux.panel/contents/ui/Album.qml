@@ -40,17 +40,18 @@ Item {
         added();
         return true;
     }
-    // How many were pictures of this computer. Nothing is fetched from elsewhere.
+    // How many were pictures of this computer and found room. Nothing is fetched from elsewhere.
     function addAll(urls: var): int {
-        let taken = 0;
+        let taken = 0, reason = "";
         for (const url of urls) {
             const path = Hale.Format.picturePath(String(url));
-            if (path === "") {
-                trouble = Hale.Words.badPicture;
-            } else if (add(path)) {
+            if (path !== "" && add(path)) {
                 taken += 1;
+            } else {
+                reason = path === "" ? Hale.Words.badPicture : trouble;
             }
         }
+        trouble = reason;
         return taken;
     }
 
@@ -61,29 +62,44 @@ Item {
     }
 
     // The service reads files, so what is pasted becomes one: in the memory of the session, under a few
-    // names that are used again and again.
+    // names that are used again and again. One after the other, because each has to be drawn first.
+    property var waiting: []
+    property bool drawing: false
+    readonly property bool pending: drawing || waiting.length > 0
     property int turn: 0
     function paste(image: var): void {
-        board.image = image;
-        const size = Qt.size(board.nativeWidth, board.nativeHeight);
-        if (size.width < 1 || size.height < 1) {
-            trouble = Hale.Words.badPicture;
+        if (paths.length + waiting.length + (drawing ? 1 : 0) >= most) {
+            trouble = Hale.Words.fourPictures;
             return;
         }
+        waiting = waiting.concat([image]);
+        next();
+    }
+    function next(): void {
+        if (drawing || waiting.length === 0) {
+            return;
+        }
+        board.image = waiting[0];
+        waiting = waiting.slice(1);
+        const size = Qt.size(board.nativeWidth, board.nativeHeight);
+        let path = "";
+        do {
+            turn = turn % 8 + 1;
+            path = decodeURIComponent(String(StandardPaths.writableLocation(StandardPaths.RuntimeLocation)).replace("file://", "")) + "/hale-picture-" + turn + ".png";
+        } while (paths.includes(path));
         board.width = size.width;
         board.height = size.height;
-        turn = turn % 8 + 1;
-        const path = decodeURIComponent(String(StandardPaths.writableLocation(StandardPaths.RuntimeLocation)).replace("file://", "")) + "/hale-picture-" + turn + ".png";
-        const kept = board.grabToImage(result => {
-            if (result.saveToFile(path)) {
-                album.paths = album.paths.filter(one => one !== path);
-                album.add(path);
-            } else {
+        drawing = size.width > 0 && size.height > 0 && board.grabToImage(result => {
+            const kept = result.saveToFile(path) && album.add(path);
+            album.drawing = false;
+            if (!kept && album.trouble === "") {
                 album.trouble = Hale.Words.badPicture;
             }
+            album.next();
         }, size);
-        if (!kept) {
+        if (!drawing) {
             trouble = Hale.Words.badPicture;
+            next();
         }
     }
 

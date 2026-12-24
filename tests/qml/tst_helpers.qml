@@ -27,6 +27,14 @@ TestCase {
         compare(Hale.Helpers.read('[{"id":"memo","state":"sign-in"},{"id":"codex","state":"ready","main":true}]')[0].state, "sign-in");
         compare(Hale.Helpers.read('[{"id":"memo","state":"missing"}]')[0].state, "ready");
     }
+    // Nobody is sent to install what Memo may not offer any more.
+    function test_preparable_data() {
+        return [{ tag: "sign in", state: "sign-in", main: false, able: true }, { tag: "sign in, main", state: "sign-in", main: true, able: true },
+            { tag: "to install", state: "missing", main: false, able: true }, { tag: "gone", state: "missing", main: true, able: false }];
+    }
+    function test_preparable(row) {
+        compare(Hale.Helpers.preparable(row), row.able);
+    }
     function test_names() {
         compare(Hale.Helpers.find([], "old").name, "old");
         compare(Hale.Helpers.company("codex"), "OpenAI");

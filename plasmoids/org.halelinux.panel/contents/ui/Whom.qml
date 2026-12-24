@@ -45,11 +45,15 @@ Column {
                 required property int index
                 readonly property bool now: modelData.id === whom.chat.who.id
                 readonly property bool ready: modelData.state === "ready"
+                // something can be done about it
+                readonly property bool able: ready || Hale.Helpers.preparable(modelData)
                 readonly property bool warm: area.containsMouse || activeFocus || main.activeFocus || hover.hovered
 
                 function take(): void {
                     if (ready) {
                         whom.chat.choose(modelData.id);
+                    } else if (!able) {
+                        whom.chat.trouble = Hale.Words.goneSentence(modelData.name);
                     } else {
                         Hale.Session.prepareAssistant(modelData.id, () => whom.chat.trouble = Hale.Words.notPassed);
                     }
@@ -98,9 +102,9 @@ Column {
                     visible: !main.visible
                     anchors { right: parent.right; baseline: name.baseline }
                     size: 13
-                    color: row.warm && !row.ready ? Hale.Look.accentText : Hale.Look.text3
+                    color: row.warm && !row.ready && row.able ? Hale.Look.accentText : Hale.Look.text3
                     // whoever is made the main one here has read to which company the words go
-                    text: row.modelData.state === "sign-in" ? Hale.Words.signIn : row.modelData.state === "missing" ? Hale.Words.notInstalled
+                    text: !row.able ? Hale.Words.notThere : row.modelData.state === "sign-in" ? Hale.Words.signIn : row.modelData.state === "missing" ? Hale.Words.notInstalled
                         : [row.modelData.main ? Hale.Words.mainOne : "", Hale.Helpers.company(row.modelData.id)].filter(Boolean).join("  ·  ")
                     Accessible.ignored: true
                 }

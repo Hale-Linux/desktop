@@ -1,3 +1,4 @@
+import QtCore
 import QtQuick
 import QtTest
 import org.halelinux.desktop as Hale
@@ -104,11 +105,11 @@ TestCase {
 
     // What was typed and chosen comes back when it did not get through.
     function test_refused(): void {
-        write.album.paths = ["/tmp/a.png", "/tmp/b.png"];
+        write.album.paths = ["/nowhere/a.png", "/nowhere/b.png"];
         input.text = "şuna benzet";
         write.send();
         tryCompare(refused, "count", 1);
-        compare(write.trouble, Hale.Words.onePicture);
+        compare(write.trouble, Hale.Words.badPictures);
         compare(input.text, "şuna benzet");
         compare(write.album.paths.length, 2);
         verify(!chat.busy);
@@ -260,6 +261,35 @@ TestCase {
         write.album.clear();
         compare(write.album.addAll(["https://example.org/a.png", "file:///a.pdf"]), 0);
         compare(write.album.trouble, Hale.Words.badPicture);
+        compare(write.album.addAll(["file:///a.pdf", "file:///a.png"]), 1);
+        compare(write.album.trouble, Hale.Words.badPicture, "one that was left out is not passed over in silence");
+        write.album.clear();
+    }
+    // Four go with one question, one that was taken out does not, and the chat shows them all.
+    function test_fourPictures(): void {
+        const folder = String(StandardPaths.writableLocation(StandardPaths.RuntimeLocation)).replace("file://", "");
+        const all = [1, 2, 3, 4, 5].map(n => folder + "/hale-test-" + n + ".png");
+        let kept = 0;
+        for (const path of all) {
+            verify(input.grabToImage(result => kept += result.saveToFile(path) ? 1 : 0, Qt.size(20, 20)));
+        }
+        tryVerify(() => kept === 5);
+        compare(write.album.addAll(all.map(path => "file://" + path)), 4);
+        compare(write.trouble, Hale.Words.fourPictures);
+        write.album.take(1);
+        compare(write.trouble, "");
+        verify(write.album.add(all[4]));
+        const sent = [all[0], all[2], all[3], all[4]].join();
+        input.text = "bunlara bak";
+        write.send();
+        compare(write.album.paths.length, 0);
+        tryVerify(() => chat.runs);
+        tryVerify(() => !chat.busy, 20000);
+        compare(refused.count, 0);
+        tryVerify(() => chat.settled !== "");
+        const asked = chat.rows[chat.rows.length - 2];
+        compare(asked.text, "bunlara bak");
+        compare(Array.from(asked.pictures).join(), sent);
     }
     function test_off(): void {
         scene("off", "off");
