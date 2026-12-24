@@ -31,7 +31,9 @@ on "$TALK" button; check "and closes with another" until_ 3 no panel
 # the menu, by pointer
 on "$FIELD*" button; on "$APPS" button; check "all apps are listed" until_ 3 see is "$APPS" heading; shot all
 on "$BACK" button; check "and back" until_ 3 menu
-on KCalc button; check "an application starts" until_ 6 runs kcalc
+# some translations have a name of their own for it
+CALC=$(see is KCalc button && echo KCalc || echo "K Hesap")
+on "$CALC" button; check "an application starts" until_ 6 runs kcalc
 check "and the menu goes" until_ 3 no menu
 pkill kcalc; sleep 0.5
 # The last row, with the pointer and with the keys. It is above the field: up, and there it begins at the left end.
@@ -53,12 +55,12 @@ done
 clean
 # an application with the keys, and a result with both
 hands press Meta wait 900 press Down wait 80 press Return wait 500
-check "the first application with the keys" until_ 6 runs dolphin
+check "the first application with the keys" until_ 6 runs "dolphin|chromium"
 check "and the menu goes" until_ 3 no menu
-pkill dolphin; sleep 0.5
+pkill -f "dolphin|chromium"; sleep 0.5
 hands press Meta wait 900 type kcalc wait 1500 press Return wait 500
 check "a result with the keys" until_ 6 runs kcalc; pkill kcalc; sleep 0.4
-hands press Meta wait 900 type kcalc wait 1500; on "KCalc*" "list item"
+hands press Meta wait 900 type kcalc wait 1500; on "$CALC*" "list item"
 check "a result with the pointer" until_ 6 runs kcalc; pkill kcalc; sleep 0.4
 
 # the calendar

@@ -137,7 +137,7 @@ FocusScope {
         Said {
             // a short chat begins at the top, a long one shows its end
             anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: talk.side; rightMargin: talk.side }
-            height: Math.min(parent.height, Math.max(60, contentHeight))
+            height: Math.min(parent.height, Math.max(60, tall))
             visible: talked.reachable && !talk.listing && !talked.blank
             chat: talked
             onElsewhere: Hale.Session.openChat(talked.at, () => talk.leave(), talked.say)

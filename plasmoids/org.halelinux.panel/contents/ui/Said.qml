@@ -16,6 +16,14 @@ ListView {
     readonly property var rows: chat.rows
     readonly property int amount: rows.length
 
+    // How high all of it is. The list lays out what fits into its height, so the height may only follow
+    // a moment later; it begins with all the room there is.
+    property real tall: 100000
+    function measure(): void {
+        tall = contentHeight;
+    }
+    onContentHeightChanged: Qt.callLater(measure)
+
     // From the bottom up: the end stays in sight while an answer grows, and nothing has to be scrolled
     // when a chat opens.
     verticalLayoutDirection: ListView.BottomToTop
