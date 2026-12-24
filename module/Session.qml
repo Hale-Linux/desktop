@@ -53,6 +53,7 @@ Item {
     readonly property bool busy: phase === "working" || phase === "waiting"
 
     signal flowChanged
+    signal chatsChanged
 
     function look(): void {
         if (lookers === 0) {
@@ -67,12 +68,13 @@ Item {
     }
 
     // `failed` gets the name of the error, without the part all of them share. The question stays,
-    // as one that failed, so that it can be asked again.
-    function ask(question: string, failed: var): void {
+    // as one that failed, so that it can be asked again. `fresh` begins a new chat.
+    function ask(question: string, fresh: bool, failed: var): void {
         const asked = question.trim();
         current = { id: "", ask: asked, state: "working", answer: "", steps: [] };
         const waits = () => current.id === "" && current.ask === asked;
-        call("Ask", "(s)", [new DBus.string(asked)], id => {
+        const words = new DBus.string(asked);
+        call(fresh ? "AskIn" : "Ask", fresh ? "(ssas)" : "(s)", fresh ? [new DBus.string(""), words, new DBus.array([], "s")] : [words], id => {
             if (waits()) {
                 current = Object.assign({}, current, { id: String(id) });
             }
@@ -83,6 +85,38 @@ Item {
             }
             failed?.(reason);
         });
+    }
+
+    // The same in a chat that was chosen, "" for a new one, with pictures given by their paths. `begun`
+    // gets the id of the request.
+    function askIn(chat: string, question: string, pictures: var, begun: var, failed: var): void {
+        call("AskIn", "(ssas)", [new DBus.string(chat), new DBus.string(question.trim()),
+            new DBus.array(Array.from(pictures, path => new DBus.string(path)), "s")], id => {
+            begun?.(String(id));
+            fetch.restart();
+        }, failed);
+    }
+
+    // The next question goes on in the last chat, however old it is.
+    function goOn(failed: var): void {
+        call("Ask", "(s)", [new DBus.string("devam")], undefined, failed);
+    }
+
+    // Newest first. This and the next one wake the assistant, so they are for when somebody looks.
+    function chats(limit: int, done: var, failed: var): void {
+        call("Chats", "(i)", [new DBus.int32(limit)], json => done(Format.parse(json, [])), failed);
+    }
+
+    function history(chat: string, done: var, failed: var): void {
+        call("History", "(s)", [new DBus.string(chat)], json => done(Format.parse(json, {})), failed);
+    }
+
+    function openChat(chat: string, done: var, failed: var): void {
+        call("OpenChat", "(s)", [new DBus.string(chat)], done, failed);
+    }
+
+    function deleteChat(chat: string, done: var, failed: var): void {
+        call("DeleteChat", "(s)", [new DBus.string(chat)], done, failed);
     }
 
     function cancel(id: string): void {
@@ -217,6 +251,10 @@ Item {
         service: session.name
         path: session.path
         iface: session.name
+
+        function dbusChatsChanged(): void {
+            session.chatsChanged();
+        }
 
         function dbusFlowChanged(): void {
             session.flowChanged();

@@ -14,10 +14,11 @@ Row {
     // room for all of them, and the least they need
     property real most: 600
     readonly property int count: repeater.count
-    readonly property real leastWidth: count > 0 ? count * 24 + (count - 1) * 12 : 0
-    readonly property int gap: count < 2 ? 30 : Math.max(12, Math.min(30, Math.floor((most * 0.5 - count * 24) / (count - 1))))
+    readonly property int size: Hale.Look.lineMarks ? 24 : 28
+    readonly property real leastWidth: count > 0 ? count * size + (count - 1) * 12 : 0
+    readonly property int gap: count < 2 ? 30 : Math.max(12, Math.min(30, Math.floor((most * 0.5 - count * size) / (count - 1))))
 
-    height: 24
+    height: size
     spacing: gap
 
     Repeater {

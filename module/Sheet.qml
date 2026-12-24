@@ -38,7 +38,7 @@ PlasmaCore.Dialog {
 
     readonly property bool middle: stand === Sheet.Stand.Middle
     readonly property int shade: Math.max(0, Math.min(40, middle ? Math.floor((area.width - paperWidth) / 2) : 40))
-    readonly property bool hangs: Look.top
+    readonly property bool hangs: Look.above
     // how far the strip keeps from the edge of the screen
     readonly property real lift: bar.height <= 0 ? 0
         : Math.max(0, Math.min(64, Math.round(hangs ? bar.y - area.y : area.y + area.height - bar.y - bar.height)))
@@ -81,7 +81,7 @@ PlasmaCore.Dialog {
             requestActivate();
         }
         opened();
-        if (Look.still) {
+        if (Look.still && !hangs) {
             rise = 1;
         }
     }
@@ -150,7 +150,10 @@ PlasmaCore.Dialog {
     readonly property int outside: alone ? 8 : 0
 
     x: place.x - Math.round(board.x)
-    y: place.y - Math.round(board.y)
+    y: place.y - Math.round(board.y) + push
+    // KWin moves a new window out of the room of a strip at the top, but not one that is there already.
+    // So the place is said once more after the first frame, while nothing of the paper is seen yet.
+    property int push: 0
 
     // Another window took the focus: it is in front already, so there is nothing to animate.
     onVisibleChanged: if (!visible && wanted) {
@@ -161,6 +164,10 @@ PlasmaCore.Dialog {
     }
     // Start with the first frame on the screen, or half of the way would be over before it is seen.
     onFrameSwapped: if (wanted && rise < 1 && !climb.running) {
+        if (hangs && rise === 0) {
+            push = 1;
+            Qt.callLater(() => push = 0);
+        }
         climb.start();
     }
     onClosed: quiet = false

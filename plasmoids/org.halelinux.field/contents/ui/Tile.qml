@@ -15,7 +15,9 @@ Item {
     required property var source
     required property Cursor cursor
     property Library library: null
-    readonly property int column: 180
+    readonly property int column: Hale.Look.type(180)
+    // a colourful icon needs more room than a line drawing to look its size
+    readonly property int size: Hale.Look.lineMarks ? 24 : 32
 
     readonly property bool markable: true
     readonly property bool marked: cursor.at === tile
@@ -29,8 +31,8 @@ Item {
     // lets go of the pointer when a menu takes it, see AppButton
     enabled: menu === null
     // A long name takes two places instead of being cut off.
-    width: name.implicitWidth + 24 + 12 + 12 > column ? 2 * column : column
-    height: 40
+    width: name.implicitWidth + size + 12 + 12 > column ? 2 * column : column
+    height: Math.max(52, Hale.Look.type(40))
     Accessible.role: Accessible.Button
     Accessible.name: title
     Accessible.description: meaning
@@ -49,6 +51,7 @@ Item {
 
     Hale.AppMark {
         id: mark
+        size: tile.size
         anchors.verticalCenter: parent.verticalCenter
         application: tile.app
         icon: tile.model.decoration
@@ -58,7 +61,7 @@ Item {
     Hale.Copy {
         id: name
         anchors { left: mark.right; leftMargin: 12; verticalCenter: parent.verticalCenter }
-        width: Math.min(implicitWidth, tile.width - 24 - 12 - 12)
+        width: Math.min(implicitWidth, tile.width - tile.size - 12 - 12)
         elide: Text.ElideRight
         color: tile.marked || area.containsMouse ? Hale.Look.text : Hale.Look.text2
         text: tile.title
@@ -67,7 +70,7 @@ Item {
     Rectangle {
         visible: tile.marked
         x: -7
-        y: parent.height - height
+        y: parent.height - height - 2
         width: name.x + name.width + 14
         height: Hale.Look.heavy
         color: Hale.Look.accent

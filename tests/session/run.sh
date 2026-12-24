@@ -96,7 +96,7 @@ for scene in "$@"; do
     grep -hE '^(ok|NOT OK|note|MISSING)' "$logs/session.log" || true
     for picture in "$logs"/*.png; do [[ -s $picture ]] && mv "$picture" "$out/$name-$(basename "$picture")"; done
     # What our own files complain about is a mistake, whether the scene noticed it or not.
-    if grep -hE 'org[./]halelinux.*(Error|error|not defined|not a function|Unable to assign|not available|loop)' "$logs"/*.log | sort -u | head -20 | grep .; then
+    if grep -hE 'org[./]halelinux.*(Error|error|not defined|not a function|Unable to assign|not available|unavailable|Cannot|overridden|loop)' "$logs"/*.log | sort -u | head -20 | grep .; then
         status=1
     fi
     if [[ $status != 0 ]] || ! grep -q '^ok' "$logs/session.log" || grep -q '^NOT OK' "$logs/session.log"; then

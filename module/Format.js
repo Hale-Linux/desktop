@@ -144,3 +144,10 @@ function clock(now, kind, withDate, locale) {
     const order = dayMonthPattern(locale.dateFormat(0));
     return time + "   " + locale.toString(now, order.startsWith("d") ? "d MMM ddd" : "ddd, MMM d");
 }
+
+// "devam" or "continue" in front of a question asks for the last chat: "" for neither, "alone" when
+// nothing follows, otherwise "with".
+function onward(text) {
+    const found = /^\s*(devam|continue)([\s,:]+|$)([\s\S]*)$/i.exec(String(text));
+    return !found ? "" : found[3].trim() === "" ? "alone" : "with";
+}

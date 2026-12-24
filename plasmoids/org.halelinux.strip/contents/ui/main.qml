@@ -31,11 +31,9 @@ ContainmentItem {
     readonly property int narrow: 2 * (corner + 28 + Math.ceil(Math.max(leftCorner.width, rightCorner.width))) + Math.ceil(middle.width)
 
     // Where it is on the screen, for the sheets that open beside it.
-    readonly property rect bar: {
-        const view = Window.window;
-        const inside = width > 0 && height > 0 && view ? mapToItem(null, 0, 0) : null;
-        return inside ? Qt.rect(view.x + inside.x, view.y + inside.y, width, height) : Qt.rect(0, 0, 0, 0);
-    }
+    readonly property var view: Window.window
+    readonly property rect bar: width > 0 && height > 0 && view
+        ? Qt.rect(view.x + Kirigami.ScenePosition.x, view.y + Kirigami.ScenePosition.y, width, height) : Qt.rect(0, 0, 0, 0)
 
     Layout.fillWidth: !compact
     Layout.minimumWidth: compact ? Math.min(narrow, area.width) : 640
@@ -85,7 +83,7 @@ ContainmentItem {
     }
     Binding {
         target: Hale.Look
-        property: "top"
+        property: "above"
         value: Plasmoid.location === PlasmaCore.Types.TopEdge
     }
     // What the person chose stays while the service is away for a moment.

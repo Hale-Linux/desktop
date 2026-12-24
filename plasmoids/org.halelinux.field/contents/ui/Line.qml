@@ -44,7 +44,7 @@ Item {
 
     // from the coordinates of the strip to those of this line, which ends where the paper does
     readonly property real whole: height + Hale.Look.below
-    readonly property real shift: Hale.Look.top ? Hale.Look.below : 0
+    readonly property real shift: Hale.Look.above ? Hale.Look.below : 0
 
     function take(): void {
         input.forceActiveFocus(Qt.ActiveWindowFocusReason);
@@ -96,7 +96,7 @@ Item {
             visible: input.text === "" && input.preeditText === ""
             elide: Text.ElideRight
             color: line.request && Hale.Session.busy ? Hale.Look.text : Hale.Look.text3
-            text: !line.request ? line.field.cursor.meaning || (Hale.Session.able ? Hale.Words.hint : Hale.Words.hintAlone)
+            text: !line.request ? line.field.cursor.meaning || (line.field.pages.picked && line.field.pages.goesOn ? line.field.pages.aim("") : Hale.Session.able ? Hale.Words.hint : Hale.Words.hintAlone)
                 : Hale.Session.busy ? Hale.Session.word : Hale.Words.next
             Accessible.ignored: true
         }
@@ -161,7 +161,7 @@ Item {
         readonly property bool markable: true
         visible: line.main !== ""
         marked: line.field.cursor.at === this
-        hangs: Hale.Look.top
+        hangs: Hale.Look.above
         anchors { right: parent.right; rightMargin: line.field.right }
         y: hangs ? horizon.y + horizon.height : horizon.y - height
         activeFocusOnTab: false

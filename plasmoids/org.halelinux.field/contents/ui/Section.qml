@@ -9,7 +9,7 @@ Item {
 
     property alias title: name.text
     default property alias content: area.data
-    readonly property int column: 176
+    readonly property int column: Hale.Look.type(176)
 
     implicitHeight: Math.max(name.height, area.height)
     Accessible.role: Accessible.Grouping
@@ -18,7 +18,7 @@ Item {
     Hale.Copy {
         id: name
         width: section.column - 16
-        height: 40
+        height: Math.max(52, Hale.Look.type(40))
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
         color: Hale.Look.text3

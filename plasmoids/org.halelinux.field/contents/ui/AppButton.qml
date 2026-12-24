@@ -24,8 +24,9 @@ Item {
     readonly property string title: model.AppName || model.display || ""
     property AppMenu menu: null
 
-    width: 24
-    height: 24
+    readonly property int size: Hale.Look.lineMarks ? 24 : 28
+    width: size
+    height: size
 
     Accessible.role: Accessible.Button
     Accessible.name: running ? title + ", " + Hale.Words.running : title
@@ -99,28 +100,29 @@ Item {
 
     Hale.AppMark {
         id: mark
+        size: button.size
         application: button.model.LauncherUrlWithoutIcon ? String(button.model.LauncherUrlWithoutIcon) : button.model.AppId ?? ""
         icon: button.model.decoration
         color: button.active || area.containsMouse ? Hale.Look.text : button.running ? Hale.Look.text2 : Hale.Look.text3
         lively: area.containsMouse
-        opacity: button.running || area.containsMouse || drawing !== "" ? 1 : 0.72
+        opacity: button.running || area.containsMouse || !lines || drawing !== "" ? 1 : 0.72
     }
 
     Rectangle {
         visible: button.active || button.calling
         anchors { left: parent.left; right: parent.right; margins: -7 }
-        y: Hale.Look.top ? -9 : button.height + 9 - height
+        y: Hale.Look.above ? button.size / 2 - 21 : button.height + 21 - button.size / 2 - height
         height: button.active ? Hale.Look.heavy : Hale.Look.line
         color: Hale.Look.accent
     }
 
     PlasmaCore.ToolTipArea {
-        anchors { fill: parent; leftMargin: -button.reach; rightMargin: -button.reach; topMargin: Hale.Look.top ? -9 : -12; bottomMargin: Hale.Look.top ? -12 : -9 }
+        anchors { fill: parent; leftMargin: -button.reach; rightMargin: -button.reach; topMargin: Hale.Look.above ? button.size / 2 - 21 : -12; bottomMargin: Hale.Look.above ? -12 : -9 }
         mainText: button.title
         subText: button.running && button.model.display !== button.title ? button.model.display : ""
         // the title of a window can be anything
         textFormat: Text.PlainText
-        location: Hale.Look.top ? PlasmaCore.Types.TopEdge : PlasmaCore.Types.BottomEdge
+        location: Hale.Look.above ? PlasmaCore.Types.TopEdge : PlasmaCore.Types.BottomEdge
         active: button.visible
         // A menu takes the pointer away while the button is down. Nobody tells the area below that
         // it went up again, and it would neither notice the next click nor the leaving. Switching

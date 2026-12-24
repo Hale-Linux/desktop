@@ -70,7 +70,7 @@ Item {
         filterByRegion: TaskManager.RegionFilterMode.Intersect
         virtualDesktop: desktops.currentDesktop
         activity: activities.currentActivity
-        regionGeometry: Qt.rect(ground.strip.area.x, Hale.Look.top ? ground.strip.area.y : ground.strip.area.y + ground.strip.area.height - Hale.Look.stripHeight,
+        regionGeometry: Qt.rect(ground.strip.area.x, Hale.Look.above ? ground.strip.area.y : ground.strip.area.y + ground.strip.area.height - Hale.Look.stripHeight,
             ground.strip.area.width, Hale.Look.stripHeight)
         groupMode: TaskManager.TasksModel.GroupDisabled
     }

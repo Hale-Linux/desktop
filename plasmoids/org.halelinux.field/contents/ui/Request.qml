@@ -10,6 +10,7 @@ Hale.Rolls {
     id: page
 
     required property Cursor cursor
+    required property Pages pages
     readonly property var request: Hale.Session.current
     // "" until the service has answered
     readonly property string state_: String(request.state ?? "")
@@ -156,6 +157,11 @@ Hale.Rolls {
                 size: 16
                 text: Hale.Words.inMemo
                 onTriggered: page.openMemo()
+            }
+            Aim {
+                visible: page.finished && page.trouble === "" && Hale.Session.able
+                size: 15
+                pages: page.pages
             }
             Hale.Copy {
                 visible: page.outcome !== ""

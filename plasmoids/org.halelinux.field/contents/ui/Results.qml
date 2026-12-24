@@ -10,6 +10,7 @@ Item {
     id: results
 
     required property Library library
+    required property Pages pages
     property string typed
     // -1: what Format.firstMark says, until somebody touched the arrow keys
     property int chosen: -1
@@ -19,13 +20,14 @@ Item {
     // what stands in the list, see Library.found()
     property var rows: []
     readonly property int count: rows.length
-    readonly property bool sentence: Hale.Format.isSentence(typed)
+    readonly property bool onward: Hale.Format.onward(typed) !== ""
+    readonly property bool sentence: Hale.Format.isSentence(typed) || onward
     // Nothing is there but the way to the software store.
     readonly property bool lacking: count > 0 && rows[0].store === true
     // Nothing was found so far, but the search goes on.
     readonly property bool unsure: count === 0 && (!library.fresh || library.searching)
     readonly property int mark: chosen >= 0 ? Math.min(chosen, count)
-        : lacking && Hale.Session.able ? count : Hale.Format.firstMark(typed, count, first)
+        : (lacking || onward) && Hale.Session.able ? count : Hale.Format.firstMark(typed, count, first)
     // the name of the best result if it is an application
     readonly property string first: count > 0 && rows[0].app !== "" ? rows[0].title : ""
     // for a screen reader, once the search has settled
@@ -161,6 +163,7 @@ Item {
         onTriggered: results.open(index)
 
         Hale.AppMark {
+            size: 28
             application: found.modelData.app
             icon: found.modelData.icon
             color: found.warm ? Hale.Look.text : Hale.Look.text2
@@ -175,7 +178,7 @@ Item {
         Hale.Copy {
             // A sentence for Memo is not the name of anything.
             visible: results.lacking || results.count === 0 && !results.unsure && !(Hale.Session.able && results.sentence)
-            height: 40
+            height: Math.max(44, Hale.Look.type(40))
             verticalAlignment: Text.AlignVCenter
             color: Hale.Look.text3
             text: Hale.Words.nothing
@@ -218,6 +221,14 @@ Item {
             }
         }
 
+        aside: aim
+        Aim {
+            id: aim
+            parent: memo
+            visible: Hale.Session.able && !memo.busy
+            pages: results.pages
+            typed: results.typed
+        }
         Hale.Ring {
             anchors.centerIn: parent
             size: 20

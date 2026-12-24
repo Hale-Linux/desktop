@@ -109,6 +109,14 @@ QtObject {
     readonly property string next: say("Başka bir şey iste", "Ask for something else")
     readonly property string notPassed: say("Memo’ya iletilemedi. Birazdan yeniden dene.", "This did not reach Memo. Try again in a moment.")
 
+    // chats
+    readonly property string newChat: say("Yeni sohbet", "New chat")
+    readonly property string lastChat: say("Son sohbete devam", "Go on with the last chat")
+    function goesOn(title: string): string {
+        return title === "" ? lastChat : say("Devam: ", "Go on: ") + title;
+    }
+    readonly property string changeChat: say("Değiştirmek için tıkla", "Click to change")
+
     // Memo is missing
     readonly property string setUp: say("Memo’yu kur", "Set up Memo")
     readonly property string notOpened: say("Memo’nun penceresi açılamadı. Yeniden dene, yine olmazsa bilgisayarı yeniden başlat.", "Memo’s window did not open. Try again, and if it still does not, restart the computer.")

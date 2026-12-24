@@ -37,8 +37,11 @@ Hale.Sheet {
     // from the last thing on the paper down to the line
     readonly property int gap: 74
 
-    paperWidth: Math.min(Math.max(840, rest.width + 38 + 36), area.width - 48)
-    paperHeight: shown === "index" ? 640 : shown === "results" ? top + results.taken + gap : listing ? 480 : Math.max(240, top + (body.item?.implicitHeight ?? 0) + gap)
+    // what the page with the applications may take
+    readonly property int roomy: Math.max(560, Hale.Look.type(520))
+    paperWidth: Math.min(Math.max(Hale.Look.type(840), rest.width + 38 + 36), area.width - 48)
+    paperHeight: shown === "index" ? Hale.Look.type(640) : shown === "results" ? top + results.taken + gap
+        : listing ? Math.max(260, Math.min(roomy, top + (body.item?.implicitHeight ?? 0) + 27 + doors.implicitHeight + gap)) : Math.max(240, top + (body.item?.implicitHeight ?? 0) + gap)
 
     function append(text: string): void {
         line.append(text);
@@ -165,7 +168,8 @@ Hale.Sheet {
             visible: sheet.typed !== ""
             library: sheet.library
             typed: sheet.typed
-            most: 480 - sheet.top - sheet.gap
+            most: sheet.roomy - 60 - sheet.top - sheet.gap
+            pages: sheet.pages
             onOpened: sheet.close()
             onAsked: text => sheet.ask(text)
             onFollowed: {
@@ -198,6 +202,7 @@ Hale.Sheet {
         id: request
         Request {
             cursor: sheet.cursor
+            pages: sheet.pages
             trouble: sheet.pages.trouble
             shut: sheet.pages.shut
             onAskAgain: text => sheet.ask(text)

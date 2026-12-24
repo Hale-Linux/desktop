@@ -15,7 +15,7 @@ Item {
     signal turned
     signal leave
 
-    implicitHeight: 30
+    implicitHeight: Math.max(30, Hale.Look.type(26))
 
     Sessions.SessionManagement {
         id: session

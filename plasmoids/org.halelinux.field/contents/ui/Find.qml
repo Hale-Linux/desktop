@@ -12,12 +12,15 @@ Item {
     property string detail
     property string verb: Hale.Words.open
     property bool marked: false
+    // something of its own instead of the detail, always seen as a whole
+    property Item aside: null
+    readonly property real besides: aside?.visible ? Math.min(aside.implicitWidth, width * 0.36) + 20 : 0
     default property alias sign: sign.data
-    readonly property int column: 176
+    readonly property int column: Hale.Look.type(176)
     readonly property bool warm: marked || area.containsMouse
     signal triggered
 
-    height: 40
+    height: Math.max(44, Hale.Look.type(40))
     Accessible.role: Accessible.ListItem
     Accessible.name: title + (detail !== "" ? ", " + detail : "")
     Accessible.selected: marked
@@ -34,13 +37,13 @@ Item {
     Item {
         id: sign
         x: find.column
-        width: 24
-        height: 24
+        width: 28
+        height: 28
         anchors.verticalCenter: parent.verticalCenter
     }
     Hale.Copy {
         id: name
-        readonly property real most: hint.x - x - 20
+        readonly property real most: hint.x - x - 20 - find.besides
         anchors { left: sign.right; leftMargin: 12; verticalCenter: parent.verticalCenter }
         width: Math.min(implicitWidth, most)
         elide: Text.ElideRight
@@ -58,6 +61,14 @@ Item {
         color: Hale.Look.text3
         text: find.detail
         Accessible.ignored: true
+    }
+    Binding {
+        target: find.aside
+        when: find.aside !== null
+        find.aside.z: 1
+        find.aside.x: hint.x - find.besides
+        find.aside.width: find.besides - 20
+        find.aside.y: name.y + name.baselineOffset - find.aside.baselineOffset
     }
     Row {
         id: hint

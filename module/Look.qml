@@ -76,7 +76,7 @@ Item {
     // the top the line is above the words and the ring hangs from it.
     readonly property var strip: design.strip
     // The strip says where it really stands, which can differ from what was wished.
-    property bool top: strip.top
+    property bool above: strip.top
     readonly property int stripHeight: strip.height
     readonly property int below: Math.max(5, Math.min(26, Math.round((stripHeight - 32) * 7 / 12)))
     readonly property int ringSize: Tokens.ring.smallSize
@@ -90,18 +90,18 @@ Item {
 
     // Where the line stands in something as high as the strip, and what stands on it.
     function lineY(height: real, thick: real): real {
-        return top ? below : height - below - thick;
+        return above ? below : height - below - thick;
     }
     function ringY(height: real): real {
-        return top ? below : height - below - ringSize;
+        return above ? below : height - below - ringSize;
     }
     // for words with this offset of the baseline
     function wordY(height: real, baseline: real): real {
-        return top ? below + wordBase + 12 * stripScale - baseline : height - below - wordBase - baseline;
+        return above ? below + wordBase + 12 * stripScale - baseline : height - below - wordBase - baseline;
     }
     // for a mark of this size
     function markY(height: real, size: real): real {
-        return (top ? below + 21 : height - below - 21) - size / 2;
+        return (above ? below + 21 : height - below - 21) - size / 2;
     }
 
     // Nothing moves when the system asks for calm.
