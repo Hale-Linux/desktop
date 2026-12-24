@@ -63,7 +63,8 @@ Row {
                 attach();
                 settle();
             }
-            onWidgetChanged: attach()
+            // Asking for a widget can create it, in the middle of finding out how wide this is.
+            onWidgetChanged: Qt.callLater(attach)
 
             function attach(): void {
                 if (widget) {

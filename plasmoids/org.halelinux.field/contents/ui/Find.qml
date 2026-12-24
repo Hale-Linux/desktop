@@ -62,13 +62,25 @@ Item {
         text: find.detail
         Accessible.ignored: true
     }
-    Binding {
+    component Place: Binding {
         target: find.aside
         when: find.aside !== null
-        find.aside.z: 1
-        find.aside.x: hint.x - find.besides
-        find.aside.width: find.besides - 20
-        find.aside.y: name.y + name.baselineOffset - find.aside.baselineOffset
+    }
+    Place {
+        property: "z"
+        value: 1
+    }
+    Place {
+        property: "x"
+        value: hint.x - find.besides
+    }
+    Place {
+        property: "width"
+        value: find.besides - 20
+    }
+    Place {
+        property: "y"
+        value: name.y + name.baselineOffset - (find.aside?.baselineOffset ?? 0)
     }
     Row {
         id: hint
