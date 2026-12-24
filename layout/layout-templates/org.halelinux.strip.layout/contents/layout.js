@@ -10,8 +10,16 @@ strip.lengthMode = "fill";
 strip.hiding = "none";
 strip.floating = false;
 
-strip.addWidget("org.halelinux.clock");
-strip.addWidget("org.halelinux.field");
+// The Meta key alone opens the field; the two corners have a key of their own.
+function place(plugin, keys) {
+    const widget = strip.addWidget(plugin);
+    if (widget && keys) {
+        widget.globalShortcut = keys;
+    }
+}
+
+place("org.halelinux.clock", "Meta+C");
+place("org.halelinux.field");
 
 // Network, sound, battery, Bluetooth and notifications stay in sight, the rest is one click away.
 const tray = strip.addWidget("org.kde.plasma.systemtray");
@@ -43,4 +51,4 @@ if (tray) {
     tray.writeConfig("iconSpacing", 3);
 }
 
-strip.addWidget("org.halelinux.flow");
+place("org.halelinux.flow", "Meta+A");
