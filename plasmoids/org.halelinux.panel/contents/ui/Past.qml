@@ -9,6 +9,8 @@ Item {
 
     required property var one
     property bool now: false
+    // whose chat it is, where there is more than one assistant
+    property string owner: ""
     property bool deletable: false
     property bool sure: false
     readonly property bool warm: area.containsMouse || activeFocus || gone.activeFocus || gone.hovered
@@ -56,7 +58,7 @@ Item {
         anchors { right: parent.right; baseline: name.baseline }
         size: 13
         color: Hale.Look.text3
-        text: Hale.Format.ago(Number(past.one.time ?? 0), Date.now(), Qt.locale(), Hale.Words.yesterday)
+        text: (past.owner === "" ? "" : past.owner + "  ·  ") + Hale.Format.ago(Number(past.one.time ?? 0), Date.now(), Qt.locale(), Hale.Words.yesterday)
         Accessible.ignored: true
     }
     Hale.TextAction {

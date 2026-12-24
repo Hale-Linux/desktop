@@ -52,6 +52,7 @@ Hale.Rolls {
                 required property var modelData
                 width: begin.width
                 one: modelData
+                owner: begin.chat.ownerOf(modelData)
                 onTriggered: begin.chat.go(modelData.id)
             }
         }

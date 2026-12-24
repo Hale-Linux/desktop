@@ -10,6 +10,7 @@ pragma Singleton
 import QtQuick
 import org.kde.plasma.workspace.dbus as DBus
 import "Format.js" as Format
+import "Helpers.js" as Helpers
 
 Item {
     id: session
@@ -39,6 +40,9 @@ Item {
     // the chat the next question goes on in, "" when it begins a new one
     readonly property string chat: text("Chat")
     readonly property string chatTitle: text("ChatTitle")
+    // whom one can talk to, Memo first; the main one gets every new chat
+    readonly property var assistants: Helpers.read(text("Assistants"))
+    readonly property var main: assistants.find(one => one.main)
     readonly property string mood: text("Mood") === "day" ? "day" : text("Mood") === "night" ? "night" : ""
 
     // It can be asked, even while it sleeps: asking starts it.
@@ -95,6 +99,24 @@ Item {
             begun?.(String(id));
             fetch.restart();
         }, failed);
+    }
+
+    // A new chat with an assistant that was chosen for it alone.
+    function askWith(assistant: string, question: string, pictures: var, begun: var, failed: var): void {
+        call("AskWith", "(ssas)", [new DBus.string(assistant), new DBus.string(question.trim()),
+            Array.from(pictures, path => new DBus.string(path))], id => {
+            begun?.(String(id));
+            fetch.restart();
+        }, failed);
+    }
+
+    function setAssistant(id: string, failed: var): void {
+        call("SetAssistant", "(s)", [new DBus.string(id)], undefined, failed);
+    }
+
+    // Opens the place where it is installed or signed in.
+    function prepareAssistant(id: string, failed: var): void {
+        call("PrepareAssistant", "(s)", [new DBus.string(id)], undefined, failed);
     }
 
     // The next question goes on in the last chat, however old it is.

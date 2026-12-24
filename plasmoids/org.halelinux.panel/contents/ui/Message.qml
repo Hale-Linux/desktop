@@ -25,7 +25,7 @@ Item {
 
     height: body.height
     Accessible.role: Accessible.ListItem
-    Accessible.name: (mine ? Hale.Words.you : "Memo") + ": " + (mine ? words : Hale.Marks.plain(words))
+    Accessible.name: (mine ? Hale.Words.you : chat.who.name) + ": " + (mine ? words : Hale.Marks.plain(words))
 
     HoverHandler {
         id: over

@@ -14,6 +14,8 @@ Item {
     property real most: 260
     property alias text: input.text
     readonly property alias album: gallery
+    // the list of assistants lies above the line
+    property alias choosing: whom.open
     readonly property string trouble: gallery.trouble || chat.trouble
     readonly property bool elsewhere: Hale.Session.busy && !chat.runs && chat.sent === null
 
@@ -97,6 +99,14 @@ Item {
             }
         }
 
+        Whom {
+            id: whom
+            x: 8
+            width: parent.width - 8
+            chat: write.chat
+            onDone: write.take()
+        }
+
         Item {
             id: line
             width: parent.width
@@ -156,7 +166,7 @@ Item {
                         }
                     }
                     Accessible.role: Accessible.EditableText
-                    Accessible.name: Hale.Words.writeToMemo
+                    Accessible.name: Hale.Words.writeTo(write.chat.who.id, write.chat.who.name)
                     Accessible.multiLine: true
 
                     Keys.onPressed: event => {
@@ -183,7 +193,7 @@ Item {
                     width: roll.width
                     elide: Text.ElideRight
                     color: Hale.Look.text3
-                    text: write.chat.runs ? Hale.Session.word : write.chat.blank ? Hale.Words.writeToMemo : Hale.Words.goOnWriting
+                    text: write.chat.runs ? Hale.Session.word : write.chat.blank ? Hale.Words.writeTo(write.chat.who.id, write.chat.who.name) : Hale.Words.goOnWriting
                     Accessible.ignored: true
                 }
             }
@@ -204,6 +214,18 @@ Item {
                     onTriggered: write.send()
                 }
             }
+        }
+
+        // whom one is talking to
+        Hale.TextAction {
+            x: ring.width + 14
+            visible: Hale.Session.assistants.length > 1 || write.chat.who.id !== "memo"
+            size: 13
+            ink: Hale.Look.text3
+            text: write.chat.who.name
+            Accessible.description: Hale.Words.whom
+            Accessible.expanded: whom.open
+            onTriggered: whom.open = !whom.open
         }
     }
 }

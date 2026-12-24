@@ -69,6 +69,8 @@ PlasmoidItem {
         Side {
             area: Plasmoid.containment.screenGeometry
             bar: root.bar
+            told: Array.from(Plasmoid.configuration.told)
+            onToldChanged: Plasmoid.configuration.told = told
         }
     }
 }

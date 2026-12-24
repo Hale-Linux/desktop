@@ -68,7 +68,7 @@ func (v *service) properties() map[string]*prop.Prop {
 		"State": s.state, "Word": s.word.in(s.lang), "Detail": s.detail.in(s.lang),
 		"Step": s.step, "Steps": s.steps, "Since": s.since,
 		"Ready": s.ready, "Configured": s.configured, "Pending": s.pending, "Mood": s.mood, "MoodChoice": s.moodChoice,
-		"Look": s.look, "ModelKind": "free", "ModelName": "", "Chat": "", "ChatTitle": "",
+		"Look": s.look, "ModelKind": "free", "ModelName": "", "Assistants": s.helperList(), "Chat": "", "ChatTitle": "",
 	}
 	if c := s.next(); c != nil {
 		values["Chat"], values["ChatTitle"] = c.ID, c.Title

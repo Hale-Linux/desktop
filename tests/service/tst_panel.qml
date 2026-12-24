@@ -179,6 +179,59 @@ TestCase {
         const laid = said.contentItem.children.length;
         verify(laid < 40, laid + " things are laid out");
     }
+    readonly property string helpers: JSON.stringify([{ id: "memo", name: "Memo", state: "ready", main: true },
+        { id: "claude-code", name: "Claude", state: "ready", main: false }, { id: "codex", name: "Codex", state: "sign-in", main: false }])
+
+    // Another assistant begins a new chat, says so before, and never gets what was meant for Memo.
+    function test_another(): void {
+        compare(chat.who.id, "memo");
+        const before = chat.at;
+        input.text = "bir plan yap";
+        chat.choose("claude-code");
+        verify(chat.blank && chat.turned);
+        compare(chat.who.name, "Claude");
+        verify(chat.notice.includes("Anthropic"));
+        compare(input.text, "bir plan yap");
+        write.send();
+        tryVerify(() => chat.at !== "" && chat.at !== before);
+        compare(chat.who.id, "claude-code");
+        tryVerify(() => !chat.busy, 20000);
+        tryVerify(() => chat.list.some(one => one.id === chat.at && one.assistant === "claude-code"));
+        compare(chat.ownerOf(chat.list.find(one => one.id === chat.at)), "Claude");
+        // the main one is still Memo, and the company is told once
+        compare(Hale.Session.main.id, "memo");
+        talk.fresh();
+        compare(chat.who.id, "memo");
+        chat.choose("claude-code");
+        compare(chat.notice, "");
+        // an older chat keeps its own
+        chat.go(before);
+        compare(chat.who.id, "memo");
+    }
+    function test_anotherNotReady(): void {
+        chat.choose("codex");
+        chat.ask("merhaba", []);
+        tryCompare(refused, "count", 1);
+        verify(write.trouble.includes("Codex"));
+        verify(chat.blank);
+    }
+    function test_main(): void {
+        Hale.Session.setAssistant("claude-code", reason => fail(reason));
+        tryVerify(() => Hale.Session.main.id === "claude-code");
+        compare(chat.who.id, "memo", "a chat that has begun keeps its own");
+        talk.fresh();
+        compare(chat.who.id, "claude-code");
+        command("Assistants", "(s)", new DBus.string(helpers));
+        tryVerify(() => Hale.Session.main.id === "memo");
+        // a list without Memo has it all the same
+        command("Assistants", "(s)", new DBus.string('[{"id":"codex","name":"Codex","state":"missing"}]'));
+        tryVerify(() => Hale.Session.assistants.length === 2);
+        compare(Hale.Session.assistants[0].id, "memo");
+        compare(Hale.Session.main.id, "memo");
+        command("Assistants", "(s)", new DBus.string(helpers));
+        tryVerify(() => Hale.Session.assistants.length === 3);
+    }
+
     function test_albumTakesFour(): void {
         compare(write.album.addAll(["file:///a.png", "file:///b.jpg", "file:///c.webp", "file:///d.jpeg", "file:///e.png"]), 4);
         compare(write.album.trouble, Hale.Words.fourPictures);

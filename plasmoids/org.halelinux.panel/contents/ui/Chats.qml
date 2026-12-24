@@ -21,6 +21,7 @@ ListView {
         required property var modelData
         width: chats.width
         one: modelData
+        owner: chats.chat.ownerOf(modelData)
         now: modelData.id === chats.chat.at
         deletable: true
         onTriggered: {

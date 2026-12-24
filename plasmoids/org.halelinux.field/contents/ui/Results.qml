@@ -11,6 +11,10 @@ Item {
 
     required property Library library
     required property Pages pages
+    // Whom the question goes to: the main assistant, or that of the last chat after "devam".
+    readonly property var helper: Hale.Format.onward(typed) !== "" && Hale.Session.current.assistant
+        ? Hale.Helpers.find(Hale.Session.assistants, Hale.Session.current.assistant) : Hale.Session.main
+    readonly property string request: helper.id === "memo" ? Hale.Words.askFor(typed) : Hale.Words.askOther(helper.name, typed)
     property string typed
     // -1: what Format.firstMark says, until somebody touched the arrow keys
     property int chosen: -1
@@ -208,7 +212,7 @@ Item {
         marked: results.mark >= results.count && (!results.unsure || results.sentence)
         title: busy ? Hale.Words.memoBusy
             : missing ? Hale.Words.setUpTitle
-            : Hale.Session.able ? Hale.Words.askFor(results.typed) : Hale.Words.absentTitle
+            : Hale.Session.able ? results.request : Hale.Words.absentTitle
         verb: busy ? Hale.Words.toMemo : missing ? Hale.Words.setUp : Hale.Session.able ? Hale.Words.ask : Hale.Words.show
         onTriggered: {
             if (busy) {

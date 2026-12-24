@@ -57,6 +57,10 @@ QtObject {
     function askFor(text: string): string {
         return say("Memo’dan iste: %1", "Ask Memo: %1").arg(text);
     }
+    // the same when another assistant is the main one
+    function askOther(name: string, text: string): string {
+        return say("%1 ile konuş: %2", "Ask %1: %2").arg(name).arg(text);
+    }
     readonly property string folders: say("Klasörler", "Folders")
     readonly property string store: say("Keşfet", "Discover")
     function inStore(text: string): string {
@@ -144,6 +148,27 @@ QtObject {
     readonly property string badPicture: say("Bu resim alınamadı. PNG, JPEG ya da WebP olmalı, en çok 20 MB.", "This picture could not be taken. It has to be PNG, JPEG or WebP, 20 MB at most.")
     readonly property string chatGone: say("Bu sohbet artık yok.", "This chat is gone.")
     readonly property string memoNotReady: say("Memo henüz hazır değil. Birazdan yeniden dene.", "Memo is not ready yet. Try again in a moment.")
+    // other assistants beside Memo; their names get no endings, because those depend on the sound
+    function writeTo(id: string, name: string): string {
+        return id === "memo" ? writeToMemo : say("%1 ile konuş", "Write to %1").arg(name);
+    }
+    readonly property string whom: say("Kiminle konuşacağını seç", "Choose whom to talk to")
+    readonly property string mainOne: say("Ana yardımcı", "Main assistant")
+    readonly property string makeMain: say("Ana yardımcı yap", "Make this the main one")
+    readonly property string signIn: say("Giriş yap", "Sign in")
+    readonly property string notInstalled: say("Kurulu değil, kur", "Not installed, set it up")
+    readonly property string otherBeginsNew: say("Başkasını seçersen yeni bir sohbet başlar.", "Choosing another one begins a new chat.")
+    function newWith(name: string): string {
+        return say("%1 ile yeni bir sohbet başlayacak.", "A new chat with %1 will begin.").arg(name);
+    }
+    function wordsGoTo(name: string, company: string): string {
+        return company === "" ? say("Yazdıkların %1 hizmetini sunan şirkete gider.", "What you write goes to the company behind %1.").arg(name)
+            : say("%1 ile yazdıkların şu şirkete gider: %2.", "What you write to %1 goes to %2.").arg(name).arg(company);
+    }
+    function notReady(name: string): string {
+        return say("%1 şu an kullanılamıyor. Listeden hazırlayabilir ya da başkasını seçebilirsin.",
+            "%1 cannot be used right now. You can set it up from the list or choose another one.").arg(name);
+    }
     readonly property string whatToDo: say("Ne yapalım?", "What shall we do?")
     readonly property string likeScreenshot: say("Masaüstümü bir ekran görüntüsüne benzet", "Make my desktop look like a screenshot")
     readonly property string likeThis: say("Masaüstümü bu resme benzet.", "Make my desktop look like this picture.")

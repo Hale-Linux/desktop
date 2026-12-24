@@ -14,6 +14,8 @@ PlasmaCore.Dialog {
     property rect area
     property rect bar
     property bool wanted: false
+    // the assistants of which it was said where the words go
+    property alias told: talk.told
     property real rise: 0
 
     // what the strip asks a sheet

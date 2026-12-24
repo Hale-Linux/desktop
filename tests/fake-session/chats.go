@@ -25,7 +25,15 @@ type message struct {
 type chat struct {
 	ID       string    `json:"id"`
 	Title    string    `json:"title"`
+	Helper   string    `json:"assistant"`
 	Messages []message `json:"messages"`
+}
+
+func (c *chat) helper() string {
+	if c.Helper == "" {
+		return "memo"
+	}
+	return c.Helper
 }
 
 func (c *chat) last() int64 {
@@ -82,7 +90,10 @@ func (s *stage) find(id string) *chat {
 // next is the chat that a question of the field goes on in, nil when it begins a new one.
 func (s *stage) next() *chat {
 	if s.goOn || s.state == "working" || s.state == "waiting" || time.Since(s.ended) < patience {
-		return s.find(s.lastChat)
+		// a new main assistant begins a new chat
+		if c := s.find(s.lastChat); c != nil && (s.goOn || c.helper() == s.main()) {
+			return c
+		}
 	}
 	return nil
 }
@@ -95,8 +106,8 @@ func title(text string) string {
 	}
 }
 
-// begin starts a request in a chat; an empty id makes a new one.
-func (v *service) begin(id, text string, pictures []string) (string, *dbus.Error) {
+// begin starts a request in a chat; an empty id makes a new one with the assistant.
+func (v *service) begin(assistant, id, text string, pictures []string) (string, *dbus.Error) {
 	s := v.stage
 	s.mu.Lock()
 	defer v.tell()
@@ -112,7 +123,7 @@ func (v *service) begin(id, text string, pictures []string) (string, *dbus.Error
 		if id != "" {
 			return "", refused("Unknown", errors.New("there is no such chat"))
 		}
-		in = &chat{ID: fmt.Sprintf("N%d", s.turn+1), Title: title(text)}
+		in = &chat{ID: fmt.Sprintf("N%d", s.turn+1), Title: title(text), Helper: assistant}
 		s.chats = append(s.chats, in)
 	}
 	s.turn++
@@ -120,7 +131,7 @@ func (v *service) begin(id, text string, pictures []string) (string, *dbus.Error
 	in.Messages = append(in.Messages, message{From: "you", Text: text, Time: time.Now().UnixMilli(), Pictures: pictures})
 	s.lastChat, s.goOn = in.ID, false
 	s.state, s.word, s.detail, s.since = "working", both{"Düşünüyor", "Thinking"}, both{}, time.Now().UnixMilli()
-	s.current = &request{ID: request_, Ask: text, State: "working", Chat: in.ID}
+	s.current = &request{ID: request_, Ask: text, State: "working", Chat: in.ID, Helper: in.helper()}
 	go v.answer(request_, turn)
 	go v.chatsChanged()
 	return request_, nil
@@ -162,12 +173,19 @@ func (v *service) Ask(text string) (string, *dbus.Error) {
 			text = rest
 		}
 	}
+	main := s.main()
 	s.mu.Unlock()
-	return v.begin(id, text, nil)
+	return v.begin(main, id, text, nil)
 }
 
 func (v *service) AskIn(id, text string, pictures []string) (string, *dbus.Error) {
-	text = strings.TrimSpace(text)
+	v.stage.mu.Lock()
+	main := v.stage.main()
+	v.stage.mu.Unlock()
+	return v.ask(main, id, strings.TrimSpace(text), pictures)
+}
+
+func (v *service) ask(assistant, id, text string, pictures []string) (string, *dbus.Error) {
 	if text == "" && len(pictures) == 0 {
 		return "", refused("Invalid", errors.New("nothing was asked"))
 	}
@@ -182,7 +200,7 @@ func (v *service) AskIn(id, text string, pictures []string) (string, *dbus.Error
 	if text == "" {
 		text = both{"Bu resme bak.", "Look at this picture."}.in(v.stage.lang)
 	}
-	return v.begin(id, text, pictures)
+	return v.begin(assistant, id, text, pictures)
 }
 
 func (v *service) Chats(limit int32) (string, *dbus.Error) {
@@ -195,13 +213,14 @@ func (v *service) Chats(limit int32) (string, *dbus.Error) {
 		Time     int64  `json:"time"`
 		Messages int    `json:"messages"`
 		Current  bool   `json:"current"`
+		Helper   string `json:"assistant"`
 	}
 	s := v.stage
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	all := []line{}
 	for _, c := range s.chats {
-		all = append(all, line{c.ID, c.Title, c.last(), len(c.Messages), c.ID == s.lastChat})
+		all = append(all, line{c.ID, c.Title, c.last(), len(c.Messages), c.ID == s.lastChat, c.helper()})
 	}
 	slices.SortFunc(all, func(a, b line) int { return int(b.Time - a.Time) })
 	out, _ := json.Marshal(all[:min(len(all), int(limit))])
@@ -217,6 +236,7 @@ func (v *service) History(id string) (string, *dbus.Error) {
 		return "", refused("Unknown", errors.New("there is no such chat"))
 	}
 	shown := *c
+	shown.Helper = c.helper()
 	if s.current != nil && s.current.Chat == id && (s.state == "working" || s.state == "waiting") {
 		shown.Messages = c.Messages[:len(c.Messages)-1]
 	}

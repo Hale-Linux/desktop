@@ -22,6 +22,18 @@ Item {
     // the request whose answer is among the messages already
     property string settled: ""
 
+    // the one chosen for the next chat, "" for the main one
+    property string picked: ""
+    // whose chat is open
+    property string owner: ""
+    readonly property var who: Hale.Helpers.find(Hale.Session.assistants, blank || at === "" ? picked || Hale.Session.main.id : owner || "memo")
+    // those of whom it was said to which company the words go
+    property var told: []
+    readonly property string notice: blank && who.id !== "memo" && !told.includes(who.id)
+        ? Hale.Words.wordsGoTo(who.name, Hale.Helpers.company(who.id)) : ""
+    // the assistant was changed in a chat that had begun
+    property bool turned: false
+
     readonly property var current: Hale.Session.current
     readonly property bool here: at !== "" && current.chat === at
     readonly property bool runs: here && ["working", "waiting"].includes(current.state)
@@ -74,6 +86,7 @@ Item {
             const now = all.find(one => one.id === chat.at);
             if (now) {
                 chat.title = now.title;
+                chat.owner = now.assistant ?? "memo";
             } else if (chat.at !== "" && !chat.runs) {
                 // it was deleted somewhere else
                 chat.fresh();
@@ -107,6 +120,7 @@ Item {
             }
             chat.messages = all;
             chat.title = told.title ?? chat.title;
+            chat.owner = told.assistant ?? (chat.owner || "memo");
             chat.loading = false;
         }, reason => {
             if (chat.at === wanted && chat.asked === turn) {
@@ -121,7 +135,11 @@ Item {
         trouble = "";
         if (id !== at) {
             at = id;
-            title = list.find(one => one.id === id)?.title ?? "";
+            const one = list.find(one => one.id === id);
+            title = one?.title ?? "";
+            owner = one?.assistant ?? "memo";
+            picked = "";
+            turned = false;
             messages = [];
             album = [];
             settled = "";
@@ -138,6 +156,21 @@ Item {
         album = [];
         settled = "";
         loading = false;
+        owner = "";
+        picked = "";
+        turned = false;
+    }
+
+    // Somebody else to talk to. A chat never changes its assistant, so one that has begun stays as it
+    // is and a new one begins; until something is sent nothing has happened.
+    function choose(id: string): void {
+        if (id === who.id || busy) {
+            return;
+        }
+        const begun = !blank;
+        fresh();
+        picked = id;
+        turned = begun;
     }
     // the next older or newer one
     function step(by: int): void {
@@ -157,12 +190,17 @@ Item {
         trouble = "";
         sent = { text: text, pictures: pictures, id: "" };
         album = pictures;
-        Hale.Session.askIn(at, text, pictures, id => {
+        const helper = who;
+        if (at === "" && helper.id !== "memo" && !told.includes(helper.id)) {
+            told = told.concat(helper.id);
+        }
+        const begun = id => {
             if (chat.sent) {
                 chat.sent = Object.assign({}, chat.sent, { id: id });
                 chat.meet();
             }
-        }, reason => {
+        };
+        const failed = reason => {
             chat.sent = null;
             chat.album = [];
             // the text that comes back clears what was said before
@@ -171,10 +209,19 @@ Item {
                 chat.trouble = Hale.Words.onePicture;
             } else if (reason === "Invalid" && pictures.length > 0) {
                 chat.trouble = Hale.Words.badPicture;
+            } else if (at === "" && helper.id !== "memo" && ["NotReady", "Unknown"].includes(reason)) {
+                chat.trouble = Hale.Words.notReady(helper.name);
             } else {
                 chat.say(reason);
             }
-        });
+        };
+        // What was seen is what is asked, also when the main one changes at this very moment.
+        if (at === "" && (picked !== "" || helper.id !== "memo")) {
+            owner = helper.id;
+            Hale.Session.askWith(helper.id, text, pictures, begun, failed);
+        } else {
+            Hale.Session.askIn(at, text, pictures, begun, failed);
+        }
     }
 
     // the service has the question now, and says in which chat
@@ -183,9 +230,16 @@ Item {
             if (at === "" && current.chat) {
                 at = current.chat;
                 title = sent.text;
+                owner = current.assistant ?? (owner || "memo");
+                turned = false;
             }
             sent = null;
         }
+    }
+
+    readonly property bool mixed: list.some(one => (one.assistant ?? "memo") !== "memo")
+    function ownerOf(one: var): string {
+        return mixed ? Hale.Helpers.find(Hale.Session.assistants, one.assistant ?? "memo").name : "";
     }
 
     function remove(id: string): void {

@@ -38,6 +38,7 @@ type proposal struct {
 type request struct {
 	ID      string    `json:"id"`
 	Chat    string    `json:"chat"`
+	Helper  string    `json:"assistant"`
 	Ask     string    `json:"ask"`
 	State   string    `json:"state"`
 	Answer  string    `json:"answer"`
@@ -97,6 +98,7 @@ type stage struct {
 	look       string // what the person changed, JSON
 	chats      []*chat
 	lastChat   string
+	helpers    []helper
 	goOn       bool // the word alone was said
 	ended      time.Time
 	album      int // how many pictures it takes with one question
@@ -104,7 +106,7 @@ type stage struct {
 }
 
 func newStage(mood, lang string) *stage {
-	return &stage{mood: mood, moodChoice: "auto", lang: lang, events: story(time.Now()), chats: tales(lang, time.Now()), lastChat: "C1", album: 1}
+	return &stage{mood: mood, moodChoice: "auto", lang: lang, events: story(time.Now()), chats: tales(lang, time.Now()), lastChat: "C1", album: 1, helpers: helpers()}
 }
 
 func sceneNames() []string {

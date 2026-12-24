@@ -13,6 +13,7 @@ FocusScope {
     // the list of chats lies over the messages
     property bool listing: false
     readonly property int side: 28
+    property alias told: talked.told
     signal leave
 
     function begin(): void {
@@ -21,10 +22,16 @@ FocusScope {
     }
     function end(): void {
         listing = false;
+        write.choosing = false;
         talked.end();
     }
     // Escape goes back from the list first
     function back(): bool {
+        if (write.choosing) {
+            write.choosing = false;
+            write.take();
+            return true;
+        }
         const was = listing;
         listing = false;
         write.take();

@@ -20,6 +20,7 @@ SheetPaper 1.0 SheetPaper.qml
 TextAction 1.0 TextAction.qml
 Design 1.0 Design.js
 Format 1.0 Format.js
+Helpers 1.0 Helpers.js
 Marks 1.0 Marks.js
 Ranking 1.0 Ranking.js
 RingPath 1.0 RingPath.js
