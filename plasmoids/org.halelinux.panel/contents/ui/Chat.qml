@@ -91,7 +91,7 @@ Item {
             const now = all.find(one => one.id === chat.at);
             if (now) {
                 chat.title = now.title;
-                chat.owner = now.assistant ?? "memo";
+                chat.owner = chat.ownerFrom(now.assistant);
             } else if (chat.at !== "" && !chat.runs) {
                 // it was deleted somewhere else
                 chat.fresh();
@@ -125,7 +125,7 @@ Item {
             }
             chat.messages = all;
             chat.title = told.title ?? chat.title;
-            chat.owner = told.assistant ?? (chat.owner || "memo");
+            chat.owner = chat.ownerFrom(told.assistant ?? (chat.owner || "memo"));
             chat.loading = false;
         }, reason => {
             if (chat.at === wanted && chat.asked === turn) {
@@ -135,6 +135,10 @@ Item {
         });
     }
 
+    function ownerFrom(id: var): string {
+        return Hale.Helpers.owner(Hale.Session.assistants, id ?? "memo", owner);
+    }
+
     function go(id: string): void {
         chosen = true;
         trouble = "";
@@ -142,7 +146,8 @@ Item {
             at = id;
             const one = list.find(one => one.id === id);
             title = one?.title ?? "";
-            owner = one?.assistant ?? "memo";
+            owner = "";
+            owner = ownerFrom(one?.assistant);
             picked = "";
             turned = false;
             messages = [];
@@ -170,6 +175,11 @@ Item {
     // is and a new one begins; until something is sent nothing has happened.
     function choose(id: string): void {
         if (id === who.id || sent !== null) {
+            return;
+        }
+        // Memo thinks with this one itself, or the other way round: it is the same chat
+        if (!blank && Hale.Helpers.same(Hale.Session.assistants, id, who.id)) {
+            owner = id;
             return;
         }
         const begun = !blank;
@@ -253,9 +263,9 @@ Item {
         }
     }
 
-    readonly property bool mixed: list.some(one => (one.assistant ?? "memo") !== "memo")
+    readonly property bool mixed: list.some(one => Hale.Helpers.owner(Hale.Session.assistants, one.assistant ?? "memo", "") !== "memo")
     function ownerOf(one: var): string {
-        return mixed ? Hale.Helpers.find(Hale.Session.assistants, one.assistant ?? "memo").name : "";
+        return mixed ? Hale.Helpers.find(Hale.Session.assistants, Hale.Helpers.owner(Hale.Session.assistants, one.assistant ?? "memo", "")).name : "";
     }
 
     function remove(id: string): void {

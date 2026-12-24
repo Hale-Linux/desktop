@@ -152,7 +152,7 @@ QtObject {
     readonly property string memoNotReady: say("Memo henüz hazır değil. Birazdan yeniden dene.", "Memo is not ready yet. Try again in a moment.")
     // other assistants beside Memo; their names get no endings, because those depend on the sound
     function writeTo(id: string, name: string): string {
-        return id === "memo" ? writeToMemo : say("%1 ile konuş", "Write to %1").arg(name);
+        return id === "memo" && name === "Memo" ? writeToMemo : say("%1 ile konuş", "Write to %1").arg(name);
     }
     readonly property string whom: say("Kiminle konuşacağını seç", "Choose whom to talk to")
     readonly property string mainOne: say("Ana yardımcı", "Main assistant")

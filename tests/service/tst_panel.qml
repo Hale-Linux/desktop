@@ -209,6 +209,40 @@ TestCase {
         chat.go(before);
         compare(chat.who.id, "memo");
     }
+    // Memo thinks with Claude itself: its chats are listed as those of Claude, and nothing changes hands.
+    function test_memoThroughAnother(): void {
+        command("Assistants", "(s)", new DBus.string(helpers.replace('"Memo"', '"Memo (Claude)"')));
+        tryVerify(() => Hale.Session.assistants[0].name === "Memo (Claude)");
+        talk.fresh();
+        input.text = "bir plan yap";
+        write.send();
+        tryVerify(() => chat.at !== "");
+        const begun = chat.at;
+        tryVerify(() => !chat.busy, 20000);
+        tryVerify(() => chat.list.some(one => one.id === begun && one.assistant === "claude-code"));
+        tryVerify(() => chat.settled !== "");
+        compare(chat.who.name, "Memo (Claude)");
+        compare(chat.ownerOf(chat.list.find(one => one.id === begun)), "", "every chat is one of Memo");
+        // it goes on, also when it is opened again or the other of the two is chosen
+        chat.go(chat.list.find(one => one.id !== begun).id);
+        chat.go(begun);
+        compare(chat.who.id, "memo");
+        chat.choose("claude-code");
+        compare(chat.at, begun);
+        compare(chat.who.name, "Claude");
+        const count = chat.list.length;
+        input.text = "devam";
+        write.send();
+        tryVerify(() => chat.runs);
+        compare(chat.at, begun);
+        tryVerify(() => !chat.busy, 20000);
+        compare(chat.list.length, count);
+        // somebody else still begins a new one
+        chat.choose("codex");
+        verify(chat.blank && chat.turned);
+        command("Assistants", "(s)", new DBus.string(helpers));
+        tryVerify(() => Hale.Session.assistants[0].name === "Memo");
+    }
     function test_anotherNotReady(): void {
         chat.choose("codex");
         chat.ask("merhaba", []);

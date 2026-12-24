@@ -14,7 +14,7 @@ Item {
     // Whom the question goes to: the main assistant, or that of the last chat after "devam".
     readonly property var helper: Hale.Format.onward(typed) !== "" && Hale.Session.current.assistant
         ? Hale.Helpers.find(Hale.Session.assistants, Hale.Session.current.assistant) : Hale.Session.main
-    readonly property string request: helper.id === "memo" ? Hale.Words.askFor(typed) : Hale.Words.askOther(helper.name, typed)
+    readonly property string request: helper.name === "Memo" ? Hale.Words.askFor(typed) : Hale.Words.askOther(helper.name, typed)
     property string typed
     // -1: what Format.firstMark says, until somebody touched the arrow keys
     property int chosen: -1

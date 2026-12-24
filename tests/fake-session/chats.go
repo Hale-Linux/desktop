@@ -226,7 +226,7 @@ func (v *service) Chats(limit int32) (string, *dbus.Error) {
 	defer s.mu.Unlock()
 	all := []line{}
 	for _, c := range s.chats {
-		all = append(all, line{c.ID, c.Title, c.last(), len(c.Messages), c.ID == s.lastChat, c.helper()})
+		all = append(all, line{c.ID, c.Title, c.last(), len(c.Messages), c.ID == s.lastChat, s.listed(c)})
 	}
 	slices.SortFunc(all, func(a, b line) int { return int(b.Time - a.Time) })
 	out, _ := json.Marshal(all[:min(len(all), int(limit))])
@@ -242,7 +242,7 @@ func (v *service) History(id string) (string, *dbus.Error) {
 		return "", refused("Unknown", errors.New("there is no such chat"))
 	}
 	shown := *c
-	shown.Helper = c.helper()
+	shown.Helper = s.listed(c)
 	if s.current != nil && s.current.Chat == id && (s.state == "working" || s.state == "waiting") {
 		shown.Messages = c.Messages[:len(c.Messages)-1]
 	}

@@ -11,7 +11,7 @@ TestCase {
     function test_memoAlways(row) {
         const all = Hale.Helpers.read(row.text);
         compare(all[0].id, "memo");
-        compare(all[0].name, "Memo");
+        compare(all[0].name, row.text.includes('"x"') ? "x" : "Memo");
         compare(all.filter(one => one.main).length, 1);
     }
     function test_read() {
@@ -34,6 +34,25 @@ TestCase {
     }
     function test_preparable(row) {
         compare(Hale.Helpers.preparable(row), row.able);
+    }
+    // Memo that thinks with Claude and Claude are one, and nobody else is.
+    function test_through() {
+        const list = (name, main) => Hale.Helpers.read(JSON.stringify([{ id: "memo", name: name, state: "ready", main: main === "memo" },
+            { id: "claude-code", name: "Claude", state: "ready", main: main === "claude-code" }, { id: "codex", name: "Codex", state: "ready" }]));
+        const plain = list("Memo", "memo"), with_ = list("Memo (Claude)", "memo"), claude = list("Memo (Claude)", "claude-code");
+        compare(Hale.Helpers.through(plain), "");
+        compare(Hale.Helpers.through(with_), "claude-code");
+        compare(Hale.Helpers.through(list("Memo (Somebody)", "memo")), "");
+        verify(!Hale.Helpers.same(plain, "memo", "claude-code"));
+        verify(Hale.Helpers.same(with_, "memo", "claude-code"));
+        verify(!Hale.Helpers.same(with_, "memo", "codex"));
+        compare(Hale.Helpers.owner(plain, "claude-code", "memo"), "claude-code");
+        compare(Hale.Helpers.owner(with_, "claude-code", "memo"), "memo");
+        compare(Hale.Helpers.owner(with_, "claude-code", ""), "memo");
+        compare(Hale.Helpers.owner(with_, "claude-code", "claude-code"), "claude-code");
+        compare(Hale.Helpers.owner(claude, "claude-code", ""), "claude-code");
+        compare(Hale.Helpers.owner(with_, "codex", "memo"), "codex");
+        verify(Hale.Words.writeTo("memo", "Memo (Claude)").includes("Memo (Claude)"));
     }
     function test_names() {
         compare(Hale.Helpers.find([], "old").name, "old");

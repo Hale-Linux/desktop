@@ -40,6 +40,19 @@ func (s *stage) main() string {
 	return "memo"
 }
 
+// listed is whose chat it is in the lists. When Memo thinks with another one itself, its name says
+// so, and its chats go by that one.
+func (s *stage) listed(c *chat) string {
+	if own := s.helper("memo"); own != nil && c.helper() == "memo" {
+		for _, h := range s.helpers {
+			if own.Name == "Memo ("+h.Name+")" {
+				return h.ID
+			}
+		}
+	}
+	return c.helper()
+}
+
 func (s *stage) helperList() string {
 	out, _ := json.Marshal(s.helpers)
 	return string(out)
