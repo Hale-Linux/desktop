@@ -84,7 +84,7 @@ PlasmoidItem {
             bar: root.bar
             id: standing
             readonly property int side: Hale.Look.corner(area.width)
-            paperWidth: 2 * side + 308
+            paperWidth: Math.min(area.width, 2 * side + Math.max(308, Hale.Look.type(308)))
             paperHeight: Math.round(month.implicitHeight) + 32 + Hale.Look.stripHeight
             onOpened: {
                 month.home();
@@ -95,6 +95,7 @@ PlasmoidItem {
                 id: month
                 anchors { left: parent.left; leftMargin: standing.side; right: parent.right; rightMargin: standing.side; top: parent.top; topMargin: 32 }
                 now: root.now
+                room: standing.area.height - Hale.Look.stripHeight - 88
                 onLeave: standing.close()
             }
         }

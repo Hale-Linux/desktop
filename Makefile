@@ -49,7 +49,7 @@ test:
 # A whole session of Plasma without a screen. A computer without Plasma cannot play it, and says so.
 SESSION := bash tests/session/run.sh
 session: build
-	@status=0; $(SESSION) -s 1024x768 grown keys panel helpers ground look parts wallpaper || status=$$?; \
+	@status=0; $(SESSION) -s 1024x768 grown keys panel helpers ground look month parts wallpaper || status=$$?; \
 	if [ $$status = 77 ]; then echo "the scenes in tests/session were NOT played"; else exit $$status; fi
 
 install: build

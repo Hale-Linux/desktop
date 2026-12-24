@@ -18,6 +18,11 @@ FocusScope {
     readonly property int index: page % 12
     readonly property int firstDay: Qt.locale().firstDayOfWeek % 7
     readonly property var rows: Hale.Format.weeks(year, index, firstDay)
+    // how high it may become
+    property real room: 1000
+    // A row grows with large text as far as the screen has room for six of them.
+    readonly property int row: Math.max(Hale.Look.type(22), Math.min(Math.max(34, Hale.Look.type(34)),
+        Math.floor((room - 56 - title.height - weekday.height - turner.height - names.height - settings.implicitHeight) / 6)))
     signal leave
 
     implicitHeight: column.implicitHeight
@@ -50,10 +55,16 @@ FocusScope {
         width: parent.width
 
         Hale.Heading {
+            id: title
+            // the longest months in large type need all of the width
+            width: parent.width
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: 20
             size: 44
             text: Qt.locale().toString(month.now, Hale.Format.dayMonthPattern(Qt.locale().dateFormat(Locale.LongFormat)))
         }
         Hale.Copy {
+            id: weekday
             topPadding: 2
             color: Hale.Look.text3
             text: Qt.locale().toString(month.now, "dddd")
@@ -62,8 +73,9 @@ FocusScope {
         Item { width: 1; height: 26 }
 
         Item {
+            id: turner
             width: parent.width
-            height: 28
+            height: Math.max(28, Hale.Look.type(28))
 
             Hale.Copy {
                 anchors.verticalCenter: parent.verticalCenter
@@ -82,6 +94,7 @@ FocusScope {
         Item { width: 1; height: 10 }
 
         Row {
+            id: names
             Repeater {
                 model: 7
                 delegate: Hale.Copy {
@@ -100,7 +113,7 @@ FocusScope {
         // Six rows of room, so the page does not jump between months.
         Item {
             width: parent.width
-            height: 6 * 34
+            height: 6 * month.row
 
             Column {
                 width: parent.width
@@ -118,11 +131,11 @@ FocusScope {
                                 readonly property bool today: modelData === month.now.getDate() && month.page === month.thisPage
 
                                 width: month.width / 7
-                                height: 34
+                                height: month.row
 
                                 Hale.Copy {
                                     id: figure
-                                    anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 5 }
+                                    anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: Math.round(month.row / 7) }
                                     visible: day.modelData > 0
                                     size: 15
                                     weight: day.today ? Font.DemiBold : Font.Normal
@@ -132,7 +145,7 @@ FocusScope {
                                 Rectangle {
                                     visible: day.today
                                     anchors { horizontalCenter: parent.horizontalCenter; top: figure.bottom; topMargin: 2 }
-                                    width: 30
+                                    width: Math.max(30, Hale.Look.type(30))
                                     height: Hale.Look.heavy
                                     color: Hale.Look.accent
                                 }
