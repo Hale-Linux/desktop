@@ -1,6 +1,6 @@
 /*
-    What Memo did so far, one line each: the thing it did, and what it found. The ring stands
-    beside the one that is going on.
+    What Memo did so far, one line each: the thing it did, and what it found. A ring stands before
+    each, as in the side panel; that of the one that is going on turns.
 */
 pragma ComponentBehavior: Bound
 
@@ -20,7 +20,9 @@ Column {
     readonly property var rows: thinking ? list.concat({ name: Hale.Words.thinking, found: "", state: "working" }) : list
     readonly property int last: rows.length - 1
     // What a step is called stands on one line as long as the other column keeps its half.
-    readonly property int column: Math.max(164, Math.min(Math.ceil(longest.implicitWidth), Math.floor(width / 2)))
+    readonly property int column: Math.max(164, Math.min(Math.ceil(longest.implicitWidth), Math.floor((width - gutter) / 2)))
+    // the ring and its distance to the words
+    readonly property int gutter: 30
 
     spacing: 13
 
@@ -48,17 +50,19 @@ Column {
             Accessible.name: name.text + ". " + found.text
 
             Hale.Ring {
-                visible: line.now || line.broken
-                x: -44
-                anchors { verticalCenter: name.verticalCenter }
-                size: 20
-                stroke: 1.6
-                phase: line.broken ? "failed" : "working"
+                objectName: "ring"
+                // beside the first line of a name that takes two
+                y: Math.max(0, (name.height / Math.max(1, name.lineCount) - height) / 2)
+                size: 18
+                stroke: 1.5
+                opacity: line.now || line.broken ? 1 : 0.45
+                phase: line.now ? "working" : line.broken ? "failed" : "idle"
                 color: line.broken ? Hale.Look.red : Hale.Look.ring
             }
             Hale.Copy {
                 id: name
                 objectName: "name"
+                x: steps.gutter
                 width: steps.column
                 wrapMode: Text.Wrap
                 weight: line.now ? Font.Medium : Font.Normal
@@ -67,7 +71,7 @@ Column {
             }
             Hale.Copy {
                 id: found
-                anchors { left: parent.left; leftMargin: steps.column + 12; right: parent.right; rightMargin: stop.visible ? stop.width + 24 : 0 }
+                anchors { left: parent.left; leftMargin: steps.gutter + steps.column + 12; right: parent.right; rightMargin: stop.visible ? stop.width + 24 : 0 }
                 wrapMode: Text.Wrap
                 maximumLineCount: 4
                 elide: Text.ElideRight

@@ -35,6 +35,9 @@ Item {
     Copy {
         id: label
         anchors.verticalCenter: parent.verticalCenter
+        // whoever gives it less room than its words need gets them shortened, not laid over the neighbour
+        width: Math.min(implicitWidth, action.width)
+        elide: Text.ElideRight
         size: 15
         weight: Font.Medium
         color: area.containsMouse || action.marked ? Look.text : action.ink

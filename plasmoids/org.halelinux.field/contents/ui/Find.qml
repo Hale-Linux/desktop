@@ -13,7 +13,7 @@ Item {
     property string detail
     property string verb: Hale.Words.open
     property bool marked: false
-    // something of its own instead of the detail, always seen as a whole
+    // something of its own instead of the detail; it may take a good third of the row
     property Item aside: null
     readonly property real besides: aside?.visible ? Math.min(aside.implicitWidth, width * 0.36) + 20 : 0
     default property alias sign: sign.data
