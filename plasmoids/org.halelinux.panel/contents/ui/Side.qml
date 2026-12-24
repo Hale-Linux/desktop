@@ -79,6 +79,12 @@ PlasmaCore.Dialog {
         rise = 0;
         talk.end();
     }
+    onWidthChanged: if (visible) {
+        seat.anew();
+    }
+    onHeightChanged: if (visible) {
+        seat.anew();
+    }
     onFrameSwapped: if (wanted && rise < 1 && !come.running) {
         seat.begin();
     }
@@ -136,7 +142,6 @@ PlasmaCore.Dialog {
         to: 1
         duration: Hale.Look.normal
         easing.type: Easing.OutCubic
-        onFinished: seat.again()
     }
     readonly property SequentialAnimation going: SequentialAnimation {
         id: away

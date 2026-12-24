@@ -1,7 +1,8 @@
 /*
     Seats a new window of the desktop where it was told to be. KWin moves a new one away from the
-    strip, some time after its first frame, but not one that is there already. So the place is said
-    again: once before anything of the paper is seen, and once when it has arrived.
+    strip when it first shows it, and how long after its first frame that is depends on how busy the
+    computer is. A window cannot ask where it is. So the place is said again several times: once
+    before anything of the paper is seen, and then until even a slow computer has shown it.
 */
 import QtQuick
 
@@ -10,31 +11,55 @@ Item {
 
     // a step to the side that the window adds to its place, taken back at once
     property int push: 0
+    // how long after the one before the place is said once more
+    readonly property list<int> waits: [40, 120, 200, 400, 1000]
+    property int round: 0
+    property bool waiting: false
     signal ready
 
     // with the first frame
     function begin(): void {
-        if (!first.running) {
-            push = 1;
-            first.restart();
+        if (!waiting) {
+            waiting = true;
+            round = 0;
+            again.stop();
+            say();
         }
     }
-    function again(): void {
+    // A window that gets another size is moved away as well.
+    function anew(): void {
+        if (!waiting) {
+            round = 0;
+            again.stop();
+            say();
+        }
+    }
+    function say(): void {
         push = 1;
-        second.restart();
+        back.restart();
     }
 
     Timer {
-        id: first
-        interval: 40
+        id: back
+        // more than a frame, or KWin may see only one of the two places
+        interval: 50
         onTriggered: {
             seat.push = 0;
-            seat.ready();
+            if (seat.round < seat.waits.length) {
+                again.interval = seat.waits[seat.round];
+                again.start();
+            }
         }
     }
     Timer {
-        id: second
-        interval: 16
-        onTriggered: seat.push = 0
+        id: again
+        onTriggered: {
+            seat.round += 1;
+            seat.say();
+            if (seat.waiting) {
+                seat.waiting = false;
+                seat.ready();
+            }
+        }
     }
 }

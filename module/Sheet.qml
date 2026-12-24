@@ -146,6 +146,12 @@ PlasmaCore.Dialog {
         seat.begin();
     }
     onClosed: quiet = false
+    onWidthChanged: if (visible) {
+        seat.anew();
+    }
+    onHeightChanged: if (visible) {
+        seat.anew();
+    }
     Component.onCompleted: dress()
 
     mainItem: Item {
@@ -233,7 +239,6 @@ PlasmaCore.Dialog {
         to: 1
         duration: Look.normal
         easing.type: Easing.OutCubic
-        onFinished: seat.again()
     }
     readonly property SequentialAnimation sinking: SequentialAnimation {
         id: sink
