@@ -106,6 +106,18 @@ TestCase {
         compare(Hale.Format.nearest([], Qt.rect(0, 0, 1, 1), 0, 1), -1);
     }
 
+    // The sheet is as high as what was found, and does not jump while one types.
+    function test_room(): void {
+        const most = 380;
+        compare(Hale.Format.room(most, 40, most, false), most); // the first letter, nothing is known yet
+        compare(Hale.Format.room(most, 40, most, true), 40);
+        compare(Hale.Format.room(40, 181, most, false), 181); // more was found
+        compare(Hale.Format.room(181, 101, most, false), 181); // and less, while others still look
+        compare(Hale.Format.room(181, 101, most, true), 101);
+        compare(Hale.Format.room(101, 900, most, true), most);
+        compare(Hale.Format.room(900, 40, most, false), most); // a smaller screen
+    }
+
     function test_parse() {
         compare(Hale.Format.parse('{"a":1}', {}).a, 1);
         compare(Hale.Format.parse('[1,2]', []).length, 2);

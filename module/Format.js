@@ -87,6 +87,13 @@ function isSafeLink(link) {
     return /^(https?:\/\/|mailto:)/i.test(String(link));
 }
 
+// How much room a list that is being searched gets: what it needs, but never less than it had
+// (`taken`) before the search has settled, and never more than there is.
+function room(taken, needed, most, settled) {
+    const wanted = Math.min(needed, most);
+    return settled ? wanted : Math.min(most, Math.max(taken, wanted));
+}
+
 // JSON from the session, or `otherwise` when it is not what was promised.
 function parse(text, otherwise) {
     try {

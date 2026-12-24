@@ -38,7 +38,7 @@ Hale.Sheet {
     readonly property int gap: 74
 
     paperWidth: Math.min(Math.max(840, rest.width + 38 + 36), area.width - 48)
-    paperHeight: shown === "index" ? 640 : listing ? 480 : Math.max(240, top + (body.item?.implicitHeight ?? 0) + gap)
+    paperHeight: shown === "index" ? 640 : shown === "results" ? top + results.taken + gap : listing ? 480 : Math.max(240, top + (body.item?.implicitHeight ?? 0) + gap)
 
     function append(text: string): void {
         line.append(text);
@@ -165,6 +165,7 @@ Hale.Sheet {
             visible: sheet.typed !== ""
             library: sheet.library
             typed: sheet.typed
+            most: 480 - sheet.top - sheet.gap
             onOpened: sheet.close()
             onAsked: text => sheet.ask(text)
             onFollowed: {

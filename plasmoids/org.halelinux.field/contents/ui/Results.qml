@@ -31,6 +31,20 @@ Item {
     // for a screen reader, once the search has settled
     readonly property string spoken: library.searching || !library.fresh ? ""
         : mark < count ? [rows[mark].title, rows[mark].group].filter(part => part !== "").join(", ") : memo.title
+    // How much room there is at most, and how much of it this takes. While the search goes on it
+    // only grows, or the sheet would jump with every letter.
+    property real most: 380
+    readonly property real needed: (list.height > 0 ? list.height + 21 : 0) + memo.height
+    readonly property bool settled: library.fresh && !library.searching
+    property real taken: most
+    onNeededChanged: fit()
+    onSettledChanged: fit()
+    onMostChanged: fit()
+
+    function fit(): void {
+        taken = typed === "" ? most : Hale.Format.room(taken, needed, most, settled);
+    }
+
     signal opened
     signal asked(string text)
     signal followed
@@ -41,6 +55,7 @@ Item {
         eager = false;
         if (typed === "") {
             rows = [];
+            taken = most;
         }
     }
 
@@ -173,6 +188,7 @@ Item {
 
     Rectangle {
         id: rule
+        visible: list.height > 0
         anchors { left: parent.left; right: parent.right; bottom: memo.top; bottomMargin: 10 }
         height: 1
         color: Hale.Look.hairline
