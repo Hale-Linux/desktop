@@ -38,6 +38,7 @@ Item {
     Loader {
         active: mark.drawing === ""
         sourceComponent: Kirigami.Icon {
+            id: image
             width: mark.size
             height: mark.size
             source: mark.icon || "application-x-executable"
@@ -45,6 +46,12 @@ Item {
             // reaches only drawings that follow the colour of the text
             color: mark.color
             animated: false
+            Connections {
+                target: Fresh
+                function onIcons(): void {
+                    image.ensurePolished();
+                }
+            }
             layer.enabled: mark.lines && mark.shaders && !mark.lively
             layer.effect: MultiEffect {
                 saturation: -1

@@ -1,4 +1,5 @@
 module org.halelinux.desktop
+singleton Fresh 1.0 Fresh.qml
 singleton Look 1.0 Look.qml
 singleton Words 1.0 Words.qml
 singleton Machine 1.0 Machine.qml
