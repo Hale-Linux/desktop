@@ -118,6 +118,8 @@ Item {
         anchors { fill: parent; leftMargin: -button.reach; rightMargin: -button.reach; topMargin: -12; bottomMargin: -9 }
         mainText: button.title
         subText: button.running && button.model.display !== button.title ? button.model.display : ""
+        // the title of a window can be anything
+        textFormat: Text.PlainText
         location: PlasmaCore.Types.BottomEdge
         active: button.visible
         // A menu takes the pointer away while the button is down. Nobody tells the area below that
