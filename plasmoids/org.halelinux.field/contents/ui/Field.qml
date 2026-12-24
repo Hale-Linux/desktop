@@ -104,7 +104,7 @@ Hale.Sheet {
 
     readonly property Library library: Library {
         applet: sheet.applet
-        query: sheet.typed
+        typed: sheet.typed
         onRewritten: text => line.text = text
     }
     readonly property Cursor cursor: Cursor {

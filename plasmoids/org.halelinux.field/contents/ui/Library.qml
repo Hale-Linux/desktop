@@ -15,7 +15,7 @@ Item {
     id: library
 
     required property PlasmoidItem applet
-    property alias query: search.query
+    property string typed
 
     readonly property alias pinned: root.favoritesModel
     readonly property alias often: often
@@ -40,13 +40,14 @@ Item {
 
     // Whether the results belong to what is typed now: old ones stay on the screen until new ones
     // arrive, and Enter must not open them.
-    property bool fresh: false
+    readonly property bool fresh: answered && search.query === typed
+    property bool answered: false
     signal refreshed
 
     visible: false
 
     function settle(): void {
-        fresh = true;
+        answered = true;
         refreshed();
     }
 
@@ -131,7 +132,8 @@ Item {
         // longer and the search slower.
         runners: ["krunner_services", "krunner_systemsettings", "calculator", "krunner_sessions", "krunner_powerdevil",
             "locations", "krunner_placesrunner", "krunner_recentdocuments", "baloosearch", "windows"]
-        onQueryChanged: library.fresh = false
+        query: library.typed
+        onQueryChanged: library.answered = false
         onCountChanged: library.results = count > 0 ? modelForRow(0) : null
         onAnyRunnerFinished: library.settle()
         onRequestUpdateQuery: query => library.rewritten(query)

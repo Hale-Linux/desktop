@@ -19,6 +19,8 @@ Item {
     // what stands in the list, see Library.found()
     property var rows: []
     readonly property int count: rows.length
+    // Nothing was found so far, but the search goes on.
+    readonly property bool unsure: count === 0 && (!library.fresh || library.searching)
     readonly property int mark: chosen >= 0 ? Math.min(chosen, count) : Hale.Format.firstMark(typed, count, first)
     // the name of the best result if it is an application
     readonly property string first: count > 0 && rows[0].app !== "" ? rows[0].title : ""
@@ -33,6 +35,9 @@ Item {
     onTypedChanged: {
         chosen = -1;
         eager = false;
+        if (typed === "") {
+            rows = [];
+        }
     }
 
     function name(row: var): string {
@@ -78,12 +83,12 @@ Item {
     }
 
     function trigger(): void {
-        if (mark >= count && count > 0 || !library.searching && count === 0) {
-            memo.triggered();
-        } else if (library.fresh) {
+        if (unsure || mark < count && !library.fresh) {
+            eager = true;
+        } else if (mark < count) {
             open(mark);
         } else {
-            eager = true;
+            memo.triggered();
         }
     }
 
@@ -149,7 +154,8 @@ Item {
         }
     }
     Hale.Copy {
-        visible: results.count === 0 && !results.library.searching
+        // A sentence for Memo is not the name of anything.
+        visible: results.count === 0 && !results.unsure && !(Hale.Session.able && Hale.Format.isSentence(results.typed))
         height: 40
         verticalAlignment: Text.AlignVCenter
         color: Hale.Look.text3
@@ -172,7 +178,7 @@ Item {
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         group: "Memo"
         able: Hale.Session.able || missing
-        marked: results.mark >= results.count
+        marked: results.mark >= results.count && !results.unsure
         title: busy ? Hale.Words.memoBusy
             : missing ? Hale.Words.setUpTitle
             : Hale.Session.able ? Hale.Words.askFor(results.typed) : Hale.Words.absentTitle
