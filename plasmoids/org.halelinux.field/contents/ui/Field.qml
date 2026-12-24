@@ -65,6 +65,7 @@ Hale.Sheet {
         unseen = false;
         trouble = "";
         Hale.Session.look();
+        library.look();
         line.take();
     }
     onClosed: {

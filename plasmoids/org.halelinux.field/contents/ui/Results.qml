@@ -16,10 +16,12 @@ Item {
     // Enter came before the results did
     property bool eager: false
 
-    readonly property int count: list.count
+    // what stands in the list, see Library.found()
+    property var rows: []
+    readonly property int count: rows.length
     readonly property int mark: chosen >= 0 ? Math.min(chosen, count) : Hale.Format.firstMark(typed, count, first)
     // the name of the best result if it is an application
-    property string first: ""
+    readonly property string first: count > 0 && rows[0].app !== "" ? rows[0].title : ""
     signal opened
     signal asked(string text)
     signal followed
@@ -30,10 +32,46 @@ Item {
         eager = false;
     }
 
+    function name(row: var): string {
+        return [row.group, row.title, row.detail, row.url].join("\n");
+    }
+
+    // The marked row stays marked when better ones arrive above it.
+    function read(): void {
+        if (typed === "" || !library.fresh) {
+            return;
+        }
+        const marked = chosen >= 0 && chosen < count ? name(rows[chosen]) : "";
+        const next = library.found(typed, 7);
+        if (chosen >= count) {
+            chosen = next.length;
+        } else if (marked !== "") {
+            const at = next.findIndex(row => name(row) === marked);
+            chosen = at >= 0 ? at : Math.min(chosen, next.length);
+        }
+        rows = next;
+        if (eager && !library.searching) {
+            hurry();
+        }
+    }
+
+    function hurry(): void {
+        if (eager) {
+            eager = false;
+            trigger();
+        }
+    }
+
+    // Enter came early: wait for all sources, but not for a slow one.
+    Timer {
+        running: results.eager && results.library.fresh
+        interval: 400
+        onTriggered: results.hurry()
+    }
+
     function move(by: int): void {
-        const rows = count + 1;
-        chosen = ((mark + by) % rows + rows) % rows;
-        list.positionViewAtIndex(Math.min(chosen, count - 1), ListView.Contain);
+        const all = count + 1;
+        chosen = ((mark + by) % all + all) % all;
     }
 
     function trigger(): void {
@@ -46,25 +84,32 @@ Item {
         }
     }
 
-    function open(row: int): void {
-        if (library.results?.trigger(row, "", null)) {
+    function open(at: int): void {
+        const row = rows[at];
+        if (!row) {
+            return;
+        }
+        if (row.source === null) {
+            Qt.openUrlExternally(row.url);
+            opened();
+            return;
+        }
+        // gone when the search has moved on in this very moment
+        const place = row.source?.index ?? -1;
+        if (place < 0) {
+            eager = true;
+        } else if (library.results?.trigger(place, "", null)) {
             opened();
         }
-    }
-
-    function readFirst(): void {
-        const best = list.count > 0 ? list.itemAtIndex(0) as Found : null;
-        first = best && best.app !== "" ? best.title : "";
     }
 
     Connections {
         target: results.library
         function onRefreshed(): void {
-            Qt.callLater(results.readFirst);
-            if (results.eager) {
-                results.eager = false;
-                Qt.callLater(results.trigger);
-            }
+            Qt.callLater(results.read);
+        }
+        function onSearchingChanged(): void {
+            Qt.callLater(results.read);
         }
     }
 
@@ -72,43 +117,36 @@ Item {
         id: found
 
         required property int index
-        required property var model
-        readonly property string app: String(model.favoriteId ?? "")
-        readonly property bool sum: model.decoration === "accessories-calculator"
+        required property var modelData
 
-        width: ListView.view?.width ?? 0
+        width: parent?.width ?? 0
         // the name of the group stands once, beside its first row
-        group: ListView.section !== ListView.previousSection ? ListView.section : ""
-        title: String(model.display ?? "")
-        detail: String(model.description ?? "")
+        group: index === 0 || results.rows[index - 1]?.group !== modelData.group ? modelData.group : ""
+        title: modelData.title
+        detail: Hale.Format.fold(modelData.detail) === Hale.Format.fold(modelData.title) ? "" : modelData.detail
         marked: index === results.mark
-        verb: sum ? Hale.Words.copy : app !== "" || String(model.url ?? "") !== "" ? Hale.Words.open : Hale.Words.doIt
+        verb: modelData.sum ? Hale.Words.copy : modelData.bare ? Hale.Words.doIt : Hale.Words.open
         onTriggered: results.open(index)
 
         Hale.AppMark {
-            application: found.app
-            icon: found.model.decoration
+            application: found.modelData.app
+            icon: found.modelData.icon
             color: found.warm ? Hale.Look.text : Hale.Look.text2
             lively: found.warm
         }
     }
 
-    ListView {
+    Column {
         id: list
-        anchors { left: parent.left; right: parent.right; top: parent.top; bottom: rule.top; bottomMargin: 12 }
-        clip: contentHeight > height
-        interactive: contentHeight > height
-        boundsBehavior: Flickable.StopAtBounds
-        keyNavigationEnabled: false
-        currentIndex: -1
-        model: results.library.results
-        section.property: "group"
-        delegate: Found {}
+        anchors { left: parent.left; right: parent.right; top: parent.top }
         Accessible.role: Accessible.List
-        onCountChanged: Qt.callLater(results.readFirst)
+        Repeater {
+            model: results.rows
+            Found {}
+        }
     }
     Hale.Copy {
-        visible: list.count === 0 && !results.library.searching
+        visible: results.count === 0 && !results.library.searching
         height: 40
         verticalAlignment: Text.AlignVCenter
         color: Hale.Look.text3

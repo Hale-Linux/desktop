@@ -1,0 +1,104 @@
+// The order of what the search found.
+//
+// Plasma asks many sources at once and forgives a wrong letter, so "ses" (sound) also brings
+// everything with "Sistem" in its name, and first. Here the rows are put in the order a person
+// expects: what is called like that, what begins like that, what does that, and only when there is
+// nothing better what merely looks similar.
+.pragma library
+.import "Format.js" as Format
+
+// found by a word that is not shown, and found because it looks similar
+const KEYWORD = 6, LIKENESS = 7;
+
+// "Wi-Fi ve Ağ" is found by "wifi" and by "wi fi"
+function plain(text) {
+    return Format.fold(text).replace(/[-'’.]/g, "").replace(/[\s_,;:()|"„“”/–—·]+/g, " ").trim();
+}
+
+function hasWord(text, start) {
+    return (" " + text).includes(" " + start);
+}
+
+// Whether a part of `text` is `typed` but for one letter: wrong, missing or too much.
+function near(typed, text) {
+    const n = typed.length;
+    if (n < 3) {
+        return false;
+    }
+    // the last row of the edit distance against every end in text, the start being free
+    let row = Array.from({ length: n + 1 }, (_, i) => i);
+    for (const letter of text) {
+        const next = [0];
+        for (let i = 1; i <= n; ++i) {
+            next.push(Math.min(next[i - 1] + 1, row[i] + 1, row[i - 1] + (typed[i - 1] === letter ? 0 : 1)));
+        }
+        if (next[n] <= 1) {
+            return true;
+        }
+        row = next;
+    }
+    return false;
+}
+
+// 0 is best. A row is { title, detail, sum, deed, bare }: `sum` is a result of the calculator, `deed`
+// something an application can do, `bare` a row without an address (switches and system information).
+function fit(row, typed) {
+    if (row.sum) {
+        return 0;
+    }
+    const words = plain(typed), name = plain(row.title), more = plain(row.detail);
+    const later = row.deed ? 3.5 : row.bare ? 0.5 : 0;
+    if (name === words) {
+        return 1 + later;
+    }
+    if (name.startsWith(words)) {
+        return 2 + later;
+    }
+    if (words.split(" ").every(word => hasWord(name, word))) {
+        return 3 + later;
+    }
+    if (name.replace(/ /g, "").includes(words.replace(/ /g, ""))) {
+        return 4 + later;
+    }
+    if (words.split(" ").every(word => hasWord(more, word) || hasWord(name, word))) {
+        return 5 + (row.deed ? 1 : later);
+    }
+    return near(words, name) || near(words, more) ? LIKENESS + later : KEYWORD + (later > 0 ? 0.5 : 0);
+}
+
+// The rows to show, those of one group together, at most `most`. Rows that fit equally well keep
+// the order they came in.
+function order(rows, typed, most) {
+    const seen = new Set();
+    let found = rows.map(row => ({ row: row, fit: fit(row, typed) })).filter(one => {
+        const key = one.row.url || one.row.group + "\n" + one.row.title + "\n" + one.row.detail;
+        return !seen.has(key) && seen.add(key);
+    });
+    // Beside a name that fits, a reminder of two such rows is enough.
+    const good = found.filter(one => one.fit < KEYWORD), fair = found.filter(one => one.fit >= KEYWORD && one.fit < LIKENESS);
+    if (good.length + fair.length > 0) {
+        found = good.concat(good.length > 0 ? fair.slice(0, 2) : fair);
+    }
+    const groups = new Map();
+    for (const one of found) {
+        const group = groups.get(one.row.group) ?? { best: one.fit, rows: [] };
+        group.best = Math.min(group.best, one.fit);
+        group.rows.push(one);
+        groups.set(one.row.group, group);
+    }
+    const all = [...groups.values()].sort((a, b) => a.best - b.best);
+    // First a share for everybody, then the room that is left goes to the best.
+    let room = most;
+    const share = all.length > 1 ? Math.ceil(most / 2) : most;
+    for (const group of all) {
+        group.rows.sort((a, b) => a.fit - b.fit);
+        group.take = Math.min(group.rows.length, share, room);
+        room -= group.take;
+    }
+    for (const group of all) {
+        const extra = Math.min(group.rows.length - group.take, room);
+        group.take += extra;
+        room -= extra;
+    }
+    return all.reduce((shown, group) => shown.concat(group.rows.slice(0, group.take).map(one => one.row)), []);
+}

@@ -40,6 +40,8 @@ Item {
             height: mark.size
             source: mark.icon || "application-x-executable"
             fallback: "application-x-executable"
+            // reaches only drawings that follow the colour of the text
+            color: mark.color
             animated: false
             layer.enabled: mark.shaders && !mark.lively
             layer.effect: MultiEffect {

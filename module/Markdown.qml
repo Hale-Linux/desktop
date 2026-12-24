@@ -23,7 +23,6 @@ TextEdit {
     selectedTextColor: Look.text
     font.family: Look.textFont
     font.pixelSize: 16
-    font.features: ({ "tnum": 1 })
     Accessible.role: Accessible.StaticText
     Accessible.name: source
 

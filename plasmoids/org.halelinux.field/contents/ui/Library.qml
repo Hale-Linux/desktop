@@ -2,7 +2,12 @@
     What can be opened: the pinned applications, the ones used often, all of them, and what the
     search finds. The models are Plasma's own.
 */
+pragma ComponentBehavior: Bound
+
+import QtCore
+import QtQml
 import QtQuick
+import org.halelinux.desktop as Hale
 import org.kde.plasma.plasmoid
 import org.kde.plasma.private.kicker as Kicker
 
@@ -20,6 +25,19 @@ Item {
     property var results: null
     readonly property bool searching: search.querying
 
+    // A person's own folders by the names they have on the disk. Plasma's search misses them when
+    // the name begins with İ.
+    property var folders: []
+    function look(): void {
+        const home = String(StandardPaths.writableLocation(StandardPaths.HomeLocation));
+        folders = [StandardPaths.DesktopLocation, StandardPaths.DocumentsLocation, StandardPaths.DownloadLocation,
+            StandardPaths.PicturesLocation, StandardPaths.MusicLocation, StandardPaths.MoviesLocation]
+            .map(kind => String(StandardPaths.writableLocation(kind)))
+            .filter(url => url !== "" && url !== home)
+            .map(url => ({ title: decodeURIComponent(url.split("/").pop()), detail: "", group: Hale.Words.folders, icon: "folder",
+                app: "", url: url, sum: false, deed: false, bare: false, source: null }));
+    }
+
     // Whether the results belong to what is typed now: old ones stay on the screen until new ones
     // arrive, and Enter must not open them.
     property bool fresh: false
@@ -30,6 +48,40 @@ Item {
     function settle(): void {
         fresh = true;
         refreshed();
+    }
+
+    // What was found, best first, as plain values: the rows on the screen stay while the next ones
+    // are being searched.
+    function found(typed: string, most: int): var {
+        const rows = [];
+        for (let i = 0; i < raw.count; ++i) {
+            const one = raw.objectAt(i) as Raw;
+            if (one) {
+                rows.push(one.row());
+            }
+        }
+        const named = folders.filter(folder => Hale.Ranking.fit(folder, typed) < 4);
+        return Hale.Ranking.order(named.concat(rows), typed, most);
+    }
+
+    component Raw: QtObject {
+        id: one
+
+        required property int index
+        required property var model
+
+        function row(): var {
+            const app = String(model.favoriteId ?? ""), url = String(model.url ?? "");
+            return { title: String(model.display ?? ""), detail: String(model.description ?? ""), group: String(model.group ?? ""),
+                icon: model.decoration, app: app, url: app.includes("?action=") ? app : url,
+                sum: model.decoration === "accessories-calculator" && app === "", deed: app.includes("?action="),
+                bare: app === "" && url === "", source: one };
+        }
+    }
+    Instantiator {
+        id: raw
+        model: library.results
+        delegate: Raw {}
     }
 
     Kicker.RootModel {
@@ -91,7 +143,7 @@ Item {
         target: library.results
         when: library.results !== null
         property: "limit"
-        value: 7
+        value: 40
     }
     Connections {
         target: library.results

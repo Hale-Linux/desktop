@@ -53,7 +53,8 @@ Item {
         anchors { left: name.right; leftMargin: 14; baseline: name.baseline }
         width: Math.max(0, hint.x - x - 20)
         visible: find.detail !== "" && width > 60
-        elide: Text.ElideMiddle
+        // of a path the end says more than the middle
+        elide: /^[/~]/.test(find.detail) ? Text.ElideMiddle : Text.ElideRight
         size: 14
         color: Hale.Look.text3
         text: find.detail

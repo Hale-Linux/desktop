@@ -110,7 +110,6 @@ Item {
             color: Hale.Look.text2
             font.family: Hale.Look.textFont
             font.pixelSize: 15
-            font.features: ({ "tnum": 1 })
             lineHeight: 1.2
             text: (ring.visible ? "<img src='" + Qt.resolvedUrl("space.svg") + "' width='28' height='1'>" : "") + entry.said()
             Accessible.ignored: true

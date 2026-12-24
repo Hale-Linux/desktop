@@ -95,7 +95,6 @@ Item {
             selectedTextColor: Hale.Look.text
             font.family: Hale.Look.textFont
             font.pixelSize: 16
-            font.features: ({ "tnum": 1 })
             selectByMouse: true
             cursorDelegate: Rectangle {
                 visible: input.activeFocus && line.way > 0.5
