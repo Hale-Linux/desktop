@@ -20,7 +20,7 @@ Item {
     property real opening: phase === "waiting" ? Hale.Look.ringGap * Math.PI / 180 : 0
 
     Behavior on opening {
-        enabled: !Hale.Look.still
+        enabled: !Hale.Look.still && !Hale.Machine.slow
         NumberAnimation { duration: Hale.Look.slow; easing.type: Easing.OutCubic }
     }
 

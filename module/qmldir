@@ -1,6 +1,7 @@
 module org.halelinux.desktop
 singleton Look 1.0 Look.qml
 singleton Words 1.0 Words.qml
+singleton Machine 1.0 Machine.qml
 singleton Session 1.0 Session.qml
 singleton Typing 1.0 Typing.qml
 AppMark 1.0 AppMark.qml

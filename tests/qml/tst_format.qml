@@ -113,4 +113,18 @@ TestCase {
         compare(JSON.stringify(Hale.Format.parse('null', {})), "{}");
         compare(Hale.Format.parse('{broken', []).length, 0);
     }
+
+    function test_drawnByProcessor_data(): var {
+        return [
+            { tag: "virtual machine", says: "Compositing\n===\nOpenGL vendor string: Mesa\nOpenGL renderer string: llvmpipe (LLVM 23.1.6, 256 bits)\nDriver: LLVMpipe\n", slow: true },
+            { tag: "old fallback", says: "OpenGL renderer string: Software Rasterizer\n", slow: true },
+            { tag: "card", says: "OpenGL renderer string: AMD Radeon 780M Graphics (radeonsi, phoenix, LLVM 23.1.6, DRM 3.64)\n", slow: false },
+            { tag: "card of the host", says: "OpenGL renderer string: virgl (Mesa Intel(R) UHD Graphics 620)\nVirtual Machine:  yes\n", slow: false },
+            { tag: "only mentioned", says: "a window called llvmpipe\nOpenGL renderer string: Mesa Intel(R) Iris(R) Xe\n", slow: false },
+            { tag: "nothing", says: undefined, slow: false }
+        ];
+    }
+    function test_drawnByProcessor(data: var): void {
+        compare(Hale.Format.drawnByProcessor(data.says), data.slow);
+    }
 }

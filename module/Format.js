@@ -78,6 +78,11 @@ function firstMark(typed, count, first) {
     return isSentence(typed) ? count : 0;
 }
 
+// What KWin tells about itself, see its supportInformation().
+function drawnByProcessor(information) {
+    return /^OpenGL renderer string:.*(llvmpipe|softpipe|swrast|software rasterizer)/im.test(String(information));
+}
+
 function isSafeLink(link) {
     return /^(https?:\/\/|mailto:)/i.test(String(link));
 }

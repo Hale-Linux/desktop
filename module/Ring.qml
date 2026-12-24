@@ -57,10 +57,14 @@ Item {
         }
     }
 
+    onTurningChanged: if (turning) {
+        Machine.look();
+    }
+
     // Thirty steps a second are smooth at this size and cost half of a full animation. The angle
     // comes from the clock, so all rings on the screen turn together.
     Timer {
-        interval: 33
+        interval: Machine.slow ? 100 : 33
         repeat: true
         running: ring.turning
         triggeredOnStart: true
