@@ -1,0 +1,180 @@
+import QtTest
+import org.halelinux.desktop as Hale
+import org.kde.plasma.workspace.dbus as DBus
+import "../../plasmoids/org.halelinux.field/contents/ui" as Field
+
+// The desktop and the session service, from the first question to a service that goes away.
+TestCase {
+    name: "Service"
+
+    Field.Pages {
+        id: pages
+    }
+
+    function command(member: string, signature: string, value: var): void {
+        let answered = false;
+        DBus.SessionBus.asyncCall({ service: Hale.Session.name, path: Hale.Session.path, iface: "org.halelinux.Fake1",
+            member: member, signature: signature, arguments: [value] }, () => answered = true, reply => fail(reply.error.message));
+        tryVerify(() => answered);
+    }
+
+    function scene(name: string, phase: string): void {
+        command("Scene", "(s)", new DBus.string(name));
+        tryCompare(Hale.Session, "phase", phase);
+    }
+
+    function initTestCase(): void {
+        tryCompare(Hale.Session, "present", true);
+    }
+
+    function cleanup(): void {
+        if (pages.open) {
+            pages.end();
+        }
+        pages.unseen = false;
+        tryCompare(Hale.Session, "present", true);
+        scene("empty", "idle");
+    }
+
+    function test_state_data(): var {
+        return [
+            { tag: "idle", phase: "idle", able: true, busy: false },
+            { tag: "working", phase: "working", able: true, busy: true },
+            { tag: "waiting", phase: "waiting", able: true, busy: true },
+            { tag: "failed", phase: "failed", able: true, busy: false },
+            { tag: "off", phase: "off", able: false, busy: false }
+        ];
+    }
+    function test_state(data: var): void {
+        scene(data.tag, data.phase);
+        compare(Hale.Session.able, data.able);
+        compare(Hale.Session.busy, data.busy);
+        verify(Hale.Session.word !== "");
+    }
+
+    // Before anything was ever asked there is nothing to show, and the first question must stay.
+    function test_firstQuestion(): void {
+        pages.begin();
+        tryCompare(Hale.Session, "known", true);
+        compare(pages.at, "start");
+        pages.ask("  yarın hava nasıl?  ");
+        compare(pages.at, "request");
+        compare(Hale.Session.current.ask, "yarın hava nasıl?");
+        tryVerify(() => Hale.Session.current.id !== "");
+        tryVerify(() => Hale.Session.current.state === "done", 15000);
+        compare(pages.at, "request");
+        compare(pages.trouble, "");
+        verify(Hale.Session.current.answer.length > 20);
+    }
+
+    function test_openWhileWorking(): void {
+        scene("working", "working");
+        pages.begin();
+        compare(pages.at, "request");
+        tryVerify(() => String(Hale.Session.current.ask).startsWith("wifi"));
+        pages.ask("başka bir şey sor");
+        compare(pages.at, "request");
+        verify(Hale.Session.current.ask.startsWith("wifi"));
+    }
+
+    // Somebody else asked in the same moment.
+    function test_beaten(): void {
+        pages.begin();
+        tryCompare(Hale.Session, "known", true);
+        Hale.Session.call("Ask", "(s)", [new DBus.string("ilk soran benim")]);
+        pages.ask("ben de sordum ama");
+        tryVerify(() => Hale.Session.current.ask === "ilk soran benim");
+        compare(pages.at, "request");
+        compare(pages.trouble, "");
+        tryVerify(() => Hale.Session.current.state === "done", 15000);
+    }
+
+    function test_refused(): void {
+        scene("off", "off");
+        pages.begin();
+        tryCompare(Hale.Session, "known", true);
+        pages.ask("yazıcıyı ekler misin");
+        tryCompare(pages, "trouble", Hale.Words.notPassed);
+        compare(pages.at, "request");
+        compare(Hale.Session.current.ask, "yazıcıyı ekler misin");
+        compare(Hale.Session.current.state, "failed");
+    }
+
+    function test_unseen(): void {
+        scene("working", "working");
+        scene("done", "idle");
+        verify(pages.unseen);
+        pages.begin();
+        compare(pages.at, "request");
+        tryVerify(() => Hale.Session.current.state === "done");
+        verify(!pages.unseen);
+    }
+
+    // The same, but the service has forgotten it.
+    function test_unseenButGone(): void {
+        scene("working", "working");
+        scene("empty", "idle");
+        pages.begin();
+        tryCompare(pages, "at", "start");
+    }
+
+    function test_away(): void {
+        scene("working", "working");
+        pages.begin();
+        tryVerify(() => Hale.Session.current.state === "working");
+        command("Away", "(i)", new DBus.int32(900));
+        tryCompare(Hale.Session, "present", false);
+        compare(Hale.Session.phase, "off");
+        compare(pages.at, "request");
+        compare(Hale.Session.current.state, "failed");
+        compare(Hale.Session.current.answer, Hale.Words.interrupted);
+        verify(!Hale.Session.current.steps.some(step => step.state === "working"));
+        // it is back and knows better
+        tryCompare(Hale.Session, "phase", "working");
+        tryVerify(() => Hale.Session.current.state === "working");
+        compare(pages.at, "request");
+    }
+
+    function test_decide(): void {
+        scene("asking", "waiting");
+        pages.begin();
+        tryVerify(() => (Hale.Session.current.pending ?? null) !== null);
+        compare(Hale.Session.current.pending.where, "here");
+        Hale.Session.decide(Hale.Session.current.pending.id, true);
+        tryVerify(() => Hale.Session.current.state === "done");
+        verify(!Hale.Session.busy);
+    }
+
+    function test_cancel(): void {
+        scene("working", "working");
+        pages.begin();
+        tryVerify(() => (Hale.Session.current.id ?? "") !== "");
+        Hale.Session.cancel(Hale.Session.current.id);
+        tryVerify(() => Hale.Session.current.state === "cancelled");
+        tryCompare(Hale.Session, "phase", "idle");
+    }
+
+    function test_flow(): void {
+        scene("done", "idle");
+        let events = null, status = "", changes = 0;
+        const count = () => changes += 1;
+        Hale.Session.flow(50, 0, list => events = list, name => fail(name));
+        tryVerify(() => events !== null);
+        verify(events.length > 3);
+        verify(events.every((event, i) => i === 0 || event.time <= events[i - 1].time));
+        const one = events.find(event => event.undo === "yes");
+        verify(one);
+        Hale.Session.flowChanged.connect(count);
+        Hale.Session.undo(one.id, answer => status = answer, name => fail(name));
+        tryVerify(() => status === "ok");
+        tryVerify(() => changes > 0);
+        Hale.Session.flowChanged.disconnect(count);
+        events = null;
+        Hale.Session.flow(50, 0, list => events = list, name => fail(name));
+        tryVerify(() => events !== null);
+        compare(events.find(event => event.id === one.id).state, "undone");
+        let refused = "";
+        Hale.Session.undo(one.id, () => fail("twice"), name => refused = name);
+        tryVerify(() => refused !== "");
+    }
+}

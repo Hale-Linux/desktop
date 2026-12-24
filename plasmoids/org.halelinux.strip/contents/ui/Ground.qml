@@ -17,7 +17,7 @@ Rectangle {
     readonly property bool covered: tasks.count > 0
 
     color: Hale.Look.sky
-    opacity: covered || foreign ? 0.94 : 0
+    opacity: covered || foreign ? 1 : 0
     visible: opacity > 0
 
     Behavior on opacity {

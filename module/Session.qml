@@ -51,8 +51,7 @@ Item {
 
     function look(): void {
         if (lookers === 0) {
-            current = {};
-            known = false;
+            forget();
         }
         lookers += 1;
         refresh();
@@ -62,17 +61,21 @@ Item {
         lookers = Math.max(0, lookers - 1);
     }
 
-    // `failed` gets the name of the error, without the part all of them share.
+    // `failed` gets the name of the error, without the part all of them share. The question stays,
+    // as one that failed, so that it can be asked again.
     function ask(question: string, failed: var): void {
         const asked = question.trim();
         current = { id: "", ask: asked, state: "working", answer: "", steps: [] };
+        const waits = () => current.id === "" && current.ask === asked;
         call("Ask", "(s)", [new DBus.string(asked)], id => {
-            if (current.id === "" && current.ask === asked) {
+            if (waits()) {
                 current = Object.assign({}, current, { id: String(id) });
             }
             fetch.restart();
         }, reason => {
-            current = {};
+            if (waits()) {
+                current = Object.assign({}, current, { state: "failed" });
+            }
             failed?.(reason);
         });
     }
@@ -118,6 +121,7 @@ Item {
 
     function forget(): void {
         current = {};
+        known = false;
     }
 
     function refresh(): void {

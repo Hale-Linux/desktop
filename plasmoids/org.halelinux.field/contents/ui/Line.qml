@@ -74,8 +74,8 @@ Item {
 
     Item {
         id: place
-        // a little room before the text for the caret that waits there
-        readonly property int margin: 10
+        // a little room before the hint for the caret; a long text ends where a short one begins
+        readonly property int margin: input.text === "" ? 10 : 2
         x: line.between(line.restX + 48, line.field.left) - margin
         width: (no.visible ? no.x : block.visible ? block.x : apps.x) - x - 24
         height: 32

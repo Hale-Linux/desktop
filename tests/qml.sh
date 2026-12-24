@@ -9,5 +9,15 @@ if [[ -z $runner ]]; then
     [[ ${HALE_LINT:-} == optional ]] && exit 0
     exit 1
 fi
-$run env LD_LIBRARY_PATH=/t/usr/lib64 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software LANG=tr_TR.UTF-8 TZ=Europe/Istanbul \
-    "$runner" -import "$root/build/root/lib64/qt6/qml" -import /usr/lib64/qt6/qml -input "$root/tests/qml"
+quiet=(env LD_LIBRARY_PATH=/t/usr/lib64 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software LANG=tr_TR.UTF-8 TZ=Europe/Istanbul)
+modules=(-import "$root/build/root/lib64/qt6/qml" -import /usr/lib64/qt6/qml)
+$run "${quiet[@]}" "$runner" "${modules[@]}" -input "$root/tests/qml"
+
+# The connection to the session service, with a stand-in for it on a bus of its own.
+if ! $run bash -c 'command -v dbus-run-session' >/dev/null; then
+    echo "dbus-run-session is missing: the tests with the session service were NOT run" >&2
+    [[ ${HALE_LINT:-} == optional ]] && exit 0
+    exit 1
+fi
+$run "${quiet[@]}" dbus-run-session -- bash "$root/tests/service/run.sh" "$root/build/fake-session" \
+    "$runner" "${modules[@]}" -input "$root/tests/service"

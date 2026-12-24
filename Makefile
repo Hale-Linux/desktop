@@ -39,6 +39,7 @@ lint:
 
 test:
 	go test ./...
+	CGO_ENABLED=0 go build -o build/fake-session ./tests/fake-session
 	bash tests/qml.sh
 
 install: build

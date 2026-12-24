@@ -19,6 +19,7 @@ Item {
     // what stands in the list, see Library.found()
     property var rows: []
     readonly property int count: rows.length
+    readonly property bool sentence: Hale.Format.isSentence(typed)
     // Nothing was found so far, but the search goes on.
     readonly property bool unsure: count === 0 && (!library.fresh || library.searching)
     readonly property int mark: chosen >= 0 ? Math.min(chosen, count) : Hale.Format.firstMark(typed, count, first)
@@ -155,7 +156,7 @@ Item {
     }
     Hale.Copy {
         // A sentence for Memo is not the name of anything.
-        visible: results.count === 0 && !results.unsure && !(Hale.Session.able && Hale.Format.isSentence(results.typed))
+        visible: results.count === 0 && !results.unsure && !(Hale.Session.able && results.sentence)
         height: 40
         verticalAlignment: Text.AlignVCenter
         color: Hale.Look.text3
@@ -178,7 +179,7 @@ Item {
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         group: "Memo"
         able: Hale.Session.able || missing
-        marked: results.mark >= results.count && !results.unsure
+        marked: results.mark >= results.count && (!results.unsure || results.sentence)
         title: busy ? Hale.Words.memoBusy
             : missing ? Hale.Words.setUpTitle
             : Hale.Session.able ? Hale.Words.askFor(results.typed) : Hale.Words.absentTitle

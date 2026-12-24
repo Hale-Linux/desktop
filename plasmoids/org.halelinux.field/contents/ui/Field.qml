@@ -17,13 +17,10 @@ Hale.Sheet {
     // the closed field in the strip, where the line comes from and goes back to
     required property Item rest
 
-    // start, index, request or setup; the results lie over it while something is typed
-    property string page: "start"
-    property string trouble: ""
-    // Memo finished while nobody was looking
-    property bool unseen: false
+    // the results lie over the page while something is typed
+    readonly property Pages pages: Pages {}
     readonly property string typed: line.text.trim()
-    readonly property string shown: typed !== "" ? "results" : page
+    readonly property string shown: typed !== "" ? "results" : pages.at
     // a question that is answered here and not on the screen of the system
     readonly property bool here: shown === "request" && ((body.item as Request)?.here ?? false)
     readonly property string spoken: !wanted ? "" : typed !== "" ? results.spoken
@@ -55,47 +52,23 @@ Hale.Sheet {
         }
     }
 
-    function begin(text: string): void {
-        if (Hale.Session.busy) {
-            page = "request";
-            line.clear();
-            return;
-        }
-        trouble = "";
-        page = "request";
+    function ask(text: string): void {
+        pages.ask(text);
         line.clear();
-        Hale.Session.ask(text, reason => {
-            if (reason === "Busy") {
-                Hale.Session.refresh();
-                return;
-            }
-            // Session forgot the question, so it is put back to be tried again.
-            Hale.Session.current = { id: "", ask: text, state: "failed", answer: "", steps: [] };
-            sheet.trouble = Hale.Words.notPassed;
-        });
     }
 
     onOpened: {
         brought = "";
         line.clear();
         line.measure();
-        page = Hale.Session.busy || unseen ? "request" : "start";
-        unseen = false;
-        trouble = "";
-        Hale.Session.look();
+        pages.begin();
         library.look();
         line.take();
     }
     onClosed: {
         line.clear();
         cursor.at = null;
-        page = "start";
-        Hale.Session.lookAway();
-    }
-    // The service does not know the request any more.
-    readonly property bool blank: page === "request" && Hale.Session.known && !Hale.Session.current.ask
-    onBlankChanged: if (blank) {
-        page = "start";
+        pages.end();
     }
     onSpokenChanged: line.say(spoken)
     // Somebody types on the desktop. The keyboard changes hands in the first pause.
@@ -133,17 +106,6 @@ Hale.Sheet {
         }
     }
 
-    Connections {
-        target: Hale.Session
-        function onPhaseChanged(): void {
-            if (!sheet.wanted && !Hale.Session.busy && ["idle", "failed"].includes(Hale.Session.phase) && sheet.worked) {
-                sheet.unseen = true;
-            }
-            sheet.worked = Hale.Session.busy;
-        }
-    }
-    property bool worked: Hale.Session.busy
-
     readonly property Library library: Library {
         applet: sheet.applet
         typed: sheet.typed
@@ -160,14 +122,13 @@ Hale.Sheet {
     }
 
     Item {
-        id: pages
         anchors { fill: parent; leftMargin: sheet.left; rightMargin: sheet.right; topMargin: sheet.top; bottomMargin: sheet.gap }
 
         Loader {
             id: body
             anchors { left: parent.left; right: parent.right; top: parent.top; bottom: sheet.listing ? rule.top : parent.bottom; bottomMargin: sheet.listing ? 12 : 0 }
             visible: sheet.typed === ""
-            sourceComponent: ({ start: start, index: index, request: request, setup: setup })[sheet.page]
+            sourceComponent: ({ start: start, index: index, request: request, setup: setup })[sheet.pages.at]
         }
 
         Rectangle {
@@ -182,8 +143,8 @@ Hale.Sheet {
             visible: rule.visible
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             cursor: sheet.cursor
-            inside: sheet.page === "index"
-            onTurned: sheet.page = inside ? "start" : "index"
+            inside: sheet.pages.at === "index"
+            onTurned: sheet.pages.at = inside ? "start" : "index"
             onLeave: sheet.close()
         }
 
@@ -194,13 +155,13 @@ Hale.Sheet {
             library: sheet.library
             typed: sheet.typed
             onOpened: sheet.close()
-            onAsked: text => sheet.begin(text)
+            onAsked: text => sheet.ask(text)
             onFollowed: {
-                sheet.page = "request";
+                sheet.pages.at = "request";
                 line.clear();
             }
             onSetUp: {
-                sheet.page = "setup";
+                sheet.pages.at = "setup";
                 line.clear();
             }
         }
@@ -212,8 +173,8 @@ Hale.Sheet {
             library: sheet.library
             cursor: sheet.cursor
             onOpened: sheet.close()
-            onAsked: sheet.page = "request"
-            onSetUp: sheet.page = "setup"
+            onAsked: sheet.pages.at = "request"
+            onSetUp: sheet.pages.at = "setup"
         }
     }
     Component {
@@ -228,8 +189,8 @@ Hale.Sheet {
         id: request
         Request {
             cursor: sheet.cursor
-            trouble: sheet.trouble
-            onAskAgain: text => sheet.begin(text)
+            trouble: sheet.pages.trouble
+            onAskAgain: text => sheet.ask(text)
             onLeave: sheet.close()
         }
     }

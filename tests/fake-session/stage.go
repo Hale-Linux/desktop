@@ -98,6 +98,7 @@ func (s *stage) set(name string) error {
 	s.state, s.word, s.detail = "idle", both{"Hazır", "Ready"}, both{}
 	s.step, s.steps, s.since, s.pending = 0, 0, 0, 0
 	s.ready, s.configured, s.current = true, true, nil
+	s.events = story(time.Now())
 	play(s)
 	return nil
 }

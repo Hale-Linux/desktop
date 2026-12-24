@@ -288,3 +288,19 @@ func (c control) Scene(name string) *dbus.Error {
 	c.v.say("", "step", "")
 	return nil
 }
+
+// Away makes the service leave the bus for so many milliseconds, or for good when that is 0.
+func (c control) Away(ms int32) *dbus.Error {
+	if ms < 0 || ms > 60000 {
+		return refused("Invalid", errors.New("at most a minute"))
+	}
+	go func() {
+		time.Sleep(20 * time.Millisecond) // the reply goes out first
+		if _, err := c.v.conn.ReleaseName(busName); err != nil || ms == 0 {
+			return
+		}
+		time.Sleep(time.Duration(ms) * time.Millisecond)
+		_, _ = c.v.conn.RequestName(busName, dbus.NameFlagDoNotQueue)
+	}()
+	return nil
+}
