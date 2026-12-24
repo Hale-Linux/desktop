@@ -35,13 +35,14 @@ Item {
         const all = Array.from(messages);
         const now = here && current.id !== settled ? current : null;
         const last = all[all.length - 1];
+        let shown = now?.pictures ?? album;
         if (now && last?.from === "you" && last.text === now.ask) {
             // a request that broke off is written down without its answer
-            now.pictures = last.pictures;
+            shown = last.pictures ?? shown;
             all.pop();
         }
         if (now) {
-            all.push({ from: "you", text: now.ask, pictures: now.pictures ?? album, time: 0 });
+            all.push({ from: "you", text: now.ask, pictures: shown, time: 0 });
             all.push({ from: "memo", text: String(now.answer ?? ""), steps: now.steps ?? [], state: now.state, pending: now.pending ?? null, id: now.id, time: 0 });
         } else if (sent) {
             all.push({ from: "you", text: sent.text, pictures: sent.pictures, time: 0 });
@@ -148,8 +149,8 @@ Item {
 
     function ask(text: string, pictures: var): void {
         if (busy) {
-            trouble = Hale.Words.memoBusy;
             refused(text, pictures);
+            trouble = Hale.Words.memoBusy;
             return;
         }
         trouble = "";
@@ -163,6 +164,8 @@ Item {
         }, reason => {
             chat.sent = null;
             chat.album = [];
+            // the text that comes back clears what was said before
+            chat.refused(text, pictures);
             if (reason === "Invalid" && pictures.length > 1) {
                 chat.trouble = Hale.Words.onePicture;
             } else if (reason === "Invalid" && pictures.length > 0) {
@@ -170,7 +173,6 @@ Item {
             } else {
                 chat.say(reason);
             }
-            chat.refused(text, pictures);
         });
     }
 
@@ -214,6 +216,14 @@ Item {
             soon.restart();
         }
         function onAbleChanged(): void {
+            if (!Hale.Session.able && chat.sent) {
+                // nobody will take this question over any more
+                const lost = chat.sent;
+                chat.sent = null;
+                chat.album = [];
+                chat.refused(lost.text, lost.pictures);
+                chat.trouble = Hale.Words.notPassed;
+            }
             soon.restart();
         }
     }

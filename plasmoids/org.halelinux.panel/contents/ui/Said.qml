@@ -68,7 +68,7 @@ ListView {
     Rectangle {
         parent: said
         visible: said.contentHeight > said.height
-        x: said.width + 12
+        x: said.width + 4
         width: 2
         radius: 1
         color: Hale.Look.border

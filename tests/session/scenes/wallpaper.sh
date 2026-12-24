@@ -7,7 +7,9 @@ say() { [[ $FAKE_LANG == tr ]] && echo "$1" || echo "$2"; }
 kept() { grep -q "^$1=.*$2" ~/.config/plasma-org.kde.plasma.desktop-appletsrc; }
 
 # the menu opens at the pointer; its entry for the desktop is the last but one
-hands move 300 300 rightclick wait 1200 move 420 564 click wait 4000
+until_ 20 see is "$(say Akış Activity)" button; sleep 2
+hands move 300 300 rightclick wait 1200 move 420 564 click wait 1500
+until_ 10 see is "$(say "Canlı gökyüzü" "Living sky")" "radio button"; sleep 1
 shot dialog
 check "the living sky is chosen at first" see is "$(say "Canlı gökyüzü" "Living sky")" "radio button"
 hands move $(inside "$(say Ufuk Horizon)" "radio button") click wait 1000

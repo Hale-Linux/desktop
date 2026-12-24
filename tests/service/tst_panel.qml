@@ -1,0 +1,175 @@
+import QtQuick
+import QtTest
+import org.halelinux.desktop as Hale
+import org.kde.plasma.workspace.dbus as DBus
+import "../../plasmoids/org.halelinux.panel/contents/ui" as Panel
+
+// The side panel and the chats of the session service.
+TestCase {
+    id: test
+    name: "Panel"
+    when: windowShown
+    width: 500
+    height: 1000
+    visible: true
+
+    Rectangle {
+        anchors.fill: parent
+        color: Hale.Look.sheet
+    }
+    Panel.Talk {
+        id: talk
+        anchors.fill: parent
+    }
+    SignalSpy {
+        id: refused
+        target: test.chat
+        signalName: "refused"
+    }
+    readonly property Panel.Chat chat: find(talk, item => item instanceof Panel.Chat)
+    readonly property Panel.Write write: find(talk, item => item instanceof Panel.Write)
+    readonly property Item input: find(write, item => item instanceof TextEdit)
+
+    function find(from: Item, fits: var): Item {
+        for (const child of from.children) {
+            const found = fits(child) ? child : find(child, fits);
+            if (found) {
+                return found;
+            }
+        }
+        return null;
+    }
+    function command(member: string, signature: string, value: var): void {
+        let answered = false;
+        DBus.SessionBus.asyncCall({ service: Hale.Session.name, path: Hale.Session.path, iface: "org.halelinux.Fake1",
+            member: member, signature: signature, arguments: [value] }, () => answered = true, reply => fail(reply.error.message));
+        tryVerify(() => answered);
+    }
+    function scene(name: string, phase: string): void {
+        command("Scene", "(s)", new DBus.string(name));
+        tryCompare(Hale.Session, "phase", phase);
+    }
+
+    function init(): void {
+        tryCompare(Hale.Session, "present", true);
+        scene("idle", "idle");
+        chat.fresh();
+        chat.chosen = false;
+        input.clear();
+        write.album.clear();
+        refused.clear();
+        talk.begin();
+        tryVerify(() => chat.list.length > 0);
+        tryVerify(() => chat.at !== "" && chat.messages.length > 0);
+    }
+    function cleanup(): void {
+        talk.end();
+    }
+
+    function test_opensWithTheLastChat(): void {
+        compare(chat.at, (chat.list.find(one => one.current) ?? chat.list[0]).id);
+        verify(chat.title !== "");
+        compare(chat.rows.length, chat.messages.length);
+    }
+
+    function test_question(): void {
+        const at = chat.at, before = chat.rows.length;
+        input.text = "  çay yerine kahve olsun ";
+        write.send();
+        compare(input.text, "");
+        compare(chat.rows.length, before + 2);
+        compare(chat.rows[before].text, "çay yerine kahve olsun");
+        verify(chat.busy);
+        tryVerify(() => chat.runs);
+        compare(chat.rows.length, before + 2);
+        tryVerify(() => !chat.busy, 20000);
+        tryVerify(() => chat.settled !== "");
+        compare(chat.at, at);
+        compare(chat.rows.length, before + 2);
+        verify(chat.rows[before + 1].text !== "");
+    }
+
+    function test_newChat(): void {
+        const count = chat.list.length;
+        talk.fresh();
+        verify(chat.blank);
+        chat.ask("bana bir şaka anlat", []);
+        verify(!chat.blank);
+        tryVerify(() => chat.at !== "");
+        compare(chat.rows.length, 2);
+        tryVerify(() => !chat.busy, 20000);
+        tryVerify(() => chat.list.length === count + 1);
+        compare(chat.rows.length, 2);
+    }
+
+    // What was typed and chosen comes back when it did not get through.
+    function test_refused(): void {
+        write.album.paths = ["/tmp/a.png", "/tmp/b.png"];
+        input.text = "şuna benzet";
+        write.send();
+        tryCompare(refused, "count", 1);
+        compare(write.trouble, Hale.Words.onePicture);
+        compare(input.text, "şuna benzet");
+        compare(write.album.paths.length, 2);
+        verify(!chat.busy);
+    }
+    function test_busy(): void {
+        scene("working", "working");
+        const at = chat.at;
+        input.text = "bir şey daha";
+        write.send();
+        compare(input.text, "bir şey daha");
+        compare(write.trouble, Hale.Words.memoBusy);
+        compare(chat.at, at);
+    }
+
+    function test_change(): void {
+        const first = chat.at;
+        talk.step(1);
+        verify(chat.at !== first);
+        tryVerify(() => chat.messages.length > 0);
+        talk.step(-1);
+        compare(chat.at, first);
+        talk.listing = true;
+        verify(talk.back());
+        verify(!talk.back());
+    }
+    function test_delete(): void {
+        const id = chat.list[chat.list.length - 1].id, count = chat.list.length;
+        chat.go(id);
+        chat.remove(id);
+        tryVerify(() => chat.list.length === count - 1);
+        verify(chat.at !== id);
+        chat.go("nobody");
+        tryCompare(chat, "trouble", Hale.Words.chatGone);
+    }
+    // the draft outlives closing
+    function test_draft(): void {
+        input.text = "yarım kalan";
+        talk.end();
+        talk.begin();
+        compare(input.text, "yarım kalan");
+    }
+    function test_long(): void {
+        command("Long", "(i)", new DBus.int32(400));
+        tryVerify(() => chat.list.some(one => one.id === "L1"));
+        chat.go("L1");
+        tryVerify(() => chat.messages.length === 100);
+        const said = find(talk, item => item instanceof Panel.Said);
+        waitForRendering(talk);
+        verify(said.atYEnd, "the end is in sight");
+        const laid = said.contentItem.children.length;
+        verify(laid < 40, laid + " things are laid out");
+    }
+    function test_albumTakesFour(): void {
+        compare(write.album.addAll(["file:///a.png", "file:///b.jpg", "file:///c.webp", "file:///d.jpeg", "file:///e.png"]), 4);
+        compare(write.album.trouble, Hale.Words.fourPictures);
+        write.album.clear();
+        compare(write.album.addAll(["https://example.org/a.png", "file:///a.pdf"]), 0);
+        compare(write.album.trouble, Hale.Words.badPicture);
+    }
+    function test_off(): void {
+        scene("off", "off");
+        verify(!write.visible);
+    }
+}

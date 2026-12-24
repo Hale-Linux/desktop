@@ -9,7 +9,10 @@ if [[ -z $runner ]]; then
     [[ ${HALE_LINT:-} == optional ]] && exit 0
     exit 1
 fi
-quiet=(env LD_LIBRARY_PATH=/t/usr/lib64 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software LANG=tr_TR.UTF-8 TZ=Europe/Istanbul)
+# Nothing in here may reach the screen, the files or the helpers of whoever runs it.
+private=$(mktemp -d)
+trap 'rm -rf "$private"' EXIT
+quiet=(env -u WAYLAND_DISPLAY -u DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE -u XDG_CURRENT_DESKTOP XDG_RUNTIME_DIR="$private" QT_NO_XDG_DESKTOP_PORTAL=1 GIO_USE_VFS=local NO_AT_BRIDGE=1 LD_LIBRARY_PATH=/t/usr/lib64 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software LANG=tr_TR.UTF-8 TZ=Europe/Istanbul)
 # the last one is searched first
 modules=(-import /usr/lib64/qt6/qml -import "$root/build/root/lib64/qt6/qml")
 # The report decides together with the exit status: proot, in which the build machine runs this,

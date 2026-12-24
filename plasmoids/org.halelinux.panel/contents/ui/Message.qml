@@ -33,7 +33,7 @@ Item {
 
     Rectangle {
         visible: message_.mine
-        anchors { fill: parent; leftMargin: -14; rightMargin: -14; topMargin: -10; bottomMargin: -10 }
+        anchors { fill: parent; topMargin: -10; bottomMargin: -10 }
         radius: Hale.Look.radius
         color: Hale.Look.panel
         border { width: 1; color: Hale.Look.hairline }
@@ -41,7 +41,8 @@ Item {
 
     Column {
         id: body
-        width: parent.width
+        x: 14
+        width: parent.width - 28
         spacing: 12
 
         Flow {

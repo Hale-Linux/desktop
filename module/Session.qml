@@ -74,7 +74,7 @@ Item {
         current = { id: "", ask: asked, state: "working", answer: "", steps: [] };
         const waits = () => current.id === "" && current.ask === asked;
         const words = new DBus.string(asked);
-        call(fresh ? "AskIn" : "Ask", fresh ? "(ssas)" : "(s)", fresh ? [new DBus.string(""), words, new DBus.array([], "s")] : [words], id => {
+        call(fresh ? "AskIn" : "Ask", fresh ? "(ssas)" : "(s)", fresh ? [new DBus.string(""), words, []] : [words], id => {
             if (waits()) {
                 current = Object.assign({}, current, { id: String(id) });
             }
@@ -91,7 +91,7 @@ Item {
     // gets the id of the request.
     function askIn(chat: string, question: string, pictures: var, begun: var, failed: var): void {
         call("AskIn", "(ssas)", [new DBus.string(chat), new DBus.string(question.trim()),
-            new DBus.array(Array.from(pictures, path => new DBus.string(path)), "s")], id => {
+            Array.from(pictures, path => new DBus.string(path))], id => {
             begun?.(String(id));
             fetch.restart();
         }, failed);

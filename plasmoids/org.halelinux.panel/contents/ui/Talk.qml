@@ -119,7 +119,8 @@ FocusScope {
             sourceComponent: Absent {}
         }
         Said {
-            anchors { fill: parent; leftMargin: talk.side; rightMargin: talk.side }
+            // the ground under a question reaches out beside the words
+            anchors { fill: parent; leftMargin: talk.side - 14; rightMargin: talk.side - 14 }
             visible: Hale.Session.able && !talk.listing && !chat.blank
             chat: chat
         }
