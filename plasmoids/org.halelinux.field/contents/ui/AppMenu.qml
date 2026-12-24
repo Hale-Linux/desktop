@@ -12,12 +12,13 @@ PlasmaExtras.Menu {
 
     required property TaskManager.TasksModel tasks
     required property int row
+    // null while the application goes away
     required property var task
 
     // The task can move or go while the menu is open.
     readonly property var place: tasks.makePersistentModelIndex(row)
-    readonly property url launcher: task.LauncherUrlWithoutIcon ?? ""
-    readonly property bool windows: task.IsWindow || task.IsGroupParent || false
+    readonly property url launcher: task?.LauncherUrlWithoutIcon ?? ""
+    readonly property bool windows: task?.IsWindow || task?.IsGroupParent || false
     readonly property bool kept: tasks.launcherPosition(launcher) !== -1
 
     placement: PlasmaExtras.Menu.TopPosedLeftAlignedPopup
@@ -32,7 +33,7 @@ PlasmaExtras.Menu {
     PlasmaExtras.MenuItem {
         text: Hale.Words.newWindow
         icon: "window-new"
-        visible: menu.task.CanLaunchNewInstance || false
+        visible: menu.task?.CanLaunchNewInstance || false
         onClicked: menu.tasks.requestNewInstance(menu.place)
     }
     PlasmaExtras.MenuItem {
@@ -54,11 +55,11 @@ PlasmaExtras.Menu {
     PlasmaExtras.MenuItem {
         text: Hale.Words.minimize
         icon: "window-minimize"
-        visible: menu.windows && !menu.task.IsGroupParent
+        visible: menu.windows && !menu.task?.IsGroupParent
         onClicked: menu.tasks.requestToggleMinimized(menu.place)
     }
     PlasmaExtras.MenuItem {
-        text: menu.task.IsGroupParent ? Hale.Words.closeAll : Hale.Words.close
+        text: menu.task?.IsGroupParent ? Hale.Words.closeAll : Hale.Words.close
         icon: "window-close"
         visible: menu.windows
         onClicked: menu.tasks.requestClose(menu.place)

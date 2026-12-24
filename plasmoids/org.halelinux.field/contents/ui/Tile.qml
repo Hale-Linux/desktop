@@ -22,9 +22,12 @@ Item {
     readonly property string app: String(model.favoriteId ?? "")
     readonly property string title: String(model.display ?? "")
     readonly property string meaning: String(model.description ?? "")
+    property TileMenu menu: null
     signal triggered
     signal opened
 
+    // lets go of the pointer when a menu takes it, see AppButton
+    enabled: menu === null
     // A long name takes two places instead of being cut off.
     width: name.implicitWidth + 24 + 12 + 12 > column ? 2 * column : column
     height: 40
@@ -35,6 +38,13 @@ Item {
 
     onTriggered: if (source.trigger(index, "", null)) {
         opened();
+    }
+
+    function showMenu(): void {
+        if (library !== null && app !== "" && menu === null) {
+            menu = menuFactory.createObject(tile) as TileMenu;
+            menu.popUp();
+        }
     }
 
     Hale.AppMark {
@@ -76,10 +86,11 @@ Item {
         onClicked: mouse => {
             if (mouse.button === Qt.LeftButton) {
                 tile.triggered();
-            } else if (tile.library !== null && tile.app !== "") {
-                (menuFactory.createObject(tile) as TileMenu).popUp();
+            } else {
+                tile.showMenu();
             }
         }
+        onPressAndHold: Qt.callLater(tile.showMenu)
     }
     Component {
         id: menuFactory

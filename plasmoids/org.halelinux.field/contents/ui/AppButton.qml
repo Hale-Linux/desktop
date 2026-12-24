@@ -22,6 +22,7 @@ Item {
     readonly property bool active: model.IsActive || false
     readonly property bool calling: model.IsDemandingAttention || false
     readonly property string title: model.AppName || model.display || ""
+    property AppMenu menu: null
 
     width: 24
     height: 24
@@ -64,8 +65,10 @@ Item {
     }
 
     function showMenu(): void {
-        const menu = menuFactory.createObject(button) as AppMenu;
-        menu.open();
+        if (menu === null) {
+            menu = menuFactory.createObject(button) as AppMenu;
+            menu.open();
+        }
     }
 
     // The window manager lets a minimized window fly to its mark on the line.
@@ -104,10 +107,10 @@ Item {
     }
 
     Rectangle {
-        visible: button.active || button.calling || button.activeFocus
+        visible: button.active || button.calling
         anchors { left: parent.left; right: parent.right; margins: -7 }
         y: button.height + 9 - height
-        height: button.active || button.activeFocus ? Hale.Look.heavy : Hale.Look.line
+        height: button.active ? Hale.Look.heavy : Hale.Look.line
         color: Hale.Look.accent
     }
 
@@ -116,6 +119,11 @@ Item {
         mainText: button.title
         subText: button.running && button.model.display !== button.title ? button.model.display : ""
         location: PlasmaCore.Types.BottomEdge
+        active: button.visible
+        // A menu takes the pointer away while the button is down. Nobody tells the area below that
+        // it went up again, and it would neither notice the next click nor the leaving. Switching
+        // off what is around it lets go of the pointer, once the press is through.
+        enabled: button.menu === null
 
         MouseArea {
             id: area
@@ -132,9 +140,11 @@ Item {
             }
             onPressed: mouse => {
                 if (mouse.button === Qt.RightButton) {
-                    button.showMenu();
+                    Qt.callLater(button.showMenu);
                 }
             }
+            // with a finger or a pen
+            onPressAndHold: Qt.callLater(button.showMenu)
         }
     }
 }
