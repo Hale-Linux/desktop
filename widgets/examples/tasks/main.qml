@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 // A widget has no keyboard: new entries come through the assistant, a click marks one as done.

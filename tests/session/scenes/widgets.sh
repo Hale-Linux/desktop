@@ -12,6 +12,10 @@ sleep 3; shot three
 one=$(drawing)
 check "one program draws them all" test "$(wc -w <<< "$one")" = 1
 
+put saniye tests/widgets/seconds center 0 0 100 60; write
+check "a clock with seconds ticks" until_ 8 kept saniye '"ticks":4'
+drop saniye; write
+
 # one more, while the others go on
 began=$(date +%s%N)
 put yeni tests/widgets/broken center 0 0 300 120; write

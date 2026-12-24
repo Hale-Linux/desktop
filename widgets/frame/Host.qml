@@ -145,6 +145,7 @@ Surface {
         look: host.look
         turkish: host.turkish
         hours: host.frame.design.strip.clock
+        seconds: host.placed.manifest.seconds === true
         send: message => host.say(message)
     }
 

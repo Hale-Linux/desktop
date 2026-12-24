@@ -13,7 +13,22 @@ QtObject {
     property var data: ({})
     // what the widget itself has kept
     property var kept: ({})
-    readonly property date now: data.time ? new Date(data.time.at) : new Date()
+    // new every minute, or every second for a widget that shows them
+    property date now: new Date()
+    property bool seconds: false
+    onDataChanged: {
+        if (data.time && data.time.at !== minute) {
+            minute = data.time.at;
+            now = new Date();
+        }
+    }
+    property real minute: 0
+    readonly property Timer beat: Timer {
+        running: hale.seconds
+        repeat: true
+        interval: 1000 - hale.now.getMilliseconds()
+        onTriggered: hale.now = new Date()
+    }
     property bool turkish: false
     property string hours: ""
     property var send: message => {}

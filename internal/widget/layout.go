@@ -52,10 +52,12 @@ type Manifest struct {
 		TR string `json:"tr"`
 		EN string `json:"en"`
 	} `json:"title"`
-	Data   []string `json:"data"`
-	Every  int      `json:"every"`
-	Clicks bool     `json:"clicks"`
-	Size   struct {
+	Data  []string `json:"data"`
+	Every int      `json:"every"`
+	// Seconds is for a clock that shows them: the frame counts them itself.
+	Seconds bool `json:"seconds"`
+	Clicks  bool `json:"clicks"`
+	Size    struct {
 		Least struct {
 			Width  int `json:"width"`
 			Height int `json:"height"`

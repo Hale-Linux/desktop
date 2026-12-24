@@ -12,7 +12,7 @@
     "A loop without an end or more than 200 MB for all widgets together ends the widget. Draw only when something changes; do not animate without need."
   ],
   "hale": {
-    "hale.now": "the time as a Date, new every minute; needs the data \"time\". For seconds use a Timer with new Date()",
+    "hale.now": "the time as a Date, new every minute, or every second with \"seconds\": true in widget.json; needs the data \"time\"",
     "hale.clock(date)": "the time as text, with 12 or 24 hours as the person has it",
     "hale.words(tr, en)": "text in the language of the person",
     "hale.size(number)": "a size of text as the person wants it",
@@ -35,6 +35,7 @@
     "title": {"tr": "Saat", "en": "Clock"},
     "data": ["time"],
     "every": "seconds between two measurements of cpu, memory, disk and net: 1 to 3600, without it 2",
+    "seconds": "true when the clock shows seconds",
     "clicks": "true when there is something to press. Then the person moves it with \"Move and resize\" in the menu of the right button, otherwise by dragging",
     "size": {"width": 260, "height": 130, "least": {"width": 140, "height": 70}}
   },
