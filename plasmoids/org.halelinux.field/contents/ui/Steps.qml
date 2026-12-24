@@ -19,9 +19,17 @@ Column {
 
     readonly property var rows: thinking ? list.concat({ name: Hale.Words.thinking, found: "", state: "working" }) : list
     readonly property int last: rows.length - 1
+    // What a step is called stands on one line as long as the other column keeps its half.
+    readonly property int column: Math.max(164, Math.min(Math.ceil(longest.implicitWidth), Math.floor(width / 2)))
 
     spacing: 13
 
+    Hale.Copy {
+        id: longest
+        visible: false
+        weight: Font.Medium
+        text: steps.rows.map(step => String(step.name ?? "")).join("\n")
+    }
     Repeater {
         // Counting instead of handing over the list keeps the rows, and with them the turning ring,
         // when only the words in them change.
@@ -50,7 +58,8 @@ Column {
             }
             Hale.Copy {
                 id: name
-                width: 164
+                objectName: "name"
+                width: steps.column
                 wrapMode: Text.Wrap
                 weight: line.now ? Font.Medium : Font.Normal
                 color: line.now ? Hale.Look.text : Hale.Look.text3
@@ -58,7 +67,7 @@ Column {
             }
             Hale.Copy {
                 id: found
-                anchors { left: parent.left; leftMargin: 176; right: parent.right; rightMargin: stop.visible ? stop.width + 24 : 0 }
+                anchors { left: parent.left; leftMargin: steps.column + 12; right: parent.right; rightMargin: stop.visible ? stop.width + 24 : 0 }
                 wrapMode: Text.Wrap
                 maximumLineCount: 4
                 elide: Text.ElideRight
