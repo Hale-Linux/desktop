@@ -16,6 +16,7 @@ layout(std140, binding = 0) uniform buf {
     float pixel;      // pixels of the screen for one of the item
     vec4 ink;
     float foot;       // see night.frag
+    float tinted;
 };
 out gl_PerVertex { vec4 gl_Position; };
 

@@ -16,6 +16,7 @@ layout(std140, binding = 0) uniform buf {
     float pixel;
     vec4 ink;
     float foot;
+    float tinted;
 };
 layout(binding = 1) uniform sampler2D sky;
 
@@ -74,6 +75,9 @@ void main() {
     float h = 0.026 * halo * 0.85 * t * t;
     float k = ramp(-1.0, 5.0, s);
     vec3 add = b * vec3(1.0, 0.72 + 0.17 * k, 0.42 + 0.32 * k) + h * vec3(0.95, 0.90, 0.84);
+    if (tinted > 0.0) {
+        add = (b * 1.3 + h * 1.6) * linear(ink.rgb);
+    }
     add *= ramp(foot, foot * 3.0, size.y - centre.y - from.y);
     float noise = grain(floor(centre + from)) * min(1.0, add.g * 1000.0) * (0.95 / 255.0);
     fragColor = vec4(display(linear(below.rgb) + add) + noise, 1.0) * qt_Opacity;

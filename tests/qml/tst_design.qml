@@ -76,6 +76,27 @@ TestCase {
         compare(read({ strip: { apps: [] } }).strip.apps.length, 0);
         compare(read({ strip: { apps: ["org.kde.dolphin.desktop", "../x.desktop", "a b.desktop", 3, "x"] } }).strip.apps.join(), "org.kde.dolphin.desktop");
     }
+    // The night sky is painted anew only with all three of its colours: with fewer it stays the one of Hale.
+    function test_sky_data() {
+        const all = { top: "#102030", middle: "#405060", bottom: "#203040" };
+        return [
+            { tag: "all", sky: all, tint: true }, { tag: "none", sky: { haze: "#112233" }, tint: false },
+            { tag: "one is missing", sky: { top: all.top, bottom: all.bottom }, tint: false },
+            { tag: "one is broken", sky: { top: all.top, middle: "url(x)", bottom: all.bottom }, tint: false }
+        ];
+    }
+    function test_sky(row) {
+        const tint = read({ sky: { night: row.sky } }).nightTint;
+        compare(tint !== null, row.tint);
+        if (row.tint) {
+            compare(tint.middle, "#405060");
+            verify(tint.haze !== undefined);
+        }
+    }
+    function test_alpha() {
+        // look.json writes the alpha last, Qt reads it first
+        compare(read({ moods: { night: { hairline: "#FFFFFF1F" } } }).moods.night.hairline, "#1FFFFFFF");
+    }
     function test_dense() {
         const share = Hale.Design.dense("#FFFFFF", "#101216");
         verify(share > 0.35 && share < 1);

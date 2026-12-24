@@ -53,12 +53,17 @@ function legible(ink, grounds, least) {
 const grounds = ["sky", "base", "sheet", "panel", "raised", "hover"];
 const inks = ["text", "text2", "text3", "accentText", "red", "green"];
 
+// look.json writes #RRGGBBAA like tokens.json, Qt reads #AARRGGBB.
+function forQt(color) {
+    return color.length === 9 ? "#" + color.slice(7) + color.slice(1, 7) : color;
+}
+
 function mood(given, own) {
     const out = Object.assign({}, own);
     for (const name in own) {
         if (isColor(given[name])) {
             out[name] = grounds.includes(name) || inks.includes(name) || ["ring", "accent", "action", "onAction"].includes(name)
-                ? given[name].slice(0, 7) : given[name];
+                ? given[name].slice(0, 7) : forQt(given[name]);
         }
     }
     // Words stand on the sky, on paper and on what is raised from it. When those are so far apart that
@@ -94,6 +99,14 @@ function colors(given, own) {
     return out;
 }
 
+// The night sky of a design, null for that of Hale: only the colours from top to bottom make another one.
+function tint(given) {
+    if (!["top", "middle", "bottom"].every(name => isColor(given[name]))) {
+        return null;
+    }
+    return colors(given, Object.assign({ top: "", middle: "", bottom: "" }, Tokens.sky.night));
+}
+
 function strip(given) {
     return {
         top: given.position === "top",
@@ -122,6 +135,7 @@ function read(json) {
     return {
         moods: { night: mood(object(moods.night), Tokens.moods.night), day: mood(object(moods.day), Tokens.moods.day) },
         daySky: colors(object(sky.day), Tokens.sky.day),
+        nightTint: tint(object(sky.night)),
         fonts: { heading: family(fonts.heading, Tokens.fonts.heading), text: family(fonts.text, Tokens.fonts.text), mono: family(fonts.mono, Tokens.fonts.mono) },
         scale: number(given.scale, 0.8, 2, 1),
         radius: Math.round(number(given.radius, 0, 24, Tokens.radius)),

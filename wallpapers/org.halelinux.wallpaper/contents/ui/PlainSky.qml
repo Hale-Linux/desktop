@@ -10,7 +10,16 @@ Rectangle {
     property bool day: false
     readonly property real radius_: Math.min(height * 0.5556, width * 0.46)
 
+    readonly property var stops: day ? null : Hale.Look.nightTint
+
     clip: true
+    gradient: stops ? tint : null
+    Gradient {
+        id: tint
+        GradientStop { position: 0; color: sky.stops?.top ?? sky.color }
+        GradientStop { position: 0.58; color: sky.stops?.middle ?? sky.color }
+        GradientStop { position: 1; color: sky.stops?.bottom ?? sky.color }
+    }
     color: day ? Hale.Look.daySky.middle : Hale.Look.nightSky
 
     Rectangle {
@@ -21,7 +30,7 @@ Rectangle {
         radius: sky.radius_
         color: "transparent"
         antialiasing: true
-        border { width: 2; color: sky.day ? Hale.Look.dayRing : "#7D7466" }
+        border { width: 2; color: sky.day ? Hale.Look.dayRing : sky.stops?.crest ?? "#7D7466" }
     }
     // the haze above the strip
     Rectangle {

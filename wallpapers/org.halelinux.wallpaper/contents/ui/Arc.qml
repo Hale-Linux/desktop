@@ -38,7 +38,8 @@ Item {
         property real head: Hale.Look.ringOpenAt * Math.PI / 180
         property real span: Hale.Look.ringArc * Math.PI / 180
         property real thick: arc.day ? 12 : 15
-        property color ink: Hale.Look.dayRing
+        property color ink: arc.day || !Hale.Look.nightTint ? Hale.Look.dayRing : Hale.Look.nightTint.crest
+        property real tinted: Hale.Look.nightTint ? 1 : 0
         property ShaderEffect sky
 
         anchors.fill: parent

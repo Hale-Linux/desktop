@@ -69,6 +69,8 @@ Item {
 
     // The sky keeps its own colours, because its mood can be fixed.
     readonly property var daySky: design.daySky
+    // null: the night of Hale, whose colours are in the shader itself
+    readonly property var nightTint: design.nightTint
     readonly property color dayRing: design.moods.day.ring
     readonly property color nightRing: design.moods.night.ring
     readonly property color nightSky: design.moods.night.sky

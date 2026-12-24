@@ -15,6 +15,7 @@ layout(std140, binding = 0) uniform buf {
     float pixel;
     vec4 ink;
     float foot;
+    float tinted;
 };
 
 void main() {

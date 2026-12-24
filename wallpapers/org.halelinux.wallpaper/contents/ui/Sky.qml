@@ -47,9 +47,17 @@ Item {
         property point slip: Hale.Look.ringSlip
         // The line of the strip is the horizon: nothing of the halo crosses what stands there.
         property real foot: Hale.Look.above ? 1 : Hale.Look.stripHeight * scene.pixel
-        property color above: Hale.Look.daySky.top
-        property color between: Hale.Look.daySky.middle
-        property color beneath: Hale.Look.daySky.bottom
+        // null at night while the sky is that of Hale: its colours are in the shader itself
+        readonly property var stops: scene.day ? Hale.Look.daySky : Hale.Look.nightTint
+        readonly property var night: Hale.Look.nightTint ?? ({})
+        property real tinted: Hale.Look.nightTint ? 1 : 0
+        property color mist: night.haze ?? "black"
+        property color rim: night.crest ?? "black"
+        property color edge: night.warmEdge ?? "black"
+        property color cool: night.coolGlow ?? "black"
+        property color above: stops?.top ?? "black"
+        property color between: stops?.middle ?? "black"
+        property color beneath: stops?.bottom ?? "black"
         property color glow: Hale.Look.daySky.light
         property color warm: Hale.Look.daySky.warm
         property color ink: Hale.Look.dayRing
