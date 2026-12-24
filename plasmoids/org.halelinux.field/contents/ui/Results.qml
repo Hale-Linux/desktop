@@ -22,6 +22,9 @@ Item {
     readonly property int mark: chosen >= 0 ? Math.min(chosen, count) : Hale.Format.firstMark(typed, count, first)
     // the name of the best result if it is an application
     readonly property string first: count > 0 && rows[0].app !== "" ? rows[0].title : ""
+    // for a screen reader, once the search has settled
+    readonly property string spoken: library.searching || !library.fresh ? ""
+        : mark < count ? [rows[mark].title, rows[mark].group].filter(part => part !== "").join(", ") : memo.title
     signal opened
     signal asked(string text)
     signal followed

@@ -26,6 +26,8 @@ Hale.Sheet {
     readonly property string shown: typed !== "" ? "results" : page
     // a question that is answered here and not on the screen of the system
     readonly property bool here: shown === "request" && ((body.item as Request)?.here ?? false)
+    readonly property string spoken: !wanted ? "" : typed !== "" ? results.spoken
+        : cursor.at ? cursor.at.Accessible.name : (body.item as Request)?.spoken ?? ""
     readonly property bool listing: ["start", "index", "results"].includes(shown)
 
     // where things stand in the paper
@@ -74,11 +76,14 @@ Hale.Sheet {
         page = "start";
         Hale.Session.lookAway();
     }
+    onSpokenChanged: line.say(spoken)
     // Typing goes into the field from everywhere.
     onKeyPressed: event => {
         if (event.key === Qt.Key_Escape && line.text !== "") {
             line.clear();
             event.accepted = true;
+        } else if (event.key === Qt.Key_Menu || event.key === Qt.Key_F10 && event.modifiers & Qt.ShiftModifier) {
+            event.accepted = cursor.showMenu();
         } else if (event.text !== "" && event.text >= " " && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
             line.take();
             line.append(event.text);

@@ -82,6 +82,15 @@ QtObject {
         return at ? move(by, 0) || move(0, by) : move(0, by);
     }
 
+    // What a right click on the marked thing offers.
+    function showMenu(): bool {
+        const can = at !== null && at.visible && typeof at["showMenu"] === "function";
+        if (can) {
+            at["showMenu"]();
+        }
+        return can;
+    }
+
     function trigger(): bool {
         if (!at || !at.visible) {
             return false;

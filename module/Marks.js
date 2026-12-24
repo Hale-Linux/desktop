@@ -84,6 +84,16 @@ function blocks(text) {
     return found.filter(block => block.kind !== "table" || block.rows.length > 0);
 }
 
+// The words alone, for a screen reader.
+function plain(text) {
+    const bare = { strong: "", dim: "", link: "", code: "", line: 0 };
+    const words = part => inline(part, bare).replace(/<br\/>/g, "\n").replace(/<[^>]*>/g, "")
+        .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+    return blocks(text).map(block => block.kind === "code" ? block.lines.join("\n")
+        : block.kind === "table" ? block.rows.map(row => row.map(words).join(", ")).join("\n")
+        : words(block.lines.join("\n"))).join("\n");
+}
+
 function html(text, look) {
     const list = blocks(text);
     const style = above => `margin-top:${above}px; margin-bottom:0px; line-height:${look.line}px`;

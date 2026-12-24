@@ -49,6 +49,20 @@ TestCase {
         }
     }
 
+    function test_plain_data() {
+        return [
+            { tag: "marks", text: "**Bitti**, `ayar` *geri* geldi", want: "Bitti, ayar geri geldi" },
+            { tag: "list", text: "# Hava\n- sis\n- yağmur", want: "Hava\nsis\nyağmur" },
+            { tag: "link", text: "[Hale](https://hale.example/a)", want: "Hale" },
+            { tag: "signs", text: "a < b && c > \"d\"", want: "a < b && c > \"d\"" },
+            { tag: "code", text: "```\nls <a>\n```", want: "ls <a>" },
+            { tag: "table", text: "| a | b |\n|---|---|\n| 1 | 2 |", want: "a, b\n1, 2" }
+        ];
+    }
+    function test_plain(row) {
+        compare(Hale.Marks.plain(row.text), row.want);
+    }
+
     function test_links() {
         const one = Hale.Marks.inline("[Hale](https://hale.example/a?b=1&c=2)", look);
         verify(one.includes('href="https://hale.example/a?b=1&amp;c=2"'), one);

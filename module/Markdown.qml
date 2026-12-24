@@ -24,7 +24,7 @@ TextEdit {
     font.family: Look.textFont
     font.pixelSize: 16
     Accessible.role: Accessible.StaticText
-    Accessible.name: source
+    Accessible.name: Marks.plain(source)
 
     // An answer arrives in many small pieces. Laying it out for each of them would keep a slow
     // computer busy, so the text follows ten times a second at most.

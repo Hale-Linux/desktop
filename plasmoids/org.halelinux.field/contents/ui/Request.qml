@@ -14,8 +14,12 @@ Hale.Rolls {
     readonly property string state_: String(request.state ?? "working")
     readonly property bool running: state_ === "working" || state_ === "waiting"
     readonly property var pending: request.pending ?? null
-    // The approval of the system counts what waits for it. A question it does not know is Memo's own.
-    readonly property bool here: pending !== null && (pending.where === "here" || Hale.Session.pending === 0)
+    // answered in this sheet, or on the screen of the system
+    readonly property bool here: pending !== null && pending.where === "here"
+    // for a screen reader
+    readonly property string spoken: trouble !== "" ? trouble
+        : pending !== null ? [Hale.Session.word, pending.title, pending.text].join(". ")
+        : running ? Hale.Session.word : Hale.Marks.plain(answer)
     readonly property string answer: String(request.answer ?? "")
     // what this request changed and what can be taken back
     property var changes: []
@@ -82,9 +86,9 @@ Hale.Rolls {
         Hale.Heading {
             width: parent.width
             // a question of a few words is a title, a long one is a text
-            size: text.length <= 80 ? 32 : 22
+            size: text.length <= 44 ? 32 : text.length <= 110 ? 26 : 22
             wrapMode: Text.Wrap
-            maximumLineCount: size === 32 ? 3 : 5
+            maximumLineCount: 5
             elide: Text.ElideRight
             text: String(page.request.ask ?? "")
         }
@@ -100,9 +104,9 @@ Hale.Rolls {
             onStopped: Hale.Session.cancel(String(page.request.id))
         }
 
-        Item { width: 1; height: answer.visible ? 22 : 0 }
+        Item { width: 1; height: prose.visible ? 22 : 0 }
         Hale.Markdown {
-            id: answer
+            id: prose
             width: Math.min(parent.width, 660)
             visible: source !== ""
             source: page.trouble || page.answer

@@ -49,6 +49,13 @@ Item {
         input.insert(input.length, text);
     }
 
+    // The keyboard stays in the text while the mark moves, so it has to be said where the mark is.
+    function say(text: string): void {
+        if (text !== "") {
+            input.Accessible.announce(text);
+        }
+    }
+
     Hale.Horizon {
         id: horizon
         x: line.between(line.restX + ring.width / 2, 38 + ring.width / 2)
