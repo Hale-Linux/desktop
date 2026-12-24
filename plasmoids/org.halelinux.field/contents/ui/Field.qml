@@ -39,7 +39,6 @@ Hale.Sheet {
 
     paperWidth: Math.min(Math.max(840, rest.width + 38 + 36), area.width - 48)
     paperHeight: shown === "index" ? 640 : listing ? 480 : Math.max(240, top + (body.item?.implicitHeight ?? 0) + gap)
-    reach: tallest
 
     function append(text: string): void {
         line.append(text);

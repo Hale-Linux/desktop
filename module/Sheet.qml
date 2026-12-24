@@ -19,9 +19,6 @@ PlasmaCore.Dialog {
     property real paperWidth: 520
     // from the line up
     property real paperHeight: 480
-    // The most the paper will reach while it is open. The window gets this size once: resizing it
-    // together with the paper would make its foot tremble.
-    property real reach: paperHeight
     property real rise: 0
     property bool wanted: false
     // On the screen, while the keyboard is still where it was, see Typing.qml.
@@ -40,6 +37,9 @@ PlasmaCore.Dialog {
     readonly property int stripPart: middle ? 0 : Look.stripHeight - Look.below
     // The two parts overlap, or a gap would show between them at a scale like 125 %.
     readonly property int seam: middle ? 0 : 1
+    // The most the paper can reach. The window always has this size: resized together with the paper
+    // its foot would tremble, and the word of the compositor about an earlier size, which can come
+    // late, would cut the paper off.
     readonly property real tallest: area.height - Look.below - shade
 
     // the height it has now, on its way to paperHeight
@@ -152,7 +152,7 @@ PlasmaCore.Dialog {
         id: board
 
         width: Math.round(sheet.paperWidth) + (sheet.middle ? 2 * sheet.shade : sheet.shade)
-        height: Math.round(Math.min(Math.max(sheet.reach, sheet.paperHeight), sheet.tallest)) - sheet.stripPart + sheet.seam + sheet.shade
+        height: Math.round(sheet.tallest) - sheet.stripPart + sheet.seam + sheet.shade
         focus: true
         // the paper goes on below, where the strip draws it
         clip: true
