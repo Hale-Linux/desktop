@@ -33,7 +33,7 @@ Item {
     signal setUp
 
     function measure(): void {
-        restX = field.rest.mapToItem(null, 0, 0).x + field.area.x - field.x - field.shade;
+        restX = field.rest.mapToItem(null, 0, 0).x + field.area.x - field.place.x - field.shade;
         restEnd = restX + field.rest.width;
     }
 

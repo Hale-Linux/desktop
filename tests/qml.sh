@@ -10,7 +10,8 @@ if [[ -z $runner ]]; then
     exit 1
 fi
 quiet=(env LD_LIBRARY_PATH=/t/usr/lib64 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software LANG=tr_TR.UTF-8 TZ=Europe/Istanbul)
-modules=(-import "$root/build/root/lib64/qt6/qml" -import /usr/lib64/qt6/qml)
+# the last one is searched first
+modules=(-import /usr/lib64/qt6/qml -import "$root/build/root/lib64/qt6/qml")
 # The report decides together with the exit status: proot, in which the build machine runs this,
 # sometimes loses the status.
 passed() {

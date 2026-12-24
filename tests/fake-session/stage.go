@@ -113,6 +113,28 @@ func (s *stage) set(name string) error {
 	return nil
 }
 
+// fill leaves so many events; what the story does not have is told once more, a week earlier each time.
+func (s *stage) fill(count int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	now := time.Now()
+	if count == 1 {
+		s.events = []event{{ID: "N1", Time: now.UnixMilli(), Actor: "system", UID: 1000, Title: both{"Hale kuruldu", "Hale was installed"},
+			Detail: both{"Bilgisayarın kullanıma hazır.", "Your computer is ready."}, State: "done", Undo: "no"}}
+		return
+	}
+	s.events = nil
+	for week := 0; len(s.events) < count; week++ {
+		for _, e := range story(now.AddDate(0, 0, -7*week)) {
+			if len(s.events) == count {
+				break
+			}
+			e.ID = fmt.Sprintf("%s-%d", e.ID, week)
+			s.events = append(s.events, e)
+		}
+	}
+}
+
 func (s *stage) currentJSON() string {
 	s.mu.Lock()
 	defer s.mu.Unlock()

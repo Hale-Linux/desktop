@@ -81,7 +81,7 @@ PlasmoidItem {
             stand: Hale.Sheet.Stand.Right
             area: Plasmoid.containment.screenGeometry
             paperWidth: Math.min(520, area.width * 0.45)
-            paperHeight: Math.min(stream.wanted + Hale.Look.stripHeight, Math.max(420, Math.min(680, area.height * 0.64)))
+            paperHeight: Math.min(stream.anchors.topMargin + stream.wanted + stripPart, Math.max(420, Math.min(680, area.height * 0.64)))
             onOpened: {
                 stream.active = true;
                 stream.forceActiveFocus();

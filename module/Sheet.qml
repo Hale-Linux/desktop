@@ -123,10 +123,16 @@ PlasmaCore.Dialog {
     color: "transparent"
     visible: false
 
-    x: Math.round(stand === Sheet.Stand.Left ? area.x
-        : stand === Sheet.Stand.Right ? area.x + area.width - board.width
-        : area.x + (area.width - board.width) / 2)
-    y: Math.round(area.y + area.height - Look.below - stripPart + seam - board.height)
+    // Where the board has to stand on the screen. The window can be larger: Plasma keeps the margins
+    // of backgrounds in a memory that all popups without one share, and the first of them that gets a
+    // background leaves its margins there for the others.
+    readonly property point place: Qt.point(Math.round(stand === Sheet.Stand.Left ? area.x
+            : stand === Sheet.Stand.Right ? area.x + area.width - board.width
+            : area.x + (area.width - board.width) / 2),
+        Math.round(area.y + area.height - Look.below - stripPart + seam - board.height))
+
+    x: place.x - Math.round(board.x)
+    y: place.y - Math.round(board.y)
 
     // Another window took the focus: it is in front already, so there is nothing to animate.
     onVisibleChanged: if (!visible && wanted) {
@@ -148,6 +154,8 @@ PlasmaCore.Dialog {
         width: Math.round(sheet.paperWidth) + (sheet.middle ? 2 * sheet.shade : sheet.shade)
         height: Math.round(Math.min(Math.max(sheet.reach, sheet.paperHeight), sheet.tallest)) - sheet.stripPart + sheet.seam + sheet.shade
         focus: true
+        // the paper goes on below, where the strip draws it
+        clip: true
         Keys.onPressed: event => {
             event.accepted = false;
             sheet.keyPressed(event);

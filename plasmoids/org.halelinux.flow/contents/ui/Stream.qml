@@ -19,7 +19,8 @@ FocusScope {
     property bool complete: false
     property bool asking: false
     readonly property int page: 40
-    readonly property real wanted: list.y + (events.length > 0 ? list.contentHeight + 14 : 220)
+    // with some air below the last entry
+    readonly property real wanted: list.y + (events.length > 0 ? list.contentHeight : Math.max(96, note.height)) + 16
     signal leave
 
     onActiveChanged: if (active) {
@@ -188,6 +189,7 @@ FocusScope {
     }
 
     Column {
+        id: note
         visible: stream.loaded && (stream.failed || stream.events.length === 0)
         anchors { left: parent.left; right: parent.right; top: title.bottom; topMargin: 18 }
         spacing: 6

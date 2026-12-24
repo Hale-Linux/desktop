@@ -55,15 +55,18 @@ Item {
         }
     }
 
-    Hale.Copy {
+    Item {
         id: heading
         visible: entry.day !== ""
-        height: visible ? implicitHeight + 14 : 0
-        topPadding: entry.first ? 0 : 8
-        size: 14
-        weight: Font.Medium
-        color: Hale.Look.text3
-        text: entry.day
+        height: visible ? label.y + label.height + 14 : 0
+        Hale.Copy {
+            id: label
+            y: entry.first ? 0 : 8
+            size: 14
+            weight: Font.Medium
+            color: Hale.Look.text3
+            text: entry.day
+        }
     }
 
     Item {

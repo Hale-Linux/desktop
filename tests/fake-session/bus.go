@@ -292,6 +292,17 @@ func (c control) Scene(name string) *dbus.Error {
 	return nil
 }
 
+// Events makes the stream as long as wanted: 0 for a day without any, 1 for a computer that was just
+// set up, more to see it scroll.
+func (c control) Events(count int32) *dbus.Error {
+	if count < 0 || count > 500 {
+		return refused("Invalid", errors.New("between 0 and 500"))
+	}
+	c.v.stage.fill(int(count))
+	c.v.flowChanged()
+	return nil
+}
+
 // download brings the first event forward ten times a second, like haled does.
 func (v *service) download() {
 	s := v.stage
