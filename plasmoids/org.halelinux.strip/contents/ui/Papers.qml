@@ -56,10 +56,12 @@ Item {
 
         Hale.SheetPaper {
             visible: end.visible
-            x: end.atLeft ? 0 : end.width - width
+            // the side panel slides in, the others rise
+            readonly property bool slides: end.sheet?.slides === true
+            x: slides ? -Math.round((1 - end.sheet.rise) * width) : end.atLeft ? 0 : end.width - width
             y: end.height - height
             width: end.sheet ? Math.round(end.sheet.paperWidth) : 0
-            height: end.sheet ? Math.round(end.sheet.standing * end.sheet.rise) : 0
+            height: end.sheet ? Math.round(end.sheet.standing * (slides ? 1 : end.sheet.rise)) : 0
             leftEdge: !end.atLeft
             rightEdge: end.atLeft
         }

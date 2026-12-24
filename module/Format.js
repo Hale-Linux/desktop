@@ -151,3 +151,27 @@ function onward(text) {
     const found = /^\s*(devam|continue)([\s,:]+|$)([\s\S]*)$/i.exec(String(text));
     return !found ? "" : found[3].trim() === "" ? "alone" : "with";
 }
+
+// The path of a picture on this computer that Memo can look at, "" for everything else.
+function picturePath(address) {
+    const text = String(address);
+    if (!text.startsWith("file:///") || !/\.(png|jpe?g|webp)$/i.test(text)) {
+        return "";
+    }
+    try {
+        return decodeURIComponent(text.slice(7));
+    } catch (error) {
+        return "";
+    }
+}
+
+// When something was, as short as possible: the time of today, "yesterday", or the date.
+function ago(ms, now, locale, yesterday) {
+    if (!(ms > 0)) {
+        return "";
+    }
+    const days = daysBetween(ms, now), date = new Date(ms);
+    return days <= 0 ? locale.toString(date, locale.timeFormat(1)) : days === 1 ? yesterday
+        : locale.toString(date, (dayMonthPattern(locale.dateFormat(0)).startsWith("d") ? "d MMM" : "MMM d")
+            + (date.getFullYear() === new Date(now).getFullYear() ? "" : " yyyy"));
+}

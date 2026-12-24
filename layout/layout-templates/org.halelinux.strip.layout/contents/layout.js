@@ -19,6 +19,7 @@ function place(plugin, keys) {
 }
 
 place("org.halelinux.clock", "Meta+C");
+place("org.halelinux.panel", "Meta+M");
 place("org.halelinux.field");
 
 // Network, sound, battery, Bluetooth and notifications stay in sight, the rest is one click away.

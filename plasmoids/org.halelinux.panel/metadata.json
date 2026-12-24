@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Authors": [ { "Name": "Hale" } ],
+        "Category": "",
+        "Description": "Talking to Memo at the side of the screen",
+        "Description[tr]": "Ekranın yanında Memo’yla konuşma",
+        "Id": "org.halelinux.panel",
+        "Name": "Memo",
+        "Name[tr]": "Memo",
+        "Version": "1.0"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

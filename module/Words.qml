@@ -115,6 +115,43 @@ QtObject {
     function goesOn(title: string): string {
         return title === "" ? lastChat : say("Devam: ", "Go on: ") + title;
     }
+    // the side panel
+    readonly property string talk: say("Memo’yla konuş", "Talk to Memo")
+    readonly property string chats: say("Sohbetler", "Chats")
+    readonly property string lastChats: say("Son sohbetler", "Last chats")
+    readonly property string noChats: say("Henüz bir sohbet yok.", "There are no chats yet.")
+    readonly property string reading: say("Okunuyor", "Reading")
+    readonly property string you: say("Sen", "You")
+    readonly property string copied: say("Kopyalandı", "Copied")
+    readonly property string remove: say("Sil", "Delete")
+    readonly property string surelyDelete: say("Kalıcı olarak sil", "Delete for good")
+    readonly property string fewer: say("Adımları gizle", "Hide the steps")
+    function didSteps(count: int): string {
+        return turkish ? count + " adımda yaptı" : count === 1 ? "Done in 1 step" : "Done in " + count + " steps";
+    }
+    readonly property string writeToMemo: say("Memo’ya yaz", "Write to Memo")
+    readonly property string goOnWriting: say("Devam et", "Go on")
+    readonly property string send: say("Gönder", "Send")
+    readonly property string picture: say("Resim", "Picture")
+    readonly property string pictures: say("Resimler", "Pictures")
+    readonly property string addPicture: say("Resim ekle", "Add a picture")
+    readonly property string choosePicture: say("Resim seç", "Choose a picture")
+    readonly property string takeOut: say("Çıkar", "Take out")
+    readonly property string dropHere: say("Resmi buraya bırak", "Drop the picture here")
+    readonly property string fourPictures: say("Bir soruya en çok dört resim eklenir.", "A question can have four pictures at most.")
+    readonly property string onePicture: say("Memo şimdilik bir soruda tek resme bakabiliyor. Ötekileri çıkarıp yeniden gönder.",
+        "For now Memo can look at one picture per question. Take the others out and send it again.")
+    readonly property string badPicture: say("Bu resim alınamadı. PNG, JPEG ya da WebP olmalı, en çok 20 MB.", "This picture could not be taken. It has to be PNG, JPEG or WebP, 20 MB at most.")
+    readonly property string chatGone: say("Bu sohbet artık yok.", "This chat is gone.")
+    readonly property string memoNotReady: say("Memo henüz hazır değil. Birazdan yeniden dene.", "Memo is not ready yet. Try again in a moment.")
+    readonly property string whatToDo: say("Ne yapalım?", "What shall we do?")
+    readonly property string likeScreenshot: say("Masaüstümü bir ekran görüntüsüne benzet", "Make my desktop look like a screenshot")
+    readonly property string likeThis: say("Masaüstümü bu resme benzet.", "Make my desktop look like this picture.")
+    readonly property var ideas: [
+        { drawing: "sliders", text: say("Renkleri biraz daha sıcak yap", "Make the colours a little warmer") },
+        { drawing: "folder", text: say("İndirilenler klasörümü düzenle", "Tidy up my downloads folder") },
+        { drawing: "pulse", text: say("Bilgisayarım neden yavaş, bir bak", "See why my computer is slow") }
+    ]
     readonly property string changeChat: say("Değiştirmek için tıkla", "Click to change")
 
     // Memo is missing

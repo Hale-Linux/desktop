@@ -51,12 +51,12 @@ ContainmentItem {
     Kirigami.Theme.positiveTextColor: Hale.Look.green
 
     function placeOf(plugin: string): string {
-        return plugin === "org.halelinux.field" ? "middle" : plugin === "org.halelinux.clock" ? "left" : "right";
+        return plugin === "org.halelinux.field" ? "middle" : ["org.halelinux.clock", "org.halelinux.panel"].includes(plugin) ? "left" : "right";
     }
 
     // The status icons and the word for the stream always close the row.
     function rank(plugin: string): int {
-        return plugin === "org.halelinux.flow" ? 2 : plugin === "org.kde.plasma.systemtray" ? 1 : 0;
+        return plugin === "org.halelinux.flow" ? 2 : plugin === "org.halelinux.panel" ? 1 : plugin === "org.kde.plasma.systemtray" ? 1 : 0;
     }
 
     function arrange(): void {
