@@ -1,7 +1,7 @@
 #!/bin/bash
 # Starts Plasma without a screen as a new person, plays a scene in it and says whether it went as it should.
 #
-# usage: run.sh [-w] [-s WIDTHxHEIGHT] [-x SCALE] [-l tr|en] [-m night|day] [-f SCENE] [-r ROOT] [-b TREE]... [-H HOME] [-o DIR] SCENE...
+# usage: run.sh [-w] [-s WIDTHxHEIGHT] [-x SCALE] [-l tr|en|de|fr] [-m night|day] [-f SCENE] [-r ROOT] [-b TREE]... [-H HOME] [-o DIR] SCENE...
 #   -w  only the window manager, without the shell of Plasma
 #   -f  scene of fake-session, "none" for a session without the service
 #   -r  an unpacked system to use instead of the one of this computer, for example the image of Hale
@@ -24,7 +24,7 @@ while getopts ws:x:l:m:f:r:b:H:o: opt; do case $opt in
     r) root=$(realpath "$OPTARG") ;; b) trees+=("$(realpath "$OPTARG")") ;; H) home=$(realpath "$OPTARG") ;; o) out=$(realpath -m "$OPTARG") ;; *) usage ;;
 esac; done
 shift $((OPTIND - 1))
-(($#)) && [[ $lang == tr || $lang == en ]] && [[ $mood == night || $mood == day ]] || usage
+(($#)) && [[ $lang =~ ^(tr|en|de|fr)$ ]] && [[ $mood == night || $mood == day ]] || usage
 for tool in "$(command -v bwrap || echo bwrap)" "$(command -v dbus-daemon || echo dbus-daemon)" "$root/usr/bin/kwin_wayland" "$root/usr/bin/plasmashell"; do
     [[ -x $tool ]] || { echo "run.sh: $tool is missing, the session was NOT tested" >&2; exit 77; }
 done
@@ -66,7 +66,8 @@ if [[ ! -x $root/usr/bin/dbus-run-session ]]; then
 fi
 
 locale=tr_TR.UTF-8
-[[ $lang == en ]] && locale=en_US.UTF-8
+# Hale speaks Turkish and English. With another language Plasma and the names of applications speak it, and Hale English.
+case $lang in en) locale=en_US.UTF-8 ;; de) locale=de_DE.UTF-8 lang=en ;; fr) locale=fr_FR.UTF-8 lang=en ;; esac
 sandbox=(--unshare-all --die-with-parent --new-session
     --overlay-src "$root/usr" --overlay-src "$work/tree" --tmp-overlay /usr --overlay-src "$root/etc" --overlay-src "$work/etc" --ro-overlay /etc --ro-bind /sys /sys --dev-bind /dev /dev --proc /proc
     --tmpfs /tmp --tmpfs /run --tmpfs /home --tmpfs /var --tmpfs /dev/shm --ro-bind-try /var/cache/fontconfig /var/cache/fontconfig

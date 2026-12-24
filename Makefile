@@ -58,7 +58,7 @@ test:
 SESSION := bash tests/session/run.sh
 session: build
 	@status=0; $(SESSION) -w widgets hostile large || status=$$?; [ $$status = 0 ] || [ $$status = 77 ] || exit $$status; \
-	$(SESSION) -s 1024x768 buttons grown keys panel helpers ground look month parts wallpaper || status=$$?; \
+	$(SESSION) -s 1024x768 buttons seat grown keys panel helpers ground look month parts wallpaper || status=$$?; \
 	if [ $$status = 77 ]; then echo "the scenes in tests/session were NOT played"; else exit $$status; fi
 
 install: build
