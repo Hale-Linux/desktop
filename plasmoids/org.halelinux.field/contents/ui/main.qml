@@ -86,6 +86,24 @@ PlasmoidItem {
         Component.onCompleted: {
             launcherList = Plasmoid.configuration.launchers;
             restored = true;
+            root.dress();
+        }
+    }
+
+    // A design may bring its own apps for the line. Nothing happens while the service is away.
+    readonly property string design: Hale.Session.present ? Hale.Session.design : "?"
+    onDesignChanged: Qt.callLater(root.dress)
+    function dress(): void {
+        if (design === "?" || !windows.restored) {
+            return;
+        }
+        const config = Plasmoid.configuration;
+        const step = Hale.Design.appsStep(Hale.Design.read(design).strip.apps, Array.from(windows.launcherList),
+            String(config.launchersOfDesign ?? ""), Array.from(config.launchersBefore ?? []));
+        if (step) {
+            config.launchersOfDesign = step.applied;
+            config.launchersBefore = step.own;
+            windows.launcherList = step.now;
         }
     }
 

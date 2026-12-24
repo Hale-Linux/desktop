@@ -81,4 +81,26 @@ TestCase {
         verify(share > 0.35 && share < 1);
         compare(Hale.Design.dense("#808080", "#808080"), 1);
     }
+
+    function test_appsStep() {
+        const step = Hale.Design.appsStep, own = ["preferred://browser", "applications:a.desktop"];
+        compare(step(null, own, "", []), null);
+        const first = step(["x.desktop"], own, "", []);
+        compare(first.now.join(), "applications:x.desktop");
+        compare(first.own.join(), own.join());
+        // the same design at the next login
+        compare(step(["x.desktop"], first.now, first.applied, first.own), null);
+        // another design does not take the first one for the person's own
+        const second = step([], first.now, first.applied, first.own);
+        compare(second.now.length, 0);
+        compare(second.own.join(), own.join());
+        // an empty line is a wish as well
+        compare(step([], [], second.applied, second.own), null);
+        // back to the default
+        const back = step(null, second.now, second.applied, second.own);
+        compare(back.now.join(), own.join());
+        compare(back.applied, "");
+        // what was changed meanwhile stays
+        compare(step(null, ["applications:mine.desktop"], first.applied, first.own).now.join(), "applications:mine.desktop");
+    }
 }

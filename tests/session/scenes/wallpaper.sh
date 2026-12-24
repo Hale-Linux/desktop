@@ -4,7 +4,7 @@ if [[ ! -d /usr/share/wallpapers/HaleSea ]]; then
     echo "note the wallpapers of Hale are not here, so choosing one was NOT tried"; echo "ok nothing to choose"; return 0
 fi
 say() { [[ $FAKE_LANG == tr ]] && echo "$1" || echo "$2"; }
-kept() { grep -q "^$1=.*$2" ~/.config/plasma-org.kde.plasma.desktop-appletsrc; }
+kept() { script "const d = desktops()[0]; d.currentConfigGroup = ['Wallpaper', 'org.halelinux.wallpaper', 'General']; print('$1 ' + d.readConfig('$1') + ' end')" | grep -q "$1 $2/\? end"; }
 
 # the menu opens at the pointer; its entry for the desktop is the last but one
 until_ 20 see is "$(say Akış Activity)" button; sleep 2

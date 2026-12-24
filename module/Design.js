@@ -140,3 +140,16 @@ function dense(ink, ground) {
     }
     return 1;
 }
+
+// What to do with the apps on the line when a design wants some, null for a design without a word
+// about them. `now` are those on the line, `applied` those the last design put there as one text ("" for
+// none) and `own` those of the person from before. Returns null when everything is as it should be.
+function appsStep(wanted, now, applied, own) {
+    const mark = list => "=" + list.join();
+    if (wanted === null) {
+        // Whoever changed the line under a design keeps what stands there.
+        return applied === "" ? null : { now: mark(now) === applied ? own : now, applied: "", own: [] };
+    }
+    const next = wanted.map(app => "applications:" + app);
+    return mark(next) === applied ? null : { now: next, applied: mark(next), own: applied === "" ? now : own };
+}

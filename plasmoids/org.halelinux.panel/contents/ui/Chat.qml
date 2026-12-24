@@ -25,7 +25,8 @@ Item {
     readonly property var current: Hale.Session.current
     readonly property bool here: at !== "" && current.chat === at
     readonly property bool runs: here && ["working", "waiting"].includes(current.state)
-    readonly property bool busy: sent !== null || Hale.Session.busy
+    // the request can be known a moment before the state of the service
+    readonly property bool busy: sent !== null || runs || Hale.Session.busy
     readonly property bool blank: at === "" && sent === null
     signal refused(string text, var pictures)
     signal answered(string text)

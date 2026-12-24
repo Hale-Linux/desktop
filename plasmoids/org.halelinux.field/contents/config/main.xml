@@ -9,6 +9,14 @@
       <label>applications kept on the line, as launcher addresses</label>
       <default>preferred://browser,preferred://filemanager</default>
     </entry>
+    <entry name="launchersOfDesign" type="String">
+      <label>the applications a design put on the line, empty when it put none there</label>
+      <default></default>
+    </entry>
+    <entry name="launchersBefore" type="StringList">
+      <label>what stood on the line before a design changed it</label>
+      <default></default>
+    </entry>
     <entry name="favorites" type="StringList">
       <label>applications pinned to the start view the first time it opens</label>
       <default>preferred://browser,org.kde.dolphin.desktop,org.kde.discover.desktop,org.halelinux.center.desktop,org.kde.kwrite.desktop,org.kde.okular.desktop,org.kde.gwenview.desktop,org.kde.kcalc.desktop,Alacritty.desktop,org.kde.plasma-systemmonitor.desktop</default>
