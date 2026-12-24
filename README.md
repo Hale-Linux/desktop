@@ -63,3 +63,7 @@ Needs Go 1.27, for the checks also Qt 6.12 and Plasma 6.8.
 
 The compiled shaders (`*.qsb`) are part of the repository, because the machine that builds the image
 has no Qt. `tools/shaders.sh` writes them again after a change.
+
+## Licence
+
+GPL-3.0-or-later, see `LICENSE`.
