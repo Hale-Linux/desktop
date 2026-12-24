@@ -13,8 +13,8 @@ Item {
     required property Chat chat
     property real most: 260
     property alias text: input.text
-    readonly property alias album: album
-    readonly property string trouble: album.trouble || chat.trouble
+    readonly property alias album: gallery
+    readonly property string trouble: gallery.trouble || chat.trouble
     readonly property bool elsewhere: Hale.Session.busy && !chat.runs && chat.sent === null
 
     implicitHeight: column.height + 18
@@ -35,22 +35,22 @@ Item {
             input.text = text;
             input.cursorPosition = text.length;
         }
-        if (album.paths.length === 0) {
-            album.paths = pictures;
+        if (gallery.paths.length === 0) {
+            gallery.paths = pictures;
         }
     }
     function send(): void {
-        const words = input.text.trim(), pictures = album.paths;
+        const words = input.text.trim(), pictures = gallery.paths;
         if (words === "" && pictures.length === 0) {
             return;
         }
         input.clear();
-        album.clear();
+        gallery.clear();
         chat.ask(words, pictures);
     }
 
     Album {
-        id: album
+        id: gallery
         onAdded: write.take()
         onWished: text => {
             if (input.text === "") {
@@ -60,7 +60,7 @@ Item {
         }
     }
     Clip {
-        id: clip
+        id: board
     }
 
     Column {
@@ -84,15 +84,15 @@ Item {
             x: 8
             width: parent.width - 8
             spacing: 8
-            visible: album.paths.length > 0
+            visible: gallery.paths.length > 0
             Repeater {
-                model: album.paths
+                model: gallery.paths
                 delegate: Preview {
                     required property int index
                     required property string modelData
                     path: modelData
                     removable: true
-                    onRemoved: album.take(index)
+                    onRemoved: gallery.take(index)
                 }
             }
         }
@@ -163,11 +163,11 @@ Item {
                         if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !(event.modifiers & Qt.ShiftModifier)) {
                             event.accepted = true;
                             write.send();
-                        } else if (event.matches(StandardKey.Paste) && clip.hasPicture()) {
+                        } else if (event.matches(StandardKey.Paste) && board.hasPicture()) {
                             event.accepted = true;
-                            album.paste(clip.content);
-                        } else if (event.matches(StandardKey.Paste) && Array.from(clip.formats, String).includes("text/uri-list")
-                                && album.addAll(clip.contentFormat("text/uri-list")) > 0) {
+                            gallery.paste(board.content);
+                        } else if (event.matches(StandardKey.Paste) && Array.from(board.formats, String).includes("text/uri-list")
+                                && gallery.addAll(board.contentFormat("text/uri-list")) > 0) {
                             event.accepted = true;
                         } else if (event.key === Qt.Key_Tab && event.modifiers === Qt.NoModifier) {
                             event.accepted = true;
@@ -194,12 +194,12 @@ Item {
                 Sign {
                     drawing: "image"
                     text: Hale.Words.addPicture
-                    onTriggered: album.choose("")
+                    onTriggered: gallery.choose("")
                 }
                 Sign {
                     drawing: "send"
                     text: Hale.Words.send
-                    enabled: !write.chat.busy && (input.text.trim() !== "" || album.paths.length > 0)
+                    enabled: !write.chat.busy && (input.text.trim() !== "" || gallery.paths.length > 0)
                     opacity: enabled ? 1 : 0.4
                     onTriggered: write.send()
                 }

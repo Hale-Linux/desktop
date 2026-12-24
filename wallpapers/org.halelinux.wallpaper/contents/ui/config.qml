@@ -41,7 +41,6 @@ ColumnLayout {
     component Halves: Item {
         id: both
         property string place
-        anchors.fill: parent
         Picture {
             anchors.fill: parent
             place: both.place
@@ -64,8 +63,8 @@ ColumnLayout {
     component Small: ShaderEffectSource {
         id: small
         property bool day
-        width: 176
-        height: 99
+        implicitWidth: 176
+        implicitHeight: 99
         live: false
         textureSize: Qt.size(704, 396)
         sourceItem: Sky {
@@ -125,6 +124,7 @@ ColumnLayout {
                     page.cfg_Kind = "picture";
                 }
                 Halves {
+                    anchors.fill: parent
                     place: String(one.fileUrl)
                 }
             }

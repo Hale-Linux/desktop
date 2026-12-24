@@ -127,7 +127,7 @@ Item {
                 ink: Hale.Look.text3
                 text: done ? Hale.Words.copied : Hale.Words.copy
                 onTriggered: {
-                    clip.put(message_.words);
+                    board.put(message_.words);
                     done = true;
                     undo.restart();
                 }
@@ -147,6 +147,6 @@ Item {
         }
     }
     Clip {
-        id: clip
+        id: board
     }
 }

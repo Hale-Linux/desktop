@@ -9,7 +9,7 @@ import org.halelinux.desktop as Hale
 import org.kde.plasma.core as PlasmaCore
 
 PlasmaCore.Dialog {
-    id: side
+    id: panel
 
     property rect area
     property rect bar
@@ -90,15 +90,15 @@ PlasmaCore.Dialog {
     mainItem: FocusScope {
         id: board
 
-        width: side.paperWidth + side.shade
-        height: Math.round(side.area.height - side.room) + (side.joined ? 1 : 0)
+        width: panel.paperWidth + panel.shade
+        height: Math.round(panel.area.height - panel.room) + (panel.joined ? 1 : 0)
         focus: true
         clip: true
         Keys.onPressed: event => {
             event.accepted = true;
             if (event.key === Qt.Key_Escape) {
                 if (!talk.back()) {
-                    side.close();
+                    panel.close();
                 }
             } else if (event.modifiers === Qt.ControlModifier && event.key === Qt.Key_N) {
                 talk.fresh();
@@ -111,27 +111,27 @@ PlasmaCore.Dialog {
 
         Item {
             id: sheet
-            x: -Math.round((1 - side.rise) * (side.paperWidth + side.shade))
-            width: side.paperWidth
+            x: -Math.round((1 - panel.rise) * (panel.paperWidth + panel.shade))
+            width: panel.paperWidth
             height: parent.height
 
             Hale.SheetPaper {
                 anchors.fill: parent
                 leftEdge: false
                 upperEdge: Hale.Look.above
-                lowerEdge: !side.joined
+                lowerEdge: !panel.joined
             }
             Talk {
                 id: talk
                 anchors.fill: parent
-                onLeave: side.close()
+                onLeave: panel.close()
             }
         }
     }
 
     readonly property NumberAnimation coming: NumberAnimation {
         id: come
-        target: side
+        target: panel
         property: "rise"
         to: 1
         duration: Hale.Look.normal
@@ -140,12 +140,12 @@ PlasmaCore.Dialog {
     readonly property SequentialAnimation going: SequentialAnimation {
         id: away
         NumberAnimation {
-            target: side
+            target: panel
             property: "rise"
             to: 0
             duration: Hale.Look.quick
             easing.type: Easing.InCubic
         }
-        ScriptAction { script: side.settle() }
+        ScriptAction { script: panel.settle() }
     }
 }

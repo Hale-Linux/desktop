@@ -2,6 +2,8 @@
     The great ring over a picture or a colour. At rest there is none, because the picture is what was
     wanted; it comes when Memo works, waits for the person or could not do something.
 */
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import org.halelinux.desktop as Hale
 

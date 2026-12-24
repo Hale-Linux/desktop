@@ -5,7 +5,7 @@ import QtQuick
 import org.kde.kquickcontrolsaddons as Addons
 
 Addons.Clipboard {
-    id: clip
+    id: self
 
     function put(text: string): void {
         content = text;

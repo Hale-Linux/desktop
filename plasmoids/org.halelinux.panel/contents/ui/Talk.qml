@@ -16,12 +16,12 @@ FocusScope {
     signal leave
 
     function begin(): void {
-        chat.begin();
+        talked.begin();
         write.take();
     }
     function end(): void {
         listing = false;
-        chat.end();
+        talked.end();
     }
     // Escape goes back from the list first
     function back(): bool {
@@ -32,17 +32,17 @@ FocusScope {
     }
     function fresh(): void {
         listing = false;
-        chat.fresh();
+        talked.fresh();
         write.take();
     }
     function step(by: int): void {
         listing = false;
-        chat.step(by);
+        talked.step(by);
         write.take();
     }
 
     Chat {
-        id: chat
+        id: talked
         onRefused: (text, pictures) => write.giveBack(text, pictures)
         onAnswered: text => write.say(text !== "" ? Hale.Marks.plain(text) : Hale.Words.outcome(String(current.state ?? "")))
     }
@@ -72,7 +72,7 @@ FocusScope {
             width: parent.width - shut.width - 12
             size: 22
             elide: Text.ElideRight
-            text: talk.listing ? Hale.Words.chats : chat.blank ? Hale.Words.newChat : chat.title || Hale.Words.newChat
+            text: talk.listing ? Hale.Words.chats : talked.blank ? Hale.Words.newChat : talked.title || Hale.Words.newChat
         }
         Sign {
             id: shut
@@ -87,18 +87,18 @@ FocusScope {
             spacing: 22
             Hale.TextAction {
                 text: talk.listing ? Hale.Words.back : Hale.Words.chats
-                visible: Hale.Session.able && (talk.listing || chat.list.length > 0)
+                visible: Hale.Session.able && (talk.listing || talked.list.length > 0)
                 onTriggered: talk.listing = !talk.listing
             }
             Hale.TextAction {
                 text: Hale.Words.newChat
-                visible: Hale.Session.able && (talk.listing || !chat.blank)
+                visible: Hale.Session.able && (talk.listing || !talked.blank)
                 onTriggered: talk.fresh()
             }
             Hale.TextAction {
                 text: Hale.Words.inMemo
-                visible: Hale.Session.able && !talk.listing && !chat.blank && chat.at !== ""
-                onTriggered: Hale.Session.openChat(chat.at, undefined, chat.say)
+                visible: Hale.Session.able && !talk.listing && !talked.blank && talked.at !== ""
+                onTriggered: Hale.Session.openChat(talked.at, undefined, talked.say)
             }
         }
     }
@@ -121,13 +121,13 @@ FocusScope {
         Said {
             // the ground under a question reaches out beside the words
             anchors { fill: parent; leftMargin: talk.side - 14; rightMargin: talk.side - 14 }
-            visible: Hale.Session.able && !talk.listing && !chat.blank
-            chat: chat
+            visible: Hale.Session.able && !talk.listing && !talked.blank
+            chat: talked
         }
         Begin {
             anchors { fill: parent; leftMargin: talk.side; rightMargin: talk.side; topMargin: 24 }
-            visible: Hale.Session.able && !talk.listing && chat.blank
-            chat: chat
+            visible: Hale.Session.able && !talk.listing && talked.blank
+            chat: talked
             onPicked: text => {
                 write.text = text;
                 write.take();
@@ -137,7 +137,7 @@ FocusScope {
         Chats {
             anchors { fill: parent; leftMargin: talk.side; rightMargin: talk.side; topMargin: 8 }
             visible: Hale.Session.able && talk.listing
-            chat: chat
+            chat: talked
             onPicked: {
                 talk.listing = false;
                 write.take();
@@ -149,7 +149,7 @@ FocusScope {
         id: write
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: talk.side - 8; rightMargin: talk.side; bottomMargin: 10 }
         visible: Hale.Session.able
-        chat: chat
+        chat: talked
         most: talk.height * 0.4
     }
 
