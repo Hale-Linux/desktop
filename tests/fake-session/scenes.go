@@ -35,7 +35,7 @@ func init() {
 			s.state, s.word = "waiting", both{"Onayını bekliyor", "Waiting for you"}
 			s.current = &request{ID: "R8", Ask: both{"indirilenlerdeki eski kurulum dosyalarını sil", "delete the old installers in downloads"}.in(s.lang), State: "waiting",
 				Steps: []step{{Name: both{"Klasöre baktı", "Looked in a folder"}.in(s.lang), Found: both{"14 kurulum dosyası var, en eskisi geçen yıldan.", "14 installers, the oldest from last year."}.in(s.lang), State: "done"}},
-				Pending: &proposal{ID: "P2", Title: both{"14 dosya çöp kutusuna taşınsın mı?", "Move 14 files to the trash?"}.in(s.lang),
+				Pending: &proposal{ID: "P2", Where: "here", Title: both{"14 dosya çöp kutusuna taşınsın mı?", "Move 14 files to the trash?"}.in(s.lang),
 					Text: both{"Toplam 2,1 GB. Çöp kutusunu boşaltana kadar geri alabilirsin.", "2.1 GB in all. You can get them back until you empty the trash."}.in(s.lang)}}
 		},
 		"allowed": func(s *stage) {
@@ -52,6 +52,7 @@ func init() {
 			s.current.State = "waiting"
 			s.current.Pending = &proposal{
 				ID:    "P1",
+				Where: "approval",
 				Title: both{"Memo, kartın güç tasarrufunu kapatmayı öneriyor", "Memo suggests turning off the card’s power saving"}.in(s.lang),
 				Text: both{"Bir ayar dosyası eklenir, bağlantı birkaç saniye kesilip geri gelir. Pil biraz daha çabuk biter. Sonradan geri alınabilir.",
 					"One settings file is added and the connection drops for a few seconds. The battery drains a little faster. It can be undone later."}.in(s.lang),
@@ -134,7 +135,7 @@ func story(now time.Time) []event {
 	events := []event{
 		{Time: today(3 * time.Minute), Actor: "memo", Title: both{"Belgeler yedekleniyor", "Backing up documents"}, Detail: both{"harici diske kopyalıyor.", "copying to the external disk."}, State: "running", Undo: "no"},
 		{Time: today(11 * time.Minute), Actor: "memo", Title: both{"Kablosuz kartın güç tasarrufu kapatıldı", "Wireless power saving turned off"}, Detail: both{"Onayınla yapıldı, o zamandan beri kopmadı.", "Done with your approval, no drops since."}, State: "done", Undo: "yes"},
-		{Time: today(168 * time.Minute), Actor: "memo", Title: both{"Taşınma fotoğrafları adlandırıldı", "Moving photos renamed"}, Detail: both{"18 dosya, çekildikleri güne göre.", "18 files, by the day they were taken."}, State: "done", Undo: "yes"},
+		{Time: today(168 * time.Minute), Actor: "memo", Title: both{"Taşınma fotoğrafları adlandırıldı", "Photos of the move renamed"}, Detail: both{"18 dosya, çekildikleri güne göre.", "18 files, by the day they were taken."}, State: "done", Undo: "yes"},
 		{Time: today(326 * time.Minute), Actor: "memo", Title: both{"Yazıcı eklenemedi", "The printer was not added"}, Detail: both{"Ağda görünmüyor, hiçbir şey değişmedi.", "It is not on the network. Nothing changed."}, State: "failed", Undo: "no"},
 		{Time: today(593 * time.Minute), Actor: "user", Title: both{"Eski kurulum dosyaları silindi", "Old installers deleted"}, Detail: both{"İndirilenler’de 2,1 GB yer açıldı.", "2.1 GB freed in Downloads."}, State: "done", Undo: "no"},
 		{Time: older(1, 21, 40), Actor: "memo", Title: both{"Güvenlik duvarına 8080 kapısı eklenmek istendi", "Opening port 8080 was asked for"}, Detail: both{}, State: "refused", Undo: "no"},

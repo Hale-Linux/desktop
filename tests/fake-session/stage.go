@@ -32,6 +32,7 @@ type proposal struct {
 	ID    string `json:"id"`
 	Title string `json:"title"`
 	Text  string `json:"text"`
+	Where string `json:"where"` // here or approval
 }
 
 type request struct {

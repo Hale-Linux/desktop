@@ -242,7 +242,7 @@ func (v *service) Decide(id string, allow bool) *dbus.Error {
 		s.mu.Unlock()
 		return refused("Unknown", errors.New("nothing with this id waits"))
 	}
-	onScreen := s.pending > 0
+	onScreen := s.current.Pending.Where == "approval"
 	request := s.current.ID
 	s.mu.Unlock()
 	switch {
