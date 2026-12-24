@@ -15,6 +15,29 @@ TestCase {
         return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
     }
 
+    // Words stand on the sky itself unless a design made it one they cannot be read on, there where they stand.
+    function test_clear() {
+        const night = (top, bottom) => JSON.stringify({ sky: { night: { top: top, middle: "#C0C0C0", bottom: bottom } } });
+        const design = Hale.Look.wishes, wish = Hale.Look.wish;
+        for (const mood of ["night", "day"]) {
+            Hale.Look.wish = mood;
+            Hale.Look.wishes = "";
+            for (const above of [false, true]) {
+                Hale.Look.above = above;
+                verify(Hale.Look.clear, mood + " of Hale, above: " + above);
+            }
+        }
+        Hale.Look.wish = "night";
+        Hale.Look.above = false;
+        Hale.Look.wishes = night("#C0C0C0", "#101020");
+        verify(Hale.Look.clear);
+        Hale.Look.above = true;
+        verify(!Hale.Look.clear);
+        Hale.Look.above = false;
+        Hale.Look.wishes = design;
+        Hale.Look.wish = wish;
+    }
+
     function test_readable_data() {
         return [{ tag: "night" }, { tag: "day" }];
     }

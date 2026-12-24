@@ -16,7 +16,7 @@ Item {
     id: ground
 
     required property ContainmentItem strip
-    readonly property bool strange: waited && !Hale.Skies.clear(Screen.name, Hale.Look.day)
+    readonly property bool strange: waited && !Hale.Skies.clear(Screen.name, Hale.Look.day) || !Hale.Look.clear
     // The desktop may appear after the strip.
     property bool waited: false
     // the groups of widgets

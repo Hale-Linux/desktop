@@ -145,6 +145,11 @@ function read(json) {
     };
 }
 
+// Whether all these inks can be read on a colour.
+function clear(ground, inks) {
+    return inks.every(ink => contrast(ink, ground) >= 4.45);
+}
+
 // How dense a ground has to be at least so that this ink is readable on it whatever lies below.
 function dense(ink, ground) {
     for (let share = 0.35; share < 1; share += 0.05) {

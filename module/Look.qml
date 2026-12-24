@@ -89,6 +89,11 @@ Item {
     readonly property real stripScale: Math.min(textScale, (stripHeight - below - wordBase - 2) / 15)
     // how dense the ground behind the words has to be over something unknown
     readonly property real density: Math.max(...["text", "text2", "text3"].map(name => Design.dense(mood[name], mood.sky)))
+    // whether the words can be read on the living sky itself, where the strip stands
+    readonly property bool clear: {
+        const place = above ? "top" : "bottom", stop = day ? daySky[place] : nightTint ? nightTint[place] : mood.sky;
+        return Design.clear(stop, [mood.text, mood.text2, mood.text3]);
+    }
     readonly property bool lineMarks: strip.marks === "line"
 
     // Where the line stands in something as high as the strip, and what stands on it.
