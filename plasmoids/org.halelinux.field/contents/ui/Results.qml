@@ -20,9 +20,12 @@ Item {
     property var rows: []
     readonly property int count: rows.length
     readonly property bool sentence: Hale.Format.isSentence(typed)
+    // Nothing is there but the way to the software store.
+    readonly property bool lacking: count > 0 && rows[0].store === true
     // Nothing was found so far, but the search goes on.
     readonly property bool unsure: count === 0 && (!library.fresh || library.searching)
-    readonly property int mark: chosen >= 0 ? Math.min(chosen, count) : Hale.Format.firstMark(typed, count, first)
+    readonly property int mark: chosen >= 0 ? Math.min(chosen, count)
+        : lacking && Hale.Session.able ? count : Hale.Format.firstMark(typed, count, first)
     // the name of the best result if it is an application
     readonly property string first: count > 0 && rows[0].app !== "" ? rows[0].title : ""
     // for a screen reader, once the search has settled
@@ -52,6 +55,11 @@ Item {
         }
         const marked = chosen >= 0 && chosen < count ? name(rows[chosen]) : "";
         const next = library.found(typed, 7);
+        const store = next.length === 0 && !library.searching && !sentence
+            ? Hale.Ranking.store(typed, Hale.Words.inStore(typed), Hale.Words.store) : null;
+        if (store) {
+            next.push(store);
+        }
         if (chosen >= count) {
             chosen = next.length;
         } else if (marked !== "") {
@@ -149,18 +157,18 @@ Item {
         id: list
         anchors { left: parent.left; right: parent.right; top: parent.top }
         Accessible.role: Accessible.List
+        Hale.Copy {
+            // A sentence for Memo is not the name of anything.
+            visible: results.lacking || results.count === 0 && !results.unsure && !(Hale.Session.able && results.sentence)
+            height: 40
+            verticalAlignment: Text.AlignVCenter
+            color: Hale.Look.text3
+            text: Hale.Words.nothing
+        }
         Repeater {
             model: results.rows
             Found {}
         }
-    }
-    Hale.Copy {
-        // A sentence for Memo is not the name of anything.
-        visible: results.count === 0 && !results.unsure && !(Hale.Session.able && results.sentence)
-        height: 40
-        verticalAlignment: Text.AlignVCenter
-        color: Hale.Look.text3
-        text: Hale.Words.nothing
     }
 
     Rectangle {

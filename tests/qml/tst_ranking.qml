@@ -59,6 +59,33 @@ TestCase {
         compare(titles([app("Dolphin", "Dosya Yöneticisi"), setting("Bölge ve Dil", "Dil ve biçimler")], "dil").join(), "Bölge ve Dil");
     }
 
+    // The search of Plasma also finds a likeness in the middle of a word. Enter would open that.
+    function test_chance() {
+        const camera = app("Spectacle", "Ekran Görüntüsü Yakalama İzlencesi");
+        compare(titles([camera], "kira").length, 0);
+        compare(titles([camera, app("Kiracı", "")], "kira").join(), "Kiracı");
+        compare(titles([camera], "ekan").join(), "Spectacle");
+        compare(titles([app("KCalc", "Bilimsel Hesap Makinesi")], "hesp makinesi").join(), "KCalc");
+        compare(titles([app("Sistem Ayarları", "")], "ayalar").join(), "Sistem Ayarları");
+    }
+
+    function test_store_data() {
+        return [
+            { tag: "a name", typed: "VLC", want: "apt://vlc" },
+            { tag: "with a hyphen", typed: " obs-studio ", want: "apt://obs-studio" },
+            { tag: "begins with a figure", typed: "7zip", want: "apt://7zip" },
+            { tag: "would be a number of a computer", typed: "1234", want: "" },
+            { tag: "one letter", typed: "v", want: "" },
+            { tag: "two words", typed: "ses kaydı", want: "" },
+            { tag: "letters an address does not take", typed: "müzik", want: "" },
+            { tag: "an address", typed: "a/../b", want: "" },
+            { tag: "nothing", typed: "", want: "" }
+        ];
+    }
+    function test_store(row) {
+        compare(Hale.Ranking.store(row.typed, "title", "group")?.url ?? "", row.want);
+    }
+
     // Keywords are not shown, so such a row cannot be told by its text; it stays, after the better ones.
     function test_keywords() {
         const rows = [app("Firefox", "Web Tarayıcı"), setting("Çevrim İçi Hesaplar", "Google gibi internet hesaplarınızı yapılandırın")];
@@ -104,6 +131,8 @@ TestCase {
     function test_near_data() {
         return [
             { tag: "one wrong letter", typed: "ses", text: "sistem", want: true },
+            { tag: "in the middle of a word", typed: "kira", text: "ekran", want: false },
+            { tag: "in a later word", typed: "hesp", text: "bilimsel hesap", want: true },
             { tag: "one missing", typed: "fierfox", text: "firefox", want: false },
             { tag: "one too much", typed: "dollphin", text: "dolphin", want: true },
             { tag: "another word", typed: "internet", text: "web tarayici", want: false },

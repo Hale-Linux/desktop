@@ -7,8 +7,9 @@
 .pragma library
 .import "Format.js" as Format
 
-// found by a word that is not shown, and found because it looks similar
-const KEYWORD = 6, LIKENESS = 7;
+// found by a word that is not shown, found because it looks similar, and found although nothing in
+// it does
+const KEYWORD = 6, LIKENESS = 7, CHANCE = 12;
 
 // "Wi-Fi ve Ağ" is found by "wifi" and by "wi fi"
 function plain(text) {
@@ -19,16 +20,17 @@ function hasWord(text, start) {
     return (" " + text).includes(" " + start);
 }
 
-// Whether a part of `text` is `typed` but for one letter: wrong, missing or too much.
-function near(typed, text) {
+// Whether a part of `text` is `typed` but for one letter: wrong, missing or too much. The part begins
+// a word, unless it may begin `anywhere`.
+function near(typed, text, anywhere) {
     const n = typed.length;
     if (n < 3) {
         return false;
     }
-    // the last row of the edit distance against every end in text, the start being free
+    // the last row of the edit distance against every end in text
     let row = Array.from({ length: n + 1 }, (_, i) => i);
     for (const letter of text) {
-        const next = [0];
+        const next = [anywhere === true || letter === " " ? 0 : n];
         for (let i = 1; i <= n; ++i) {
             next.push(Math.min(next[i - 1] + 1, row[i] + 1, row[i - 1] + (typed[i - 1] === letter ? 0 : 1)));
         }
@@ -82,14 +84,29 @@ function fit(row, typed) {
     if (words.split(" ").every(word => hasWord(more, word) || hasWord(name, word))) {
         return 5 + (row.deed ? 1 : later);
     }
-    return near(words, name) || near(words, more) ? LIKENESS + later : KEYWORD + (later > 0 ? 0.5 : 0);
+    if (near(words, name) || near(words, more)) {
+        return LIKENESS + later;
+    }
+    // "kira" (rent) is in the middle of "Ekran", but for one letter: Enter must not open that
+    return near(words, name, true) || near(words, more, true) ? CHANCE : KEYWORD + (later > 0 ? 0.5 : 0);
+}
+
+// Where to look for what is not on this computer, or null. Hale leads apt://NAME to the software
+// store, which opens with the search already done (repository terminal). Such an address takes a
+// plain name only.
+function store(typed, title, group) {
+    const name = typed.trim().toLowerCase();
+    return /^(?=.*[a-z])[a-z0-9][a-z0-9-]*[a-z0-9]$/.test(name)
+        ? { title: title, detail: "", group: group, icon: "plasmadiscover", app: "applications:org.kde.discover.desktop",
+            url: "apt://" + name, sum: false, deed: false, bare: false, own: false, store: true, source: null }
+        : null;
 }
 
 // The rows to show, those of one group together, at most `most`. Rows that fit equally well keep
 // the order they came in.
 function order(rows, typed, most) {
     const seen = new Set();
-    let found = rows.map(row => ({ row: row, fit: fit(row, typed) })).filter(one => {
+    let found = rows.map(row => ({ row: row, fit: fit(row, typed) })).filter(one => one.fit < CHANCE).filter(one => {
         const key = one.row.url || one.row.group + "\n" + one.row.title + "\n" + one.row.detail;
         return !seen.has(key) && seen.add(key);
     });

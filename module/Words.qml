@@ -58,6 +58,10 @@ QtObject {
         return say("Memo’dan iste: %1", "Ask Memo: %1").arg(text);
     }
     readonly property string folders: say("Klasörler", "Folders")
+    readonly property string store: say("Keşfet", "Discover")
+    function inStore(text: string): string {
+        return say("Yeni bir uygulama ara: ", "Look for a new app: ") + text;
+    }
     readonly property string askMemo: say("Memo’dan iste", "Ask Memo")
     readonly property string open: say("Aç", "Open")
     readonly property string ask: say("İste", "Ask")
