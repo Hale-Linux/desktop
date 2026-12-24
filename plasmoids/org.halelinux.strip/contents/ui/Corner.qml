@@ -41,14 +41,28 @@ Row {
             readonly property real wanted: !widget ? 1
                 : Math.max(widget.Layout.preferredWidth, widget.Layout.minimumWidth, own ? 1 : 24)
 
+            // Some widgets of others want a width that follows from the one they have. They get it a
+            // moment later, so that this comes to rest instead of going round.
+            property real settled: 1
+            function settle(): void {
+                settled = wanted;
+            }
+            onWantedChanged: if (!own) {
+                Qt.callLater(settle);
+            }
+            readonly property real share: own ? wanted : settled
+
             // Status icons and widgets of others get a height that keeps them in one row, with
             // their middle where the words have theirs.
-            width: Math.round(corner.limit > 0 ? Math.min(wanted, corner.limit) : wanted)
+            width: Math.round(corner.limit > 0 ? Math.min(share, corner.limit) : share)
             height: own ? corner.height : 32
             y: own ? 0 : Hale.Look.markY(corner.height, height) + (Hale.Look.above ? -1 : 1)
             visible: modelData.status !== PlasmaCore.Types.HiddenStatus
 
-            Component.onCompleted: attach()
+            Component.onCompleted: {
+                attach();
+                settle();
+            }
             onWidgetChanged: attach()
 
             function attach(): void {

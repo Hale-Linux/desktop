@@ -7,7 +7,7 @@ strip() { script "const p = panels()[0]; print(['strip', p.location, Math.round(
 mend() { /usr/libexec/hale-field --mend; }
 NEEDED="org.halelinux.panel org.halelinux.field org.kde.plasma.systemtray org.halelinux.flow"
 
-until_ 20 see is "Memo'yla konuş" button || sleep 3
+until_ 20 see is "Memo’yla konuş" button || sleep 3
 check "a new layout is whole" grep -q whole <(mend)
 script "panels()[0].addWidget('org.kde.plasma.digitalclock')" >/dev/null; sleep 1
 for part in $NEEDED; do
