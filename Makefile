@@ -9,7 +9,7 @@ MODULE := $(OUT)/$(QMLDIR)/org/halelinux/desktop
 SHARE  := $(OUT)/share
 SKY    := $(SHARE)/plasma/wallpapers/org.halelinux.wallpaper/contents
 
-.PHONY: build check lint test install clean
+.PHONY: build check lint test session install clean
 
 build:
 	rm -rf $(OUT)
@@ -30,7 +30,7 @@ build:
 			$(SHARE)/plasma/look-and-feel/org.halelinux.$$mood.desktop/contents/plasmoidsetupscripts/org.kde.plasma.folder.js || exit 1; \
 	done
 
-check: build lint test
+check: build lint test session
 
 lint:
 	test -z "$$(gofmt -l cmd tools tests)" || { gofmt -d cmd tools tests; exit 1; }
@@ -42,6 +42,12 @@ test:
 	go test ./...
 	CGO_ENABLED=0 go build -o build/fake-session ./tests/fake-session
 	bash tests/qml.sh
+
+# A whole session of Plasma without a screen. A computer without Plasma cannot play it, and says so.
+SESSION := bash tests/session/run.sh
+session: build
+	@status=0; $(SESSION) -s 1024x768 grown keys || status=$$?; \
+	if [ $$status = 77 ]; then echo "the scenes in tests/session were NOT played"; else exit $$status; fi
 
 install: build
 	mkdir -p $(DESTDIR)$(PREFIX)
