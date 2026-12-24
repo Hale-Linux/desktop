@@ -114,7 +114,7 @@ Item {
             textFormat: Text.StyledText
             color: Hale.Look.text2
             font.family: Hale.Look.textFont
-            font.pixelSize: 15
+            font.pixelSize: Hale.Look.type(15)
             lineHeight: 1.2
             text: (ring.visible ? "<img src='" + Qt.resolvedUrl("space.svg") + "' width='28' height='1'>" : "") + entry.said()
             Accessible.ignored: true

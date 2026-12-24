@@ -34,13 +34,17 @@ Item {
     signal setUp
 
     function measure(): void {
-        restX = field.rest.mapToItem(null, 0, 0).x + field.area.x - field.place.x - field.shade;
+        restX = field.rest.mapToItem(null, 0, 0).x + (field.rest.Window.window?.x ?? field.area.x) - field.place.x - field.shade;
         restEnd = restX + field.rest.width;
     }
 
     function between(from: real, to: real): real {
         return Math.round(from + (to - from) * way);
     }
+
+    // from the coordinates of the strip to those of this line, which ends where the paper does
+    readonly property real whole: height + Hale.Look.below
+    readonly property real shift: Hale.Look.top ? Hale.Look.below : 0
 
     function take(): void {
         input.forceActiveFocus(Qt.ActiveWindowFocusReason);
@@ -65,12 +69,12 @@ Item {
         id: horizon
         x: line.between(line.restX + ring.width / 2, 38 + ring.width / 2)
         width: line.between(line.restEnd, line.width) - x
-        y: line.height - height
+        y: Hale.Look.lineY(line.whole, height) - line.shift
     }
     Hale.Ring {
         id: ring
         x: line.between(line.restX, 38)
-        y: line.height - height
+        y: Hale.Look.ringY(line.whole) - line.shift
         phase: Hale.Session.phase
     }
 
@@ -80,12 +84,13 @@ Item {
         readonly property int margin: input.text === "" ? 10 : 2
         x: line.between(line.restX + 48, line.field.left) - margin
         width: (no.visible ? no.x : block.visible ? block.x : apps.x) - x - 24
-        height: 32
-        y: line.height - Hale.Look.wordBase - guide.baselineOffset
+        height: Math.max(32, guide.implicitHeight)
+        y: Hale.Look.wordY(line.whole, guide.baselineOffset) - line.shift
         clip: true
 
         Hale.Copy {
             id: guide
+            onStrip: true
             x: place.margin
             width: place.width - x
             visible: input.text === "" && input.preeditText === ""
@@ -106,7 +111,7 @@ Item {
             selectionColor: Hale.Look.selection
             selectedTextColor: Hale.Look.text
             font.family: Hale.Look.textFont
-            font.pixelSize: 16
+            font.pixelSize: guide.font.pixelSize
             selectByMouse: true
             cursorDelegate: Rectangle {
                 visible: (input.activeFocus || line.field.quiet) && line.way > 0.5
@@ -146,7 +151,7 @@ Item {
     Apps {
         id: apps
         x: line.between(line.restEnd - 8, line.width - line.field.right) - width
-        y: line.height - 9 - height
+        y: Hale.Look.markY(line.whole, height) - line.shift
         visible: !block.visible
         tasks: line.field.tasks
         most: line.width * 0.5
@@ -156,7 +161,9 @@ Item {
         readonly property bool markable: true
         visible: line.main !== ""
         marked: line.field.cursor.at === this
-        anchors { right: parent.right; rightMargin: line.field.right; bottom: horizon.top }
+        hangs: Hale.Look.top
+        anchors { right: parent.right; rightMargin: line.field.right }
+        y: hangs ? horizon.y + horizon.height : horizon.y - height
         activeFocusOnTab: false
         text: line.main
         onTriggered: {
@@ -172,7 +179,7 @@ Item {
         cursor: line.field.cursor
         visible: block.visible && line.request
         anchors { right: block.left; rightMargin: 28 }
-        y: line.height - Hale.Look.wordBase - baselineOffset
+        y: Hale.Look.wordY(line.whole, baselineOffset) - line.shift
         size: 16
         text: Hale.Words.giveUp
         onTriggered: line.decided(false)

@@ -7,11 +7,13 @@ import QtQuick
 Text {
     property int size: 16
     property int weight: Font.Normal
+    // stands on the strip, which has only so much room
+    property bool onStrip: false
 
     color: Look.text2
     textFormat: Text.PlainText
     font.family: Look.textFont
-    font.pixelSize: size
+    font.pixelSize: onStrip ? Math.round(size * Look.stripScale) : Look.type(size)
     font.weight: weight
     font.features: /[0-9]/.test(text) ? { "tnum": 1 } : {}
     lineHeight: wrapMode === Text.NoWrap ? 1 : 1.2

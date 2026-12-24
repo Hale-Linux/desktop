@@ -37,6 +37,7 @@ type proposal struct {
 
 type request struct {
 	ID      string    `json:"id"`
+	Chat    string    `json:"chat"`
 	Ask     string    `json:"ask"`
 	State   string    `json:"state"`
 	Answer  string    `json:"answer"`
@@ -93,11 +94,17 @@ type stage struct {
 	pending    int32
 	current    *request
 	events     []event
+	look       string // what the person changed, JSON
+	chats      []*chat
+	lastChat   string
+	goOn       bool // the word alone was said
+	ended      time.Time
+	album      int // how many pictures it takes with one question
 	turn       int // grows with every question; an older script stops when it sees that
 }
 
 func newStage(mood, lang string) *stage {
-	return &stage{mood: mood, moodChoice: "auto", lang: lang, events: story(time.Now())}
+	return &stage{mood: mood, moodChoice: "auto", lang: lang, events: story(time.Now()), chats: tales(lang, time.Now()), lastChat: "C1", album: 1}
 }
 
 func sceneNames() []string {
@@ -118,6 +125,15 @@ func (s *stage) set(name string) error {
 	s.ready, s.configured, s.shut, s.current = true, true, false, nil
 	s.events = story(time.Now())
 	play(s)
+	if s.current != nil && s.current.Chat == "" {
+		// a scene goes on in the chat about the network, which has its question then
+		s.current.Chat, s.lastChat = "C2", "C2"
+		s.chats = tales(s.lang, time.Now())
+		if s.state == "working" || s.state == "waiting" {
+			c := s.find("C2")
+			c.Messages = append(c.Messages, message{From: "you", Text: s.current.Ask, Time: time.Now().UnixMilli()})
+		}
+	}
 	return nil
 }
 

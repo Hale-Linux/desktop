@@ -45,7 +45,7 @@ Row {
             // their middle where the words have theirs.
             width: Math.round(corner.limit > 0 ? Math.min(wanted, corner.limit) : wanted)
             height: own ? corner.height : 32
-            y: own ? 0 : corner.height - Hale.Look.below - 20 - height / 2
+            y: own ? 0 : Hale.Look.markY(corner.height, height) + (Hale.Look.top ? -1 : 1)
             visible: modelData.status !== PlasmaCore.Types.HiddenStatus
 
             Component.onCompleted: attach()
@@ -59,6 +59,12 @@ Row {
                 }
             }
 
+            Binding {
+                target: place.widget
+                when: place.widget?.hasOwnProperty("bar") ?? false
+                property: "bar"
+                value: corner.strip.bar
+            }
             Binding {
                 target: place.widget
                 when: place.widget?.hasOwnProperty("room") ?? false

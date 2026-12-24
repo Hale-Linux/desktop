@@ -1,6 +1,7 @@
 /*
-    The mark of an application: a thin line drawing where Hale has one, otherwise its own icon
-    without its colours, so that a row of them stays quiet. The marked one shows its colours.
+    The mark of an application: its own icon in its own colours, because that is what people know it
+    by. Who chose thin lines gets a line drawing where Hale has one, otherwise the icon without its
+    colours, so that a row of them stays quiet; the marked one shows its colours.
 */
 pragma ComponentBehavior: Bound
 
@@ -18,7 +19,8 @@ Item {
     property real size: 24
     property color color: Look.text2
     property bool lively: false
-    readonly property string drawing: Glyphs.forApplication(application)
+    readonly property bool lines: Look.lineMarks
+    readonly property string drawing: lines ? Glyphs.forApplication(application) : ""
     readonly property bool shaders: GraphicsInfo.api !== GraphicsInfo.Software && GraphicsInfo.api !== GraphicsInfo.Unknown
 
     implicitWidth: size
@@ -43,7 +45,7 @@ Item {
             // reaches only drawings that follow the colour of the text
             color: mark.color
             animated: false
-            layer.enabled: mark.shaders && !mark.lively
+            layer.enabled: mark.lines && mark.shaders && !mark.lively
             layer.effect: MultiEffect {
                 saturation: -1
                 brightness: Look.day ? -0.05 : 0.08

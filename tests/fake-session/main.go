@@ -22,15 +22,16 @@ func main() {
 	scene := flag.String("scene", "idle", "one of: "+strings.Join(sceneNames(), ", "))
 	mood := flag.String("mood", "night", "night or day")
 	lang := flag.String("lang", "tr", "tr or en")
+	look := flag.String("look", "", "a file with what the person changed about the looks, look.json")
 	flag.Parse()
 
-	if err := run(*scene, *mood, *lang); err != nil {
+	if err := run(*scene, *mood, *lang, *look); err != nil {
 		fmt.Fprintln(os.Stderr, "fake-session:", err)
 		os.Exit(1)
 	}
 }
 
-func run(scene, mood, lang string) error {
+func run(scene, mood, lang, look string) error {
 	if !slices.Contains([]string{"night", "day"}, mood) {
 		return fmt.Errorf("the mood is night or day, not %q", mood)
 	}
@@ -38,6 +39,13 @@ func run(scene, mood, lang string) error {
 		return fmt.Errorf("the language is tr or en, not %q", lang)
 	}
 	s := newStage(mood, lang)
+	if look != "" {
+		design, err := os.ReadFile(look)
+		if err != nil {
+			return err
+		}
+		s.look = string(design)
+	}
 	if err := s.set(scene); err != nil {
 		return err
 	}

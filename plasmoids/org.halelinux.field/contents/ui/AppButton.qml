@@ -109,18 +109,18 @@ Item {
     Rectangle {
         visible: button.active || button.calling
         anchors { left: parent.left; right: parent.right; margins: -7 }
-        y: button.height + 9 - height
+        y: Hale.Look.top ? -9 : button.height + 9 - height
         height: button.active ? Hale.Look.heavy : Hale.Look.line
         color: Hale.Look.accent
     }
 
     PlasmaCore.ToolTipArea {
-        anchors { fill: parent; leftMargin: -button.reach; rightMargin: -button.reach; topMargin: -12; bottomMargin: -9 }
+        anchors { fill: parent; leftMargin: -button.reach; rightMargin: -button.reach; topMargin: Hale.Look.top ? -9 : -12; bottomMargin: Hale.Look.top ? -12 : -9 }
         mainText: button.title
         subText: button.running && button.model.display !== button.title ? button.model.display : ""
         // the title of a window can be anything
         textFormat: Text.PlainText
-        location: PlasmaCore.Types.BottomEdge
+        location: Hale.Look.top ? PlasmaCore.Types.TopEdge : PlasmaCore.Types.BottomEdge
         active: button.visible
         // A menu takes the pointer away while the button is down. Nobody tells the area below that
         // it went up again, and it would neither notice the next click nor the leaving. Switching

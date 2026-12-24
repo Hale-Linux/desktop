@@ -27,7 +27,7 @@ Rectangle {
 
     visible: reach > 0 && reach < parent.width / 2
     x: on ? on.Kirigami.ScenePosition.x - parent.Kirigami.ScenePosition.x - 7 : 0
-    y: parent.height - Hale.Look.below - height
+    y: Hale.Look.lineY(parent.height, height)
     width: reach + 14
     height: Hale.Look.heavy
     color: Hale.Look.accent

@@ -9,9 +9,9 @@ Text {
     color: Look.text
     textFormat: Text.PlainText
     font.family: Look.headingFont
-    font.pixelSize: size
+    font.pixelSize: Look.type(size)
     font.weight: size > 60 ? Font.Medium : Font.DemiBold
-    font.letterSpacing: size * Look.tracking
+    font.letterSpacing: font.pixelSize * Look.tracking
     lineHeight: 0.95
     Accessible.role: Accessible.Heading
     Accessible.name: text

@@ -43,7 +43,7 @@ func serve(s *stage) (*dbus.Conn, error) {
 		introspect.IntrospectData, prop.IntrospectData,
 		{Name: busName, Methods: introspect.Methods(v), Properties: v.props.Introspection(busName), Signals: []introspect.Signal{
 			{Name: "Answer", Args: []introspect.Arg{{Name: "id", Type: "s"}, {Name: "kind", Type: "s"}, {Name: "text", Type: "s"}}},
-			{Name: "FlowChanged"},
+			{Name: "FlowChanged"}, {Name: "ChatsChanged"},
 		}},
 		{Name: "org.halelinux.Fake1", Methods: introspect.Methods(control{v})},
 	}}
@@ -68,6 +68,10 @@ func (v *service) properties() map[string]*prop.Prop {
 		"State": s.state, "Word": s.word.in(s.lang), "Detail": s.detail.in(s.lang),
 		"Step": s.step, "Steps": s.steps, "Since": s.since,
 		"Ready": s.ready, "Configured": s.configured, "Pending": s.pending, "Mood": s.mood, "MoodChoice": s.moodChoice,
+		"Look": s.look, "ModelKind": "free", "ModelName": "", "Chat": "", "ChatTitle": "",
+	}
+	if c := s.next(); c != nil {
+		values["Chat"], values["ChatTitle"] = c.ID, c.Title
 	}
 	// tell announces the changes itself: the library would send a signal for each of them.
 	out := make(map[string]*prop.Prop, len(values))
@@ -113,31 +117,6 @@ func (v *service) Flow(limit int32, before int64) (string, *dbus.Error) {
 	return v.stage.flow(limit, before), nil
 }
 
-func (v *service) Ask(text string) (string, *dbus.Error) {
-	text = strings.TrimSpace(text)
-	if text == "" {
-		return "", refused("Invalid", errors.New("nothing was asked"))
-	}
-	s := v.stage
-	s.mu.Lock()
-	if !s.configured || s.state == "off" {
-		s.mu.Unlock()
-		return "", refused("NotReady", errors.New("the assistant cannot be asked"))
-	}
-	if s.state == "working" || s.state == "waiting" {
-		s.mu.Unlock()
-		return "", refused("Busy", errors.New("something is going on already"))
-	}
-	s.turn++
-	turn, id := s.turn, fmt.Sprintf("R%d", 100+s.turn)
-	s.state, s.word, s.detail, s.since = "working", both{"Düşünüyor", "Thinking"}, both{}, time.Now().UnixMilli()
-	s.current = &request{ID: id, Ask: text, State: "working"}
-	s.mu.Unlock()
-	v.tell()
-	go v.answer(id, turn)
-	return id, nil
-}
-
 // answer plays a short piece of work: two steps, then a text that arrives word by word.
 func (v *service) answer(id string, turn int) {
 	s := v.stage
@@ -176,8 +155,10 @@ func (v *service) answer(id string, turn int) {
 	}
 	if next(200*time.Millisecond, func() {
 		s.state, s.word, s.current.State = "idle", both{"Hazır", "Ready"}, "done"
+		s.keep()
 	}) {
 		v.say(id, "done", "")
+		v.chatsChanged()
 	}
 }
 
@@ -192,6 +173,7 @@ func (v *service) Cancel(id string) *dbus.Error {
 		for i := range s.current.Steps {
 			s.current.Steps[i].State = "done"
 		}
+		s.keep()
 	}
 	for i := range s.events {
 		if s.events[i].ID == id && s.events[i].State == "running" {
@@ -203,6 +185,7 @@ func (v *service) Cancel(id string) *dbus.Error {
 	v.tell()
 	v.flowChanged()
 	v.say(id, "done", "")
+	v.chatsChanged()
 	return nil
 }
 

@@ -133,3 +133,14 @@ function nearest(boxes, from, dx, dy) {
     const row = boxes[next];
     return pick(box => Math.abs(middle(box) - middle(row)) < box.height / 2, box => box.x * dx);
 }
+
+// The time on the strip. `kind` is "24h", "12h" or "" for the way of the locale.
+function clock(now, kind, withDate, locale) {
+    const pattern = kind === "24h" ? "HH:mm" : kind === "12h" ? "h:mm AP" : locale.timeFormat(1);
+    const time = locale.toString(now, pattern);
+    if (!withDate) {
+        return time;
+    }
+    const order = dayMonthPattern(locale.dateFormat(0));
+    return time + "   " + locale.toString(now, order.startsWith("d") ? "d MMM ddd" : "ddd, MMM d");
+}

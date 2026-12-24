@@ -8,10 +8,12 @@ Item {
 
     property alias text: label.text
     property bool marked: activeFocus
+    // it stands on the line, so only the upper corners are free, or hangs from it
+    property bool hangs: false
     signal triggered
 
     implicitWidth: label.implicitWidth + 40
-    implicitHeight: 38
+    implicitHeight: Math.max(38, label.implicitHeight + 14)
     activeFocusOnTab: enabled
 
     Accessible.role: Accessible.Button
@@ -25,14 +27,16 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        // it stands on the line, so only the upper corners are free
-        topLeftRadius: Look.radius
-        topRightRadius: Look.radius
+        topLeftRadius: block.hangs ? 0 : Look.radius
+        topRightRadius: block.hangs ? 0 : Look.radius
+        bottomLeftRadius: block.hangs ? Look.radius : 0
+        bottomRightRadius: block.hangs ? Look.radius : 0
         color: area.pressed ? Look.faint(Look.block, 0.86) : Look.block
     }
     Rectangle {
         visible: block.marked
-        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+        anchors { left: parent.left; right: parent.right }
+        y: block.hangs ? 0 : parent.height - height
         height: Look.heavy
         color: Look.accent
     }

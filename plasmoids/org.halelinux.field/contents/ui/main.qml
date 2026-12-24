@@ -16,6 +16,8 @@ PlasmoidItem {
     // how much the strip can give at most, 0 when it does not say
     property real room: 0
     property Field field: null
+    // the strip on the screen, from the strip
+    property rect bar
     // for the strip
     readonly property Field sheet: field
     readonly property alias tasks: windows
@@ -110,6 +112,7 @@ PlasmoidItem {
             tasks: windows
             rest: root.fullRepresentationItem
             area: Plasmoid.containment.screenGeometry
+            bar: root.bar
         }
     }
 }

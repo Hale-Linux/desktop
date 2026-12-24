@@ -9,8 +9,9 @@ TextEdit {
     id: answer
 
     property string source
+    property int size: 16
     readonly property var look: ({
-        strong: String(Look.text), dim: String(Look.text3), link: String(Look.accentText), code: Look.monoFont, line: 23
+        strong: String(Look.text), dim: String(Look.text3), link: String(Look.accentText), code: Look.monoFont, line: Look.type(size * 1.44), small: Look.type(size - 1), tiny: Look.type(size - 2)
     })
 
     textFormat: TextEdit.RichText
@@ -22,7 +23,7 @@ TextEdit {
     selectionColor: Look.selection
     selectedTextColor: Look.text
     font.family: Look.textFont
-    font.pixelSize: 16
+    font.pixelSize: Look.type(size)
     Accessible.role: Accessible.StaticText
     Accessible.name: Marks.plain(source)
 

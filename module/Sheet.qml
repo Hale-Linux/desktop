@@ -4,6 +4,9 @@
     It is a window of its own. In the middle it reaches down to the line; at a corner it ends where
     the strip begins and the strip draws the rest of the paper behind its own things, so they stay
     usable while the sheet is open (see Papers.qml in the strip).
+
+    When the line is at the top of the screen, the sheet in the middle hangs from it. A sheet in a
+    corner of a strip that is at the top, compact or floating is a paper of its own beside it.
 */
 import QtQuick
 import org.kde.plasma.core as PlasmaCore
@@ -16,6 +19,8 @@ PlasmaCore.Dialog {
     property int stand: Sheet.Stand.Middle
     // the screen the strip belongs to, in global coordinates
     property rect area
+    // the strip itself, in the same coordinates; empty when nobody says so
+    property rect bar
     property real paperWidth: 520
     // from the line up
     property real paperHeight: 480
@@ -33,17 +38,27 @@ PlasmaCore.Dialog {
 
     readonly property bool middle: stand === Sheet.Stand.Middle
     readonly property int shade: Math.max(0, Math.min(40, middle ? Math.floor((area.width - paperWidth) / 2) : 40))
+    readonly property bool hangs: Look.top
+    // how far the strip keeps from the edge of the screen
+    readonly property real lift: bar.height <= 0 ? 0
+        : Math.max(0, Math.min(64, Math.round(hangs ? bar.y - area.y : area.y + area.height - bar.y - bar.height)))
+    readonly property bool joined: !middle && !hangs && lift === 0 && (bar.width <= 0 || bar.width > area.width - 2)
+    readonly property bool alone: !middle && !joined
+    // between such a paper and the strip
+    readonly property int apart: alone ? 8 : 0
     // what the strip draws of the paper
-    readonly property int stripPart: middle ? 0 : Look.stripHeight - Look.below
+    readonly property int stripPart: joined ? Look.stripHeight - Look.below : 0
     // The two parts overlap, or a gap would show between them at a scale like 125 %.
-    readonly property int seam: middle ? 0 : 1
+    readonly property int seam: joined ? 1 : 0
+    // from the edge of the screen to where the paper begins
+    readonly property real begins: lift + (alone ? Look.stripHeight + apart : Look.below)
     // The most the paper can reach. The window always has this size: resized together with the paper
     // its foot would tremble, and the word of the compositor about an earlier size, which can come
     // late, would cut the paper off.
-    readonly property real tallest: area.height - Look.below - shade
+    readonly property real tallest: area.height - begins - shade
 
     // the height it has now, on its way to paperHeight
-    readonly property real standing: Math.min(paperHeight, tallest)
+    readonly property real standing: Math.min(paperHeight - (alone ? Look.stripHeight - Look.below : 0), tallest)
 
     signal opened
     signal closed
@@ -126,10 +141,13 @@ PlasmaCore.Dialog {
     // Where the board has to stand on the screen. The window can be larger: Plasma keeps the margins
     // of backgrounds in a memory that all popups without one share, and the first of them that gets a
     // background leaves its margins there for the others.
-    readonly property point place: Qt.point(Math.round(stand === Sheet.Stand.Left ? area.x
-            : stand === Sheet.Stand.Right ? area.x + area.width - board.width
+    readonly property rect span: alone && bar.width > 0 ? bar : area
+    readonly property point place: Qt.point(Math.round(stand === Sheet.Stand.Left ? Math.max(area.x, span.x - outside)
+            : stand === Sheet.Stand.Right ? Math.min(area.x + area.width, span.x + span.width + outside) - board.width
             : area.x + (area.width - board.width) / 2),
-        Math.round(area.y + area.height - Look.below - stripPart + seam - board.height))
+        Math.round(hangs ? area.y + begins - apart : area.y + area.height - begins + apart - stripPart + seam - board.height))
+    // room for the shadow at the side where a joined sheet meets the edge of the screen
+    readonly property int outside: alone ? 8 : 0
 
     x: place.x - Math.round(board.x)
     y: place.y - Math.round(board.y)
@@ -151,8 +169,8 @@ PlasmaCore.Dialog {
     mainItem: Item {
         id: board
 
-        width: Math.round(sheet.paperWidth) + (sheet.middle ? 2 * sheet.shade : sheet.shade)
-        height: Math.round(sheet.tallest) - sheet.stripPart + sheet.seam + sheet.shade
+        width: Math.round(sheet.paperWidth) + (sheet.middle ? 2 * sheet.shade : sheet.shade + sheet.outside)
+        height: Math.round(sheet.tallest) - sheet.stripPart + sheet.seam + sheet.shade + sheet.apart
         focus: true
         // the paper goes on below, where the strip draws it
         clip: true
@@ -176,8 +194,9 @@ PlasmaCore.Dialog {
 
             property real full: Math.round(sheet.standing)
 
-            x: sheet.stand === Sheet.Stand.Left ? 0 : sheet.shade
-            y: board.height + sheet.stripPart - sheet.seam - Math.round(full * sheet.rise)
+            x: sheet.stand === Sheet.Stand.Left ? sheet.outside : sheet.shade
+            y: sheet.hangs ? sheet.apart - Math.round(full * (1 - sheet.rise)) - (sheet.alone && sheet.rise === 0 ? sheet.apart : 0)
+                : board.height - sheet.apart + sheet.stripPart - sheet.seam - Math.round(full * sheet.rise)
             width: Math.round(sheet.paperWidth)
             height: full
 
@@ -188,8 +207,10 @@ PlasmaCore.Dialog {
 
             SheetPaper {
                 anchors.fill: parent
-                leftEdge: sheet.stand !== Sheet.Stand.Left
-                rightEdge: sheet.stand !== Sheet.Stand.Right
+                leftEdge: sheet.alone || sheet.stand !== Sheet.Stand.Left
+                rightEdge: sheet.alone || sheet.stand !== Sheet.Stand.Right
+                upperEdge: sheet.alone || !sheet.hangs
+                lowerEdge: sheet.alone || sheet.hangs
             }
             MouseArea {
                 anchors.fill: parent
@@ -204,7 +225,7 @@ PlasmaCore.Dialog {
             id: feet
             x: paper.x
             width: paper.width
-            anchors.bottom: parent.bottom
+            y: sheet.hangs ? 0 : board.height - height
             height: Look.stripHeight - Look.below
         }
         // keeps the pointer from what is below until then; clicks go through

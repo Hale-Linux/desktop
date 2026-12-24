@@ -49,7 +49,7 @@ Item {
         readonly property real covers: visible ? Math.round(sheet.paperWidth) : 0
         onCoversChanged: papers.measure()
 
-        visible: sheet !== null && sheet.rise > 0
+        visible: sheet !== null && sheet.joined === true && sheet.rise > 0
         width: papers.width
         height: papers.height - Hale.Look.below
         clip: true

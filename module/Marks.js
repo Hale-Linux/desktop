@@ -19,7 +19,7 @@ function inline(text, look) {
     let s = String(text).replace(/[\uE000\uE001]/g, "");
 
     s = s.replace(/(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/g, (m, ticks, code) =>
-        keep(`<span style="font-family:'${look.code}'; font-size:15px; color:${look.strong}">${escape(code.trim())}</span>`));
+        keep(`<span style="font-family:'${look.code}'; font-size:${look.small}px; color:${look.strong}">${escape(code.trim())}</span>`));
     s = s.replace(/\\([\\`*_{}\[\]()#+\-.!~>|])/g, (m, sign) => keep(escape(sign)));
     s = s.replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1");
     s = s.replace(/\[([^\]]+)\]\(\s*<?((?:[^()\s>]|\([^()\s]*\))+)>?[^)]*\)/g, (m, label, address) => link(label, address));
@@ -111,7 +111,7 @@ function html(text, look) {
         case "quote":
             return `<p style="${style(above)}; margin-left:16px; color:${look.dim}">${words}</p>`;
         case "code":
-            return `<p style="${style(above)}; margin-left:16px; white-space:pre-wrap; font-family:'${look.code}'; font-size:14px; color:${look.strong}">`
+            return `<p style="${style(above)}; margin-left:16px; white-space:pre-wrap; font-family:'${look.code}'; font-size:${look.tiny}px; color:${look.strong}">`
                 + `${block.lines.map(escape).join("<br/>")}</p>`;
         case "table":
             return `<table cellspacing="0" cellpadding="0" style="margin-top:${above}px">` + block.rows.map((row, r) =>

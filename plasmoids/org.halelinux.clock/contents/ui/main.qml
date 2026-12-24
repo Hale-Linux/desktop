@@ -13,6 +13,8 @@ PlasmoidItem {
     id: root
 
     property Hale.Sheet sheet: null
+    // the strip on the screen, from the strip
+    property rect bar
     property date now: new Date()
 
     preferredRepresentation: fullRepresentation
@@ -52,15 +54,16 @@ PlasmoidItem {
 
         Hale.Copy {
             id: time
-            y: corner.height - Hale.Look.below - Hale.Look.wordBase - baselineOffset
+            onStrip: true
+            y: Hale.Look.wordY(corner.height, baselineOffset)
             weight: Font.Medium
             color: area.containsMouse || (root.sheet?.wanted ?? false) ? Hale.Look.text : Hale.Look.text2
-            text: Qt.locale().toString(root.now, Qt.locale().timeFormat(Locale.ShortFormat))
+            text: Hale.Format.clock(root.now, Hale.Look.strip.clock, Hale.Look.strip.date, Qt.locale())
         }
         Rectangle {
             visible: root.sheet?.wanted ?? false
             anchors { left: time.left; right: time.right; margins: -7 }
-            y: corner.height - Hale.Look.below - height
+            y: Hale.Look.lineY(corner.height, height)
             height: Hale.Look.heavy
             color: Hale.Look.accent
         }
@@ -78,6 +81,7 @@ PlasmoidItem {
         Hale.Sheet {
             stand: Hale.Sheet.Stand.Left
             area: Plasmoid.containment.screenGeometry
+            bar: root.bar
             id: standing
             readonly property int side: Hale.Look.corner(area.width)
             paperWidth: 2 * side + 308

@@ -13,6 +13,8 @@ PlasmoidItem {
     id: root
 
     property Hale.Sheet sheet: null
+    // the strip on the screen, from the strip
+    property rect bar
     readonly property bool waiting: Hale.Session.pending > 0 || Hale.Session.phase === "waiting"
 
     preferredRepresentation: fullRepresentation
@@ -42,7 +44,7 @@ PlasmoidItem {
 
         Row {
             id: row
-            y: corner.height - Hale.Look.below - Hale.Look.wordBase - word.baselineOffset
+            y: Hale.Look.wordY(corner.height, word.baselineOffset)
             spacing: 9
 
             Hale.Ring {
@@ -54,6 +56,7 @@ PlasmoidItem {
             }
             Hale.Copy {
                 id: word
+                onStrip: true
                 color: area.containsMouse || (root.sheet?.wanted ?? false) ? Hale.Look.text : Hale.Look.text2
                 text: Hale.Words.flow
             }
@@ -61,7 +64,7 @@ PlasmoidItem {
         Rectangle {
             visible: root.sheet?.wanted ?? false
             anchors { left: row.left; right: row.right; margins: -7 }
-            y: corner.height - Hale.Look.below - height
+            y: Hale.Look.lineY(corner.height, height)
             height: Hale.Look.heavy
             color: Hale.Look.accent
         }
@@ -80,6 +83,7 @@ PlasmoidItem {
             id: standing
             stand: Hale.Sheet.Stand.Right
             area: Plasmoid.containment.screenGeometry
+            bar: root.bar
             paperWidth: Math.min(520, area.width * 0.45)
             paperHeight: Math.min(stream.anchors.topMargin + stream.wanted + stripPart, Math.max(420, Math.min(680, area.height * 0.64)))
             onOpened: {

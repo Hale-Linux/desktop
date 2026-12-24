@@ -59,11 +59,11 @@ Item {
     Hale.Horizon {
         id: line
         anchors { left: parent.left; leftMargin: ring.width / 2; right: parent.right }
-        y: rest.height - Hale.Look.below - height
+        y: Hale.Look.lineY(rest.height, height)
     }
     Hale.Ring {
         id: ring
-        y: line.y + line.height - height
+        y: Hale.Look.ringY(rest.height)
         phase: Hale.Session.phase
     }
 
@@ -71,16 +71,18 @@ Item {
         id: words
         opacity: rest.wordless ? 0 : 1
         x: rest.inset
-        y: line.y + line.height - Hale.Look.wordBase - guide.baselineOffset
+        y: Hale.Look.wordY(rest.height, guide.baselineOffset)
         spacing: 9
 
         Hale.Copy {
             visible: rest.telling
+            onStrip: true
             weight: Font.Medium
             text: Hale.Session.word
         }
         Hale.Copy {
             id: guide
+            onStrip: true
             readonly property string said: rest.telling ? Hale.Session.detail : rest.hint
             visible: said !== ""
             width: Math.min(implicitWidth, Math.max(0, rest.forWords - (rest.telling ? parent.children[0].width + 9 : 0)))
@@ -93,7 +95,7 @@ Item {
     Apps {
         id: apps
         anchors { right: parent.right; rightMargin: 8 }
-        y: line.y + line.height - 9 - height
+        y: Hale.Look.markY(rest.height, height)
         tasks: rest.tasks
         most: rest.most - rest.inset - 8
     }

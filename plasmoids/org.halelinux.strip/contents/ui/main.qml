@@ -17,7 +17,7 @@ import org.kde.plasma.plasmoid
 ContainmentItem {
     id: root
 
-    readonly property int corner: Hale.Look.corner(width)
+    readonly property int corner: loose ? 24 : Hale.Look.corner(width)
     // widgets by place; anything a person adds goes in front of the status icons
     property var places: ({ left: [], middle: [], right: [] })
     readonly property rect area: Containment.screenGeometry
@@ -25,9 +25,21 @@ ContainmentItem {
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     preferredRepresentation: fullRepresentation
 
-    Layout.fillWidth: true
-    Layout.minimumWidth: 640
-    Layout.preferredWidth: area.width
+    // only as wide as what stands on it
+    readonly property bool compact: Hale.Look.strip.compact
+    readonly property bool loose: compact || Hale.Look.strip.floating
+    readonly property int narrow: 2 * (corner + 28 + Math.ceil(Math.max(leftCorner.width, rightCorner.width))) + Math.ceil(middle.width)
+
+    // Where it is on the screen, for the sheets that open beside it.
+    readonly property rect bar: {
+        const view = Window.window;
+        const inside = width > 0 && height > 0 && view ? mapToItem(null, 0, 0) : null;
+        return inside ? Qt.rect(view.x + inside.x, view.y + inside.y, width, height) : Qt.rect(0, 0, 0, 0);
+    }
+
+    Layout.fillWidth: !compact
+    Layout.minimumWidth: compact ? Math.min(narrow, area.width) : 640
+    Layout.preferredWidth: compact ? Math.min(narrow, area.width) : area.width
     Layout.preferredHeight: Hale.Look.stripHeight
 
     // Stock widgets take their colours from here, so status icons match the mood of the strip.
@@ -71,12 +83,27 @@ ContainmentItem {
         property: "wish"
         value: Hale.Session.present ? Hale.Session.mood : ""
     }
+    Binding {
+        target: Hale.Look
+        property: "top"
+        value: Plasmoid.location === PlasmaCore.Types.TopEdge
+    }
+    // What the person chose stays while the service is away for a moment.
+    Binding {
+        target: Hale.Look
+        property: "wishes"
+        value: Hale.Session.design
+        when: Hale.Session.present
+        restoreMode: Binding.RestoreNone
+    }
 
     // Behind everything: what the sheets in the corners continue into, and a plain ground when a
     // window or a foreign wallpaper would make the words unreadable.
     Ground {
         anchors.fill: parent
         strip: root
+        loose: root.loose
+        groups: [leftCorner, middle, rightCorner]
     }
     Papers {
         id: papers
@@ -104,7 +131,7 @@ ContainmentItem {
     Corner {
         // in the middle of the screen, whatever stands in the corners
         id: middle
-        readonly property real room: root.width - 2 * (root.corner + 24 + Math.max(leftCorner.width, rightCorner.width))
+        readonly property real room: (root.compact ? root.area.width : root.width) - 2 * (root.corner + 24 + Math.max(leftCorner.width, rightCorner.width))
         x: Math.round((root.width - width) / 2)
         anchors.top: parent.top
         aside: x < papers.coveredLeft + 12 || x + width + 12 > root.width - papers.coveredRight

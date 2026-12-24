@@ -133,7 +133,7 @@ Hale.Sheet {
     }
 
     Item {
-        anchors { fill: parent; leftMargin: sheet.left; rightMargin: sheet.right; topMargin: sheet.top; bottomMargin: sheet.gap }
+        anchors { fill: parent; leftMargin: sheet.left; rightMargin: sheet.right; topMargin: sheet.hangs ? sheet.gap : sheet.top; bottomMargin: sheet.hangs ? sheet.top : sheet.gap }
 
         Loader {
             id: body

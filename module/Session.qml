@@ -34,6 +34,11 @@ Item {
     readonly property int steps: number("Steps")
     readonly property real since: number("Since")
     readonly property int pending: number("Pending")
+    // what the person changed about the looks, see Design.js
+    readonly property string design: text("Look")
+    // the chat the next question goes on in, "" when it begins a new one
+    readonly property string chat: text("Chat")
+    readonly property string chatTitle: text("ChatTitle")
     readonly property string mood: text("Mood") === "day" ? "day" : text("Mood") === "night" ? "night" : ""
 
     // It can be asked, even while it sleeps: asking starts it.
