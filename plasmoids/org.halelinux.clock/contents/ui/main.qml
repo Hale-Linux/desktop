@@ -13,6 +13,7 @@ PlasmoidItem {
     id: root
 
     property Hale.Sheet sheet: null
+    property date now: new Date()
 
     preferredRepresentation: fullRepresentation
 
@@ -25,8 +26,14 @@ PlasmoidItem {
 
     Plasmoid.onActivated: toggle()
 
+    // Plasma says when a minute begins. The time itself comes from here: while the time zone of the
+    // system is unknown, Plasma's own is a second late, and so a whole minute on the strip.
     PlasmaClock.Clock {
-        id: clock
+        onTimeChanged: root.now = new Date()
+        onTimeZoneChanged: {
+            Date.timeZoneUpdated();
+            root.now = new Date();
+        }
     }
 
     fullRepresentation: Item {
@@ -48,7 +55,7 @@ PlasmoidItem {
             y: corner.height - Hale.Look.below - Hale.Look.wordBase - baselineOffset
             weight: Font.Medium
             color: area.containsMouse || (root.sheet?.wanted ?? false) ? Hale.Look.text : Hale.Look.text2
-            text: Qt.locale().toString(clock.dateTime, Qt.locale().timeFormat(Locale.ShortFormat))
+            text: Qt.locale().toString(root.now, Qt.locale().timeFormat(Locale.ShortFormat))
         }
         Rectangle {
             visible: (root.sheet?.wanted ?? false) || corner.activeFocus
@@ -83,7 +90,7 @@ PlasmoidItem {
             Month {
                 id: month
                 anchors { left: parent.left; leftMargin: standing.side; right: parent.right; rightMargin: standing.side; top: parent.top; topMargin: 32 }
-                now: clock.dateTime
+                now: root.now
                 onLeave: standing.close()
             }
         }
