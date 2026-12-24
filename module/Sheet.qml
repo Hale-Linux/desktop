@@ -34,6 +34,8 @@ PlasmaCore.Dialog {
     readonly property int shade: Math.max(0, Math.min(40, middle ? Math.floor((area.width - paperWidth) / 2) : 40))
     // what the strip draws of the paper
     readonly property int stripPart: middle ? 0 : Look.stripHeight - Look.below
+    // The two parts overlap, or a gap would show between them at a scale like 125 %.
+    readonly property int seam: middle ? 0 : 1
     readonly property real tallest: area.height - Look.below - shade
 
     // the height it has now, on its way to paperHeight
@@ -97,7 +99,7 @@ PlasmaCore.Dialog {
     x: Math.round(stand === Sheet.Stand.Left ? area.x
         : stand === Sheet.Stand.Right ? area.x + area.width - board.width
         : area.x + (area.width - board.width) / 2)
-    y: Math.round(area.y + area.height - Look.below - stripPart - board.height)
+    y: Math.round(area.y + area.height - Look.below - stripPart + seam - board.height)
 
     // Another window took the focus: it is in front already, so there is nothing to animate.
     onVisibleChanged: if (!visible && wanted) {
@@ -115,7 +117,7 @@ PlasmaCore.Dialog {
         id: board
 
         width: Math.round(sheet.paperWidth) + (sheet.middle ? 2 * sheet.shade : sheet.shade)
-        height: Math.round(Math.min(Math.max(sheet.reach, sheet.paperHeight), sheet.tallest)) - sheet.stripPart + sheet.shade
+        height: Math.round(Math.min(Math.max(sheet.reach, sheet.paperHeight), sheet.tallest)) - sheet.stripPart + sheet.seam + sheet.shade
         focus: true
         Keys.onPressed: event => {
             event.accepted = false;
@@ -138,7 +140,7 @@ PlasmaCore.Dialog {
             property real full: Math.round(sheet.standing)
 
             x: sheet.stand === Sheet.Stand.Left ? 0 : sheet.shade
-            y: board.height + sheet.stripPart - Math.round(full * sheet.rise)
+            y: board.height + sheet.stripPart - sheet.seam - Math.round(full * sheet.rise)
             width: Math.round(sheet.paperWidth)
             height: full
 
