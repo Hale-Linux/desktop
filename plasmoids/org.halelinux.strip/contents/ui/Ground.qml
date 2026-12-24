@@ -1,7 +1,7 @@
 /*
     What the words of the strip stand on. Over the sky of Hale that is nothing at all. A window
-    pushed below the strip, or a picture somebody chose as wallpaper, gets the plain colour of the
-    sky in front of it, because the words must stay readable. Who wants to see through it can: then
+    pushed below the strip, a picture or a colour somebody chose as wallpaper, and a sky of the other
+    time of day get the plain colour of the sky in front of them, because the words must stay readable. Who wants to see through it can: then
     the ground is only as dense as it has to be where words stand, and thinner between them.
 */
 import QtQuick
@@ -16,13 +16,16 @@ Item {
 
     required property ContainmentItem strip
     property bool foreign: false
+    // "night" or "day" when the sky does not follow the desktop
+    property string fixed: ""
+    readonly property bool strange: foreign || fixed !== "" && (fixed === "day") !== Hale.Look.day
     // the groups of widgets
     property list<Item> groups
     property bool loose: false
     readonly property bool covered: tasks.count > 0
     readonly property real thin: Hale.Look.strip.opacity
 
-    opacity: covered || foreign || Hale.Look.strip.ground ? 1 : 0
+    opacity: covered || strange || Hale.Look.strip.ground ? 1 : 0
     visible: opacity > 0
 
     Behavior on opacity {
@@ -90,6 +93,8 @@ Item {
             const plugin = String(reply.value?.wallpaperPlugin ?? "");
             const kind = String(reply.value?.Kind ?? "sky");
             ground.foreign = plugin !== "" && (plugin !== "org.halelinux.wallpaper" || kind !== "sky");
+            const mood = String(reply.value?.Mood ?? "auto");
+            ground.fixed = mood === "night" || mood === "day" ? mood : "";
         }, () => {});
     }
 

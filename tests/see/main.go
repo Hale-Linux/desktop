@@ -4,6 +4,7 @@
 //	see at NAME [ROLE]     the middle of the thing with this name, for hands; NAME can end in *
 //	see text NAME [ROLE]   its description
 //	see is NAME [ROLE]     only the exit status
+//	see contrast PICTURE X Y WIDTH HEIGHT    between the lightest and the darkest point there
 package main
 
 import (
@@ -145,6 +146,9 @@ func (r *reader) find(name, role string) (found *thing, err error) {
 }
 
 func run(args []string) error {
+	if args[0] == "contrast" {
+		return contrast(args[1:])
+	}
 	time.AfterFunc(20*time.Second, func() { fmt.Fprintln(os.Stderr, "see: no answer"); os.Exit(1) })
 	r, err := open()
 	if err != nil {
@@ -197,7 +201,7 @@ func run(args []string) error {
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: see {tree [PROGRAM] | at NAME [ROLE] | text NAME [ROLE] | value NAME [ROLE] | is NAME [ROLE]}")
+		fmt.Fprintln(os.Stderr, "usage: see {tree [PROGRAM] | at NAME [ROLE] | text NAME [ROLE] | value NAME [ROLE] | is NAME [ROLE] | contrast PICTURE X Y WIDTH HEIGHT}")
 		os.Exit(64)
 	}
 	if err := run(os.Args[1:]); err != nil {

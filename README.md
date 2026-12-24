@@ -39,6 +39,13 @@ reads it, and whatever is broken or out of its limits becomes a value that works
 least 0.35 opaque, text is 0.8 to 2 times its size, and words keep a contrast of 4.5 to what they stand on. The
 lock screen always has the looks of Hale.
 
+Below the input of the side panel stands whom the next chat is with: Memo, or another assistant such as Claude or
+Codex. The list behind that name comes from the property `Assistants` (CONTRACTS.md of `core`, chapter 4), leads to
+signing in, and makes one the main assistant that the field asks too. Memo is always in it. A chat keeps its assistant.
+
+The words of the strip stand on the sky itself. Over a window, a picture, a plain colour or a sky of the other time of
+day they get a ground, as dense as they need to be read; the scene `ground` measures that.
+
 The field with its ring, the side panel, the stream, the status icons and the strip can look different but not go
 away: edit mode does not offer to remove them, and once after login `hale-strip.service` puts back a missing one.
 A desktop that somebody arranged without the strip is left alone.
