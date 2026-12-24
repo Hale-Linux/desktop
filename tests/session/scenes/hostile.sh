@@ -37,7 +37,10 @@ write; began=$SECONDS
 check "an endless loop is found" until_ 60 said dongu stopped; echo "note after $((SECONDS - began)) s"
 sleep 1; shot loop
 check "the reason is told" said dongu "loop without an end"
-check "the others run" eval 'said saat running && said yuk running && said isler running'
+# They are drawn by a program that is started again, so they may be away for a moment, but only for that.
+honest() { said saat running && said yuk running && said isler running; }
+back() { local from; from=$(date +%s%3N); check "$1" until_ 5 honest; echo "note back after $(($(date +%s%3N) - from)) ms"; }
+back "the others run"
 check "one program again" until_ 20 eval '[[ $(drawing | wc -w) = 1 ]]'
 drop dongu; put bellek tests/widgets/memory center 0 0 200 100; write; began=$SECONDS
 check "somebody who wants all memory is found" until_ 60 said bellek stopped; echo "note after $((SECONDS - began)) s"
@@ -45,5 +48,6 @@ check "and why" said bellek "too much memory"
 drop bellek; put cok tests/widgets/many center 0 0 200 100; write; began=$SECONDS
 check "a flood of windows is found" until_ 60 said cok stopped; check "and why" said cok "more than 28 surfaces"; echo "note after $((SECONDS - began)) s"
 check "a repaired one gets another chance" eval 'put cok widgets/examples/clock center 0 0 200 100; write; until_ 10 said cok running'
-check "the honest ones still run" eval 'said saat running && said yuk running && said isler running'
+back "the honest ones run again"
+sleep 4; check "and stay" honest
 kill $widgets; wait $widgets
