@@ -88,8 +88,10 @@ Item {
             wrapMode: Text.Wrap
             color: write.trouble !== "" ? Hale.Look.red : Hale.Look.text3
             text: write.trouble || (write.elsewhere ? Hale.Words.memoBusy : "")
-            onTextChanged: if (text !== "") {
-                write.say(text);
+            onTextChanged: now => {
+                if (now !== "") {
+                    write.say(now);
+                }
             }
         }
         Flow {

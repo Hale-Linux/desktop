@@ -38,10 +38,19 @@ Item {
         id: bubble
         x: message_.mine ? message_.width - width : 0
         // a short question gets a small bubble
-        width: message_.mine && shown.count === 0 ? Math.min(message_.most, Math.ceil(line.implicitWidth) + 30) : message_.most
+        width: message_.mine && shown.count === 0 ? Math.min(message_.most, Math.ceil(ruler.implicitWidth) + 30) : message_.most
         height: parent.height
         radius: Hale.Look.round
         color: message_.mine ? Hale.Look.over(Hale.Look.sheet, Hale.Look.selection) : Hale.Look.over(Hale.Look.sheet, Hale.Look.faint(Hale.Look.text, 0.05))
+    }
+
+    // How long the question is without a break. The line itself cannot tell: it is as wide as the bubble.
+    Hale.Copy {
+        id: ruler
+        visible: false
+        size: line.size
+        text: message_.mine ? message_.words : ""
+        Accessible.ignored: true
     }
 
     Column {
