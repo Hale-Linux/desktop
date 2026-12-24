@@ -18,7 +18,7 @@ Hale.Rolls {
     // answered in this sheet, or on the screen of the system
     readonly property bool here: pending !== null && pending.where === "here"
     // for a screen reader
-    readonly property string spoken: trouble !== "" ? trouble
+    readonly property string spoken: shut ? Hale.Words.notOpened : trouble !== "" ? trouble
         : pending !== null ? [Hale.Session.word, pending.title, pending.text].join(". ")
         : running ? Hale.Session.word : Hale.Marks.plain(answer)
     readonly property string answer: String(request.answer ?? "")
@@ -27,7 +27,8 @@ Hale.Rolls {
     property string outcome: ""
     // the question did not reach Memo
     property string trouble: ""
-    signal leave
+    // Memo's window did not come
+    property bool shut: false
 
     readonly property bool finished: !running && String(request.id ?? "") !== ""
 
@@ -154,10 +155,7 @@ Hale.Rolls {
                 visible: page.trouble === "" && Hale.Session.present
                 size: 16
                 text: Hale.Words.inMemo
-                onTriggered: {
-                    page.leave();
-                    Hale.Session.openAssistant(() => {});
-                }
+                onTriggered: page.openMemo()
             }
             Hale.Copy {
                 visible: page.outcome !== ""
@@ -166,7 +164,16 @@ Hale.Rolls {
                 text: page.outcome
             }
         }
+        Hale.Copy {
+            width: Math.min(page.width, 640)
+            visible: page.shut
+            topPadding: 14
+            wrapMode: Text.Wrap
+            color: Hale.Look.red
+            text: Hale.Words.notOpened
+        }
     }
 
     signal askAgain(string text)
+    signal openMemo
 }

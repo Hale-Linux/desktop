@@ -89,6 +89,7 @@ type stage struct {
 	since      int64
 	ready      bool
 	configured bool
+	shut       bool // the window of the assistant does not open
 	pending    int32
 	current    *request
 	events     []event
@@ -114,7 +115,7 @@ func (s *stage) set(name string) error {
 	s.turn++
 	s.state, s.word, s.detail = "idle", both{"Hazır", "Ready"}, both{}
 	s.step, s.steps, s.since, s.pending = 0, 0, 0, 0
-	s.ready, s.configured, s.current = true, true, nil
+	s.ready, s.configured, s.shut, s.current = true, true, false, nil
 	s.events = story(time.Now())
 	play(s)
 	return nil

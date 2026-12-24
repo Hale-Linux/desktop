@@ -12,6 +12,11 @@ TestCase {
     Field.Pages {
         id: pages
     }
+    SignalSpy {
+        id: leaving
+        target: pages
+        signalName: "leave"
+    }
     Flow.Stream {
         id: stream
         width: 460
@@ -58,6 +63,28 @@ TestCase {
         compare(Hale.Session.able, data.able);
         compare(Hale.Session.busy, data.busy);
         verify(Hale.Session.word !== "");
+    }
+
+    // The way to set Memo up. A sheet that closes before its window is there would leave nothing.
+    function test_setUp(): void {
+        scene("unconfigured", "off");
+        pages.begin();
+        leaving.clear();
+        pages.openMemo();
+        tryCompare(leaving, "count", 1);
+        compare(pages.shut, false);
+    }
+    function test_setUpWithoutWindow(): void {
+        scene("shut", "off");
+        pages.begin();
+        leaving.clear();
+        pages.openMemo();
+        tryCompare(pages, "shut", true);
+        compare(leaving.count, 0);
+        // the next time it is tried anew
+        pages.end();
+        pages.begin();
+        compare(pages.shut, false);
     }
 
     // Before anything was ever asked there is nothing to show, and the first question must stay.

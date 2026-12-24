@@ -259,8 +259,17 @@ func (v *service) Decide(id string, allow bool) *dbus.Error {
 	return nil
 }
 
-func (v *service) OpenApproval() *dbus.Error  { fmt.Println("approval screen"); return nil }
-func (v *service) OpenAssistant() *dbus.Error { fmt.Println("assistant"); return nil }
+func (v *service) OpenApproval() *dbus.Error { fmt.Println("approval screen"); return nil }
+
+func (v *service) OpenAssistant() *dbus.Error {
+	v.stage.mu.Lock()
+	defer v.stage.mu.Unlock()
+	if v.stage.shut {
+		return refused("NotReady", errors.New("the assistant is not installed"))
+	}
+	fmt.Println("assistant")
+	return nil
+}
 
 func (v *service) SetMood(mood string) *dbus.Error {
 	if mood != "auto" && mood != "night" && mood != "day" {

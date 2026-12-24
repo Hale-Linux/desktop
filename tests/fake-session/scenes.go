@@ -33,6 +33,11 @@ func init() {
 			s.state, s.ready, s.configured = "off", false, false
 			s.word, s.detail = both{"Kapalı", "Off"}, both{"Yardımcının ayarı yapılmadı", "The assistant is not set up yet"}
 		},
+		// and its window does not come either
+		"shut": func(s *stage) {
+			s.state, s.ready, s.configured, s.shut = "off", false, false, true
+			s.word, s.detail = both{"Kapalı", "Off"}, both{"Yardımcının ayarı yapılmadı", "The assistant is not set up yet"}
+		},
 		"off": func(s *stage) {
 			s.state, s.ready = "off", false
 			s.word, s.detail = both{"Kapalı", "Off"}, both{"Yardımcı kurulu değil", "The assistant is not installed"}

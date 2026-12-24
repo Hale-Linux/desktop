@@ -14,6 +14,7 @@ Item {
     required property Field field
     property alias text: input.text
     readonly property alias writer: input
+    readonly property alias block: block
     readonly property real way: field.rise
     // The closed field as seen from the paper. It moves when applications come and go, so it is
     // measured again on the way.

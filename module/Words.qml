@@ -111,6 +111,7 @@ QtObject {
 
     // Memo is missing
     readonly property string setUp: say("Memo’yu kur", "Set up Memo")
+    readonly property string notOpened: say("Memo’nun penceresi açılamadı. Yeniden dene, yine olmazsa bilgisayarı yeniden başlat.", "Memo’s window did not open. Try again, and if it still does not, restart the computer.")
     readonly property string interrupted: say("Memo bu iş bitmeden durdu. Yeniden deneyebilirsin.", "Memo stopped before this was done. You can try again.")
     readonly property string setUpTitle: say("Memo henüz kurulmadı", "Memo is not set up yet")
     readonly property string setUpText: say("Kurulunca buraya yazdıklarını anlayıp yapar: ayarları değiştirir, dosyaları düzenler, soruları yanıtlar. Ücretsiz kullanabilir, kendi anahtarını girebilir ya da yalnızca bu bilgisayarda çalışan bir model seçebilirsin.",

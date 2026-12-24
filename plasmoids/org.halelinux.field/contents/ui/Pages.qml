@@ -11,6 +11,9 @@ Item {
     property string at: "start"
     // why a question did not reach Memo
     property string trouble: ""
+    // Memo's window did not come
+    property bool shut: false
+    signal leave
     property bool open: false
     // Memo finished while nobody was looking
     property bool unseen: false
@@ -21,6 +24,7 @@ Item {
         at = Hale.Session.busy || unseen ? "request" : "start";
         unseen = false;
         trouble = "";
+        shut = false;
         Hale.Session.look();
     }
 
@@ -31,6 +35,7 @@ Item {
     }
 
     function ask(text: string): void {
+        shut = false;
         if (!Hale.Session.busy) {
             trouble = "";
             Hale.Session.ask(text, reason => {
@@ -44,6 +49,12 @@ Item {
             });
         }
         at = "request";
+    }
+
+    // The sheet stays until Memo's window comes: it says so when there is none.
+    function openMemo(): void {
+        shut = false;
+        Hale.Session.openAssistant(() => leave(), () => shut = open);
     }
 
     Component.onCompleted: worked = Hale.Session.busy

@@ -109,8 +109,9 @@ Item {
         call("OpenApproval", "", []);
     }
 
-    function openAssistant(failed: var): void {
-        call("OpenAssistant", "", [], undefined, failed);
+    // `done` when the window is on its way.
+    function openAssistant(done: var, failed: var): void {
+        call("OpenAssistant", "", [], done, failed);
     }
 
     // Newest first; `before` in milliseconds, 0 for the newest there are.

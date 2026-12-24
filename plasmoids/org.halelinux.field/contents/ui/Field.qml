@@ -18,12 +18,15 @@ Hale.Sheet {
     required property Item rest
 
     // the results lie over the page while something is typed
-    readonly property Pages pages: Pages {}
+    readonly property Pages pages: Pages {
+        onLeave: sheet.close()
+    }
     readonly property string typed: line.text.trim()
     readonly property string shown: typed !== "" ? "results" : pages.at
     // a question that is answered here and not on the screen of the system
     readonly property bool here: shown === "request" && ((body.item as Request)?.here ?? false)
     readonly property string spoken: !wanted ? "" : typed !== "" ? results.spoken
+        : shown === "setup" ? (body.item as SetUp)?.spoken ?? ""
         : cursor.at ? cursor.at.Accessible.name : (body.item as Request)?.spoken ?? ""
     readonly property bool listing: ["start", "index", "results"].includes(shown)
 
@@ -55,6 +58,15 @@ Hale.Sheet {
     function ask(text: string): void {
         pages.ask(text);
         line.clear();
+    }
+
+    // Enter led here, and there is one thing to do: it is marked, so Enter leads on.
+    function explain(): void {
+        pages.at = "setup";
+        line.clear();
+        if (line.main !== "") {
+            cursor.go(line.block);
+        }
     }
 
     onOpened: {
@@ -160,10 +172,7 @@ Hale.Sheet {
                 sheet.pages.at = "request";
                 line.clear();
             }
-            onSetUp: {
-                sheet.pages.at = "setup";
-                line.clear();
-            }
+            onSetUp: sheet.explain()
         }
     }
 
@@ -174,7 +183,7 @@ Hale.Sheet {
             cursor: sheet.cursor
             onOpened: sheet.close()
             onAsked: sheet.pages.at = "request"
-            onSetUp: sheet.pages.at = "setup"
+            onSetUp: sheet.explain()
         }
     }
     Component {
@@ -190,13 +199,16 @@ Hale.Sheet {
         Request {
             cursor: sheet.cursor
             trouble: sheet.pages.trouble
+            shut: sheet.pages.shut
             onAskAgain: text => sheet.ask(text)
-            onLeave: sheet.close()
+            onOpenMemo: sheet.pages.openMemo()
         }
     }
     Component {
         id: setup
-        SetUp {}
+        SetUp {
+            shut: sheet.pages.shut
+        }
     }
 
     foot: Line {
@@ -225,9 +237,6 @@ Hale.Sheet {
             }
         }
         onDecided: allow => Hale.Session.decide(String(Hale.Session.current.pending?.id ?? ""), allow)
-        onSetUp: {
-            sheet.close();
-            Hale.Session.openAssistant(() => {});
-        }
+        onSetUp: sheet.pages.openMemo()
     }
 }
