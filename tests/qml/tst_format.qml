@@ -26,13 +26,14 @@ TestCase {
 
     function test_dayMonthPattern_data() {
         return [
-            { tag: "tr", long: "d MMMM yyyy dddd", want: "d MMMM" },
-            { tag: "en_US", long: "dddd, MMMM d, yyyy", want: "MMMM d" },
-            { tag: "quoted", long: "dddd, d 'de' MMMM 'de' yyyy", want: "d MMMM" }
+            { tag: "tr", long: "d MMMM yyyy dddd", want: "d MMMM", day: "d MMMM dddd" },
+            { tag: "en_US", long: "dddd, MMMM d, yyyy", want: "MMMM d", day: "dddd, MMMM d" },
+            { tag: "quoted", long: "dddd, d 'de' MMMM 'de' yyyy", want: "d MMMM", day: "dddd, d MMMM" }
         ];
     }
     function test_dayMonthPattern(row) {
         compare(Hale.Format.dayMonthPattern(row.long), row.want);
+        compare(Hale.Format.dayPattern(row.long), row.day);
     }
 
     function test_sentence_data() {

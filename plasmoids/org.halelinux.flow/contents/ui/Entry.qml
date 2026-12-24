@@ -8,6 +8,8 @@ Item {
     id: entry
 
     required property var event
+    // where the titles begin, right of the times
+    property real column: 60
     // the name of the day, for the first entry of an older one
     property string day: ""
     property bool first: false
@@ -79,7 +81,7 @@ Item {
         }
         Hale.Copy {
             id: name
-            x: 60
+            x: entry.column
             width: parent.width - x
             wrapMode: Text.Wrap
             maximumLineCount: 2
@@ -91,7 +93,7 @@ Item {
         Hale.Ring {
             id: ring
             visible: entry.phase !== ""
-            x: 60
+            x: entry.column
             y: result.y
             size: 20
             stroke: 1.6
@@ -102,7 +104,7 @@ Item {
         Text {
             id: result
             anchors { left: name.left; top: name.bottom; topMargin: 3 }
-            width: parent.width - 60 - (action.visible ? action.width + 20 : note.visible ? note.width + 20 : 0)
+            width: parent.width - entry.column - (action.visible ? action.width + 20 : note.visible ? note.width + 20 : 0)
             wrapMode: Text.Wrap
             maximumLineCount: 4
             elide: Text.ElideRight

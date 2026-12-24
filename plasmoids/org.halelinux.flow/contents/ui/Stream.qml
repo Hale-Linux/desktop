@@ -12,6 +12,7 @@ FocusScope {
 
     // loads and listens only while the sheet is open
     property bool active: false
+    property date now: new Date()
     property var events: []
     property bool failed: false
     property bool loaded: false
@@ -23,6 +24,7 @@ FocusScope {
     signal leave
 
     onActiveChanged: if (active) {
+        now = new Date();
         load();
     }
     Connections {
@@ -95,7 +97,15 @@ FocusScope {
         anchors { right: parent.right; baseline: title.baseline }
         size: 15
         color: Hale.Look.text3
-        text: Qt.locale().toString(new Date(), Hale.Format.dayMonthPattern(Qt.locale().dateFormat(Locale.LongFormat)) + " dddd")
+        text: stream.dated(stream.now)
+    }
+
+    // The times stand in a column as wide as the longest one of this locale.
+    Hale.Copy {
+        id: longest
+        visible: false
+        size: 15
+        text: [10, 22].map(hour => Qt.locale().toString(new Date(2026, 0, 1, hour, 58), Qt.locale().timeFormat(Locale.ShortFormat))).join("\n")
     }
 
     ListView {
@@ -125,10 +135,11 @@ FocusScope {
             required property var modelData
             width: ListView.view.width
             event: modelData
+            column: Math.ceil(longest.implicitWidth) + 20
             day: {
-                const before = index > 0 ? stream.events[index - 1].time : Date.now();
+                const before = index > 0 ? stream.events[index - 1].time : stream.now.getTime();
                 const gap = Hale.Format.daysBetween(modelData.time, before);
-                return gap === 0 ? "" : stream.dayName(modelData.time);
+                return gap === 0 ? "" : stream.dayName(modelData.time, stream.now);
             }
             first: index === 0
             marked: ListView.isCurrentItem && ListView.view.activeFocus
@@ -146,14 +157,26 @@ FocusScope {
         }
     }
 
-    function dayName(time: real): string {
-        switch (Hale.Format.daysBetween(time, Date.now())) {
+    // where the list goes on below
+    Rectangle {
+        anchors { left: list.left; right: list.right; top: list.bottom }
+        visible: list.interactive && list.visibleArea.yPosition + list.visibleArea.heightRatio < 0.99
+        height: 1
+        color: Hale.Look.hairline
+    }
+
+    function dated(day: date): string {
+        return Qt.locale().toString(day, Hale.Format.dayPattern(Qt.locale().dateFormat(Locale.LongFormat)));
+    }
+
+    function dayName(time: real, now: date): string {
+        switch (Hale.Format.daysBetween(time, now)) {
         case 0:
             return Hale.Words.today;
         case 1:
             return Hale.Words.yesterday;
         default:
-            return Qt.locale().toString(new Date(time), Hale.Format.dayMonthPattern(Qt.locale().dateFormat(Locale.LongFormat)) + " dddd");
+            return dated(new Date(time));
         }
     }
 

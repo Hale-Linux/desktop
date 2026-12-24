@@ -38,6 +38,12 @@ function dayMonthPattern(longFormat) {
     return day >= 0 && month >= 0 && month < day ? "MMMM d" : "d MMMM";
 }
 
+// The same with the name of the day, which some locales write first.
+function dayPattern(longFormat) {
+    const pattern = dayMonthPattern(longFormat);
+    return /^\s*dddd/.test(String(longFormat)) ? "dddd, " + pattern : pattern + " dddd";
+}
+
 function words(text) {
     const trimmed = String(text).trim();
     return trimmed === "" ? 0 : trimmed.split(/\s+/).length;
