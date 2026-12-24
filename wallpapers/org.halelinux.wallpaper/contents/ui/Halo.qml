@@ -14,12 +14,15 @@ Item {
     property string phase: "idle"
     property color ink: Hale.Look.ring
 
-    readonly property bool telling: ["working", "waiting", "failed"].includes(phase)
+    readonly property bool telling: tells(phase)
+    function tells(what: string): bool {
+        return ["working", "waiting", "failed"].includes(what);
+    }
     // the same place as in the sky, so that it lies on the ring of the pictures of Hale
     readonly property real radius: Math.min(height * 0.5556, width * 0.46)
-    // what it said last, while it fades
+    // What it said last, while it fades. `telling` is still the old one when the phase changes.
     property string said: "working"
-    onPhaseChanged: if (telling) {
+    onPhaseChanged: if (tells(phase)) {
         said = phase;
     }
 
