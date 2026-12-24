@@ -70,6 +70,7 @@ Item {
     // The sky keeps its own colours, because its mood can be fixed.
     readonly property var daySky: design.daySky
     readonly property color dayRing: design.moods.day.ring
+    readonly property color nightRing: design.moods.night.ring
     readonly property color nightSky: design.moods.night.sky
 
     // The strip: 56 px in all, its line 14 px from the edge of the screen, the ring standing on it. At

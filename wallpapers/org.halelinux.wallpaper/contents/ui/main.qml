@@ -1,5 +1,6 @@
 /*
-    The wallpaper: the sky with the great halo, whose ring shows the state of Memo.
+    The wallpaper: the sky with the great halo, whose ring shows the state of Memo. Instead of the sky
+    a picture or a colour can lie there; then the ring appears over it while there is something to show.
 
     The sky is drawn once into one texture of the size of the screen and only again when the state
     or the mood changes. While Memo works, a thin strip that follows the ring is drawn on top; at
@@ -20,9 +21,48 @@ WallpaperItem {
     readonly property bool inside: configuration.ShowState !== false
     readonly property string phase: inside ? Hale.Session.phase : "idle"
 
+    readonly property string kind: String(configuration.Kind ?? "sky")
+    readonly property string picture: String(configuration.Picture ?? "")
+    readonly property string tint: String(configuration.Color ?? "")
+    // a picture that is gone or broken leaves the sky, not a black screen
+    readonly property bool painted: kind === "picture" && picture !== "" && !broken
+    readonly property bool coloured: kind === "color" && /^#[0-9a-f]{6}$/i.test(tint)
+    property bool broken: false
+    onPictureChanged: broken = false
+    onKindChanged: broken = false
+
     Loader {
         anchors.fill: parent
-        sourceComponent: GraphicsInfo.api === GraphicsInfo.Software ? plain : sky
+        sourceComponent: root.painted ? paper : root.coloured ? colour : GraphicsInfo.api === GraphicsInfo.Software ? plain : sky
+    }
+    Loader {
+        anchors.fill: parent
+        active: (root.painted || root.coloured) && root.inside
+        sourceComponent: Halo {
+            day: root.day
+            phase: root.phase
+            ink: !root.coloured ? (root.day ? Hale.Look.dayRing : Hale.Look.nightRing)
+                : root.lightness(root.tint) > 0.5 ? "#2A2723" : "#ECE9E3"
+        }
+    }
+
+    function lightness(color: color): real {
+        return 0.3 * color.r + 0.59 * color.g + 0.11 * color.b;
+    }
+
+    Component {
+        id: paper
+        Picture {
+            place: root.picture
+            day: root.day
+            onLost: root.broken = true
+        }
+    }
+    Component {
+        id: colour
+        Rectangle {
+            color: root.tint
+        }
     }
 
     Loader {

@@ -5,6 +5,18 @@
       http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
   <kcfgfile name=""/>
   <group name="General">
+    <entry name="Kind" type="String">
+      <label>sky, picture or color</label>
+      <default>sky</default>
+    </entry>
+    <entry name="Picture" type="String">
+      <label>a picture, or the folder of a wallpaper with one for the night and one for the day</label>
+      <default></default>
+    </entry>
+    <entry name="Color" type="String">
+      <label>#RRGGBB</label>
+      <default></default>
+    </entry>
     <entry name="Mood" type="String">
       <label>auto, night or day</label>
       <default>auto</default>

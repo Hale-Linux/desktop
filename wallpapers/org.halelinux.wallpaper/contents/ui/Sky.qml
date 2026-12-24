@@ -46,7 +46,7 @@ Item {
         property real cutAt: Hale.Look.ringCutAt * Math.PI / 180
         property point slip: Hale.Look.ringSlip
         // The line of the strip is the horizon: nothing of the halo crosses what stands there.
-        property real foot: Hale.Look.above ? 0 : Hale.Look.stripHeight * scene.pixel
+        property real foot: Hale.Look.above ? 1 : Hale.Look.stripHeight * scene.pixel
         property color above: Hale.Look.daySky.top
         property color between: Hale.Look.daySky.middle
         property color beneath: Hale.Look.daySky.bottom

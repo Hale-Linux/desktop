@@ -36,6 +36,15 @@ windows() {
     gdbus call --session -d org.kde.KWin -o /Scripting -m org.kde.kwin.Scripting.unloadScript w$id >/dev/null
     sed -n "s/^.*$id //p" /logs/kwin.log
 }
+# Where something stands in the window that has the keyboard: a program only knows places in its own window.
+inside() {
+    local id at origin; id=i$RANDOM$RANDOM
+    echo "const w = workspace.activeWindow; print('$id', Math.round(w.clientGeometry.x), Math.round(w.clientGeometry.y));" > /tmp/$id.js
+    local number; number=$(gdbus call --session -d org.kde.KWin -o /Scripting -m org.kde.kwin.Scripting.loadScript /tmp/$id.js $id | tr -dc 0-9)
+    gdbus call --session -d org.kde.KWin -o /Scripting/Script"$number" -m org.kde.kwin.Script.run >/dev/null; sleep 0.3
+    origin=$(sed -n "s/^.*$id //p" /logs/kwin.log | tail -1); at=$(see at "$@") || return 1
+    echo $((${at% *} + ${origin% *})) $((${at#* } + ${origin#* }))
+}
 # "see" tells what a screen reader finds; "see at" gives a place on the screen for hands.
 listen() { for key in IsEnabled; do
     gdbus call --session -d org.a11y.Bus -o /org/a11y/bus -m org.freedesktop.DBus.Properties.Set org.a11y.Status $key '<true>' >/dev/null

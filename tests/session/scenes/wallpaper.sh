@@ -1,0 +1,19 @@
+# What the desktop shows is chosen in its own settings, with pictures to choose from. Needs the
+# wallpapers of the brand repository: -b, or a system that has them.
+if [[ ! -d /usr/share/wallpapers/HaleSea ]]; then
+    echo "note the wallpapers of Hale are not here, so choosing one was NOT tried"; echo "ok nothing to choose"; return 0
+fi
+say() { [[ $FAKE_LANG == tr ]] && echo "$1" || echo "$2"; }
+kept() { grep -q "^$1=.*$2" ~/.config/plasma-org.kde.plasma.desktop-appletsrc; }
+
+# the menu opens at the pointer; its entry for the desktop is the last but one
+hands move 300 300 rightclick wait 1200 move 420 564 click wait 4000
+shot dialog
+check "the living sky is chosen at first" see is "$(say "Canlı gökyüzü" "Living sky")" "radio button"
+hands move $(inside "$(say Ufuk Horizon)" "radio button") click wait 1000
+shot chosen
+hands move $(inside "$(say Tamam OK)" button) click wait 1500
+check "a picture of Hale is kept" until_ 15 kept Picture /usr/share/wallpapers/HaleSea
+check "as a picture of the plugin of Hale" kept Kind picture
+play Scene working; sleep 1.5; shot working
+play Scene idle

@@ -16,6 +16,7 @@ Item {
     property alias pixel: strip.pixel
     property alias foot: strip.foot
     property alias sky: strip.sky
+    property alias ink: strip.ink
 
     // The small ring turns in 3.6 s. The great one is forty times as large and would race around
     // the screen, so it takes eight times as long.
