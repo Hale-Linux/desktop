@@ -121,6 +121,11 @@ QtObject {
     readonly property string flow: say("Akış", "Activity")
     readonly property string cannotUndo: say("Geri alınamaz", "Can’t be undone")
     readonly property string runs: say("Sürüyor", "In progress")
+    // never a hundred before it is done
+    function percent(part: real): string {
+        const n = Math.floor(Math.max(0, Math.min(0.99, part)) * 100 + 1e-6);
+        return say("%" + n, n + "%");
+    }
     readonly property string waitsForYou: say("Onayını bekliyor", "Waiting for you")
     readonly property string refused: say("Onaylamadın, hiçbir şey değişmedi.", "You said no, so nothing changed.")
     readonly property string toApproval: say("Onaya git", "Go to approval")

@@ -32,9 +32,9 @@ Hale.Rolls {
     readonly property bool finished: !running && String(request.id ?? "") !== ""
 
     onAnswerChanged: follow()
-    onFinishedChanged: findChanges()
+    onFinishedChanged: begin()
     readonly property string which: String(request.id ?? "")
-    onWhichChanged: findChanges()
+    onWhichChanged: begin()
 
     // New words stay in sight, unless somebody scrolled up to read.
     function follow(): void {
@@ -43,15 +43,19 @@ Hale.Rolls {
         }
     }
 
-    function findChanges(): void {
+    function begin(): void {
         outcome = "";
         changes = [];
-        if (!finished) {
+        findChanges();
+    }
+
+    function findChanges(): void {
+        if (!finished || outcome !== "") {
             return;
         }
         const id = request.id, ask = request.ask;
         Hale.Session.flow(12, 0, events => {
-            if (page.request.id === id) {
+            if (page.request.id === id && page.outcome === "") {
                 page.changes = events.filter(event => event.actor === "memo" && event.undo === "yes"
                     && event.state === "done" && event.reason === ask);
             }
@@ -75,10 +79,13 @@ Hale.Rolls {
     Connections {
         target: Hale.Session
         function onFlowChanged(): void {
-            if (page.outcome === "") {
-                page.findChanges();
-            }
+            soon.start();
         }
+    }
+    Timer {
+        id: soon
+        interval: 250
+        onTriggered: page.findChanges()
     }
 
     Column {

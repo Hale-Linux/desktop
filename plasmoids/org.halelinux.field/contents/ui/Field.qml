@@ -217,8 +217,12 @@ Hale.Sheet {
                 sheet.cursor.trigger();
             }
         }
-        onTouched: if (sheet.quiet) {
-            pause.restart();
+        onTouched: {
+            // the keys count now, not what the pointer still rests on
+            sheet.aimed = false;
+            if (sheet.quiet) {
+                pause.restart();
+            }
         }
         onDecided: allow => Hale.Session.decide(String(Hale.Session.current.pending?.id ?? ""), allow)
         onSetUp: {

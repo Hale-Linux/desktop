@@ -26,6 +26,8 @@ PlasmaCore.Dialog {
     property bool wanted: false
     // On the screen, while the keyboard is still where it was, see Typing.qml.
     property bool quiet: false
+    // The pointer moved since the sheet opened. One that only rests somewhere points at nothing.
+    property bool aimed: false
 
     // rises and sinks with the paper; its lower edge is the lower edge of the window
     default property alias content: body.data
@@ -53,6 +55,7 @@ PlasmaCore.Dialog {
             return;
         }
         wanted = true;
+        aimed = false;
         sink.stop();
         if (!visible) {
             dress();
@@ -195,6 +198,19 @@ PlasmaCore.Dialog {
             width: paper.width
             anchors.bottom: parent.bottom
             height: Look.stripHeight - Look.below
+        }
+        // keeps the pointer from what is below until then; clicks go through
+        Item {
+            anchors.fill: parent
+            visible: !sheet.aimed
+            HoverHandler {
+                property point first
+                blocking: true
+                onHoveredChanged: first = point.scenePosition
+                onPointChanged: if (hovered && Math.abs(point.scenePosition.x - first.x) + Math.abs(point.scenePosition.y - first.y) > 4) {
+                    sheet.aimed = true;
+                }
+            }
         }
     }
 

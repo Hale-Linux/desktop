@@ -134,7 +134,8 @@ Item {
         }
     }
 
-    // How it ended, as styled text: only the word for a failure has a colour.
+    // How it goes or how it ended, as styled text: only the word for a failure has a colour. What
+    // the service tells is a whole sentence.
     function said(): string {
         const plain = text => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, " ");
         const red = text => "<font color='" + Hale.Look.red + "'>" + plain(text) + "</font>";
@@ -142,14 +143,18 @@ Item {
             return red(answer === "not undone" ? Hale.Words.notUndone : Hale.Words.notRetried) + " " + plain(Hale.Words.asBefore);
         }
         switch (outcome) {
-        case "running":
-            return plain(Hale.Words.runs + (detail !== "" ? ", " + detail : "."));
+        case "running": {
+            const sentence = detail || Hale.Words.runs + ".", part = Number(event.progress?.part);
+            return plain(part > 0 && part <= 1 ? sentence.replace(/\.$/, "") + ", " + Hale.Words.percent(part) + "." : sentence);
+        }
         case "waiting":
-            return plain(Hale.Words.waitsForYou + (detail !== "" ? ": " + detail : "."));
-        case "failed":
-            return red(Hale.Words.failed + ".") + " " + plain(detail || String(event.reason ?? ""));
+            return plain(detail || Hale.Words.waitsForYou + ".");
+        case "failed": {
+            const why = detail.startsWith(Hale.Words.failed) ? detail.slice(Hale.Words.failed.length).replace(/^[.:,\s]+/, "") : detail;
+            return red(Hale.Words.failed + ".") + (why !== "" ? " " + plain(why) : "");
+        }
         case "refused":
-            return plain(Hale.Words.refused);
+            return plain(detail || Hale.Words.refused);
         default:
             return plain(detail);
         }

@@ -224,7 +224,7 @@ func (v *service) Undo(id string) (string, *dbus.Error) {
 
 func (v *service) Retry(id string) *dbus.Error {
 	err := v.stage.change(id, func(e *event) error {
-		e.State, e.Detail = "running", both{"yeniden deneniyor.", "trying again."}
+		e.State, e.Detail = "running", both{"Yeniden deneniyor.", "Trying again."}
 		return nil
 	})
 	if err != nil {
@@ -286,7 +286,29 @@ func (c control) Scene(name string) *dbus.Error {
 	c.v.tell()
 	c.v.flowChanged()
 	c.v.say("", "step", "")
+	if name == "download" {
+		go c.v.download()
+	}
 	return nil
+}
+
+// download brings the first event forward ten times a second, like haled does.
+func (v *service) download() {
+	s := v.stage
+	s.mu.Lock()
+	turn := s.turn
+	s.mu.Unlock()
+	for part := 0.1; part < 1; part += 0.005 {
+		time.Sleep(100 * time.Millisecond)
+		s.mu.Lock()
+		if s.turn != turn || s.events[0].State != "running" {
+			s.mu.Unlock()
+			return
+		}
+		s.events[0].Progress = &progress{Part: part, Bytes: uint64(part * 412e6), Total: 412e6, Rate: 2060000, ETA: uint64((1 - part) * 200)}
+		s.mu.Unlock()
+		v.flowChanged()
+	}
 }
 
 // Away makes the service leave the bus for so many milliseconds, or for good when that is 0.

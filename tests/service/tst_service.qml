@@ -1,7 +1,9 @@
+import QtQuick
 import QtTest
 import org.halelinux.desktop as Hale
 import org.kde.plasma.workspace.dbus as DBus
 import "../../plasmoids/org.halelinux.field/contents/ui" as Field
+import "../../plasmoids/org.halelinux.flow/contents/ui" as Flow
 
 // The desktop and the session service, from the first question to a service that goes away.
 TestCase {
@@ -9,6 +11,11 @@ TestCase {
 
     Field.Pages {
         id: pages
+    }
+    Flow.Stream {
+        id: stream
+        width: 460
+        height: 700
     }
 
     function command(member: string, signature: string, value: var): void {
@@ -32,6 +39,7 @@ TestCase {
             pages.end();
         }
         pages.unseen = false;
+        stream.active = false;
         tryCompare(Hale.Session, "present", true);
         scene("empty", "idle");
     }
@@ -156,6 +164,24 @@ TestCase {
         Hale.Session.cancel(Hale.Session.current.id);
         tryVerify(() => Hale.Session.current.state === "cancelled");
         tryCompare(Hale.Session, "phase", "idle");
+    }
+
+    // Many times a second there is news, and the entry stays the same one.
+    function test_download(): void {
+        scene("download", "idle");
+        stream.active = true;
+        tryVerify(() => stream.events.length > 5);
+        const list = findChild(stream, "list"), entry = list.itemAtIndex(0);
+        verify(entry);
+        compare(entry.event.id, "E0");
+        const before = entry.said();
+        verify(before.includes("%"), before);
+        tryVerify(() => entry.said() !== before);
+        compare(list.itemAtIndex(0), entry);
+        compare(entry.offer, "stop");
+        entry.act();
+        tryVerify(() => entry.offer === "retry");
+        compare(list.itemAtIndex(0), entry);
     }
 
     function test_flow(): void {

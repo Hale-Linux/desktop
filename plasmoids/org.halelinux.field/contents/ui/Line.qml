@@ -20,11 +20,12 @@ Item {
     property real restX: 0
     property real restEnd: 0
     onWayChanged: measure()
+    onMoved: touched()
     readonly property bool request: field.shown === "request"
     // what Memo asks inside the session, or the way to set it up
     readonly property string main: field.shown === "setup" && Hale.Session.present && !Hale.Session.configured ? Hale.Words.setUp
         : request && Hale.Session.phase === "waiting" && field.here ? Hale.Words.allow : ""
-    // a key was pressed, or a text arrived
+    // a key was pressed, the mark moved, or a text arrived
     signal touched
     signal moved(int dx, int dy)
     signal entered

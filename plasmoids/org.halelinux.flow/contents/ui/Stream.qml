@@ -18,7 +18,6 @@ FocusScope {
     property bool loaded: false
     property bool complete: false
     property bool asking: false
-    property string shown: ""
     readonly property int page: 40
     readonly property real wanted: list.y + (events.length > 0 ? list.contentHeight + 14 : 220)
     signal leave
@@ -31,9 +30,18 @@ FocusScope {
         target: Hale.Session
         enabled: stream.active
         function onFlowChanged(): void {
-            stream.load();
+            soon.start();
         }
         function onPresentChanged(): void {
+            stream.load();
+        }
+    }
+
+    // While something is downloaded there is news many times a second.
+    Timer {
+        id: soon
+        interval: 250
+        onTriggered: if (stream.active) {
             stream.load();
         }
     }
@@ -75,15 +83,12 @@ FocusScope {
     }
 
     function show(next: var): void {
-        const text = JSON.stringify(next);
-        if (text === shown) {
-            return;
-        }
-        const at = list.contentY, row = list.currentIndex;
-        shown = text;
+        const top = list.atYBeginning;
         events = next;
-        list.currentIndex = Math.min(row, next.length - 1);
-        list.contentY = Math.max(0, Math.min(at, list.contentHeight - list.height));
+        rows.take(next);
+        if (top) {
+            list.positionViewAtBeginning();
+        }
     }
 
     Keys.onEscapePressed: leave()
@@ -110,6 +115,7 @@ FocusScope {
 
     ListView {
         id: list
+        objectName: "list"
 
         anchors { left: parent.left; right: parent.right; top: title.bottom; topMargin: 18; bottom: parent.bottom }
         focus: true
@@ -117,7 +123,9 @@ FocusScope {
         interactive: contentHeight > height
         boundsBehavior: Flickable.StopAtBounds
         spacing: 21
-        model: stream.events
+        model: Events {
+            id: rows
+        }
         currentIndex: -1
         highlightMoveDuration: Hale.Look.quick
         cacheBuffer: 400
@@ -132,14 +140,13 @@ FocusScope {
 
         delegate: Entry {
             required property int index
-            required property var modelData
+            required property string text
             width: ListView.view.width
-            event: modelData
+            event: Hale.Format.parse(text, {})
             column: Math.ceil(longest.implicitWidth) + 20
             day: {
-                const before = index > 0 ? stream.events[index - 1].time : stream.now.getTime();
-                const gap = Hale.Format.daysBetween(modelData.time, before);
-                return gap === 0 ? "" : stream.dayName(modelData.time, stream.now);
+                const before = stream.events[index - 1]?.time ?? stream.now.getTime();
+                return Hale.Format.daysBetween(event.time, before) === 0 ? "" : stream.dayName(event.time, stream.now);
             }
             first: index === 0
             marked: ListView.isCurrentItem && ListView.view.activeFocus

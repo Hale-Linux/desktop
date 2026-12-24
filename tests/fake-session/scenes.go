@@ -11,6 +11,12 @@ func init() {
 	scenes = map[string]func(*stage){
 		"idle":  func(*stage) {},
 		"empty": func(s *stage) { s.events = nil },
+		// bus.go lets it go on
+		"download": func(s *stage) {
+			s.events = append([]event{{ID: "E0", Time: time.Now().UnixMilli(), Actor: "user", UID: 1000, Tool: "sys_package_env", Action: "bootc_upgrade",
+				Title: both{"Sistem güncelleniyor", "Updating the system"}, Detail: both{"Sürüm 0.3 indiriliyor.", "Downloading version 0.3."},
+				State: "running", Undo: "no", Progress: &progress{Part: 0.1, Total: 412e6}}}, s.events...)
+		},
 		"unconfigured": func(s *stage) {
 			s.state, s.ready, s.configured = "off", false, false
 			s.word, s.detail = both{"Kapalı", "Off"}, both{"Yardımcının ayarı yapılmadı", "The assistant is not set up yet"}
@@ -133,7 +139,7 @@ func story(now time.Time) []event {
 		return midnight.AddDate(0, 0, -days).Add(time.Duration(hour)*time.Hour + time.Duration(minute)*time.Minute).UnixMilli()
 	}
 	events := []event{
-		{Time: today(3 * time.Minute), Actor: "memo", Title: both{"Belgeler yedekleniyor", "Backing up documents"}, Detail: both{"harici diske kopyalıyor.", "copying to the external disk."}, State: "running", Undo: "no"},
+		{Time: today(3 * time.Minute), Actor: "memo", Title: both{"Belgeler yedekleniyor", "Backing up documents"}, Detail: both{"Sürüyor, harici diske kopyalıyor.", "Under way, copying to the external disk."}, State: "running", Undo: "no"},
 		{Time: today(11 * time.Minute), Actor: "memo", Title: both{"Kablosuz kartın güç tasarrufu kapatıldı", "Wireless power saving turned off"}, Detail: both{"Onayınla yapıldı, o zamandan beri kopmadı.", "Done with your approval, no drops since."}, State: "done", Undo: "yes"},
 		{Time: today(168 * time.Minute), Actor: "memo", Title: both{"Taşınma fotoğrafları adlandırıldı", "Photos of the move renamed"}, Detail: both{"18 dosya, çekildikleri güne göre.", "18 files, by the day they were taken."}, State: "done", Undo: "yes"},
 		{Time: today(326 * time.Minute), Actor: "memo", Title: both{"Yazıcı eklenemedi", "The printer was not added"}, Detail: both{"Ağda görünmüyor, hiçbir şey değişmedi.", "It is not on the network. Nothing changed."}, State: "failed", Undo: "no"},

@@ -56,6 +56,16 @@ type event struct {
 	State  string `json:"state"`
 	Undo   string `json:"undo"`
 	Reason string `json:"reason,omitempty"`
+
+	Progress *progress `json:"progress,omitempty"`
+}
+
+type progress struct {
+	Part  float64 `json:"part"`
+	Bytes uint64  `json:"bytes"`
+	Total uint64  `json:"total"`
+	Rate  uint64  `json:"rate"`
+	ETA   uint64  `json:"eta"`
 }
 
 // stage holds everything the desktop can see.
