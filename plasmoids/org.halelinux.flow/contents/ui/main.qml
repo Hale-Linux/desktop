@@ -30,6 +30,8 @@ PlasmoidItem {
     fullRepresentation: Hale.Word {
         Accessible.name: root.waiting ? text + ", " + Hale.Words.waiting : text
         text: Hale.Words.flow
+        // the open ring takes its place while something waits
+        drawing: root.waiting ? "" : "stream"
         open: root.sheet?.wanted ?? false
         onTriggered: root.toggle()
 
@@ -49,7 +51,7 @@ PlasmoidItem {
             area: Plasmoid.containment.screenGeometry
             bar: root.bar
             paperWidth: Math.min(Hale.Look.type(520), area.width * 0.45)
-            paperHeight: Math.min(stream.anchors.topMargin + stream.wanted, Math.max(420, Math.min(Hale.Look.type(680), area.height * (Hale.Look.textScale > 1.2 ? 0.85 : 0.64))))
+            paperHeight: Math.min(stream.anchors.topMargin + stream.anchors.bottomMargin + stream.wanted, Math.max(420, Math.min(Hale.Look.type(680), area.height * (Hale.Look.textScale > 1.2 ? 0.85 : 0.64))))
             onOpened: {
                 stream.active = true;
                 stream.forceActiveFocus();
@@ -58,7 +60,7 @@ PlasmoidItem {
 
             Stream {
                 id: stream
-                anchors { fill: parent; leftMargin: 24; rightMargin: 24; topMargin: 24 }
+                anchors { fill: parent; leftMargin: 24; rightMargin: 24; topMargin: 24; bottomMargin: 14 }
                 onLeave: standing.close()
             }
         }

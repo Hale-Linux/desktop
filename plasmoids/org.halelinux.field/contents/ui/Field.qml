@@ -155,6 +155,7 @@ Hale.Sheet {
             Hale.Push {
                 id: turn
                 readonly property bool markable: true
+                readonly property bool later: true
                 anchors.right: parent.right
                 activeFocusOnTab: false
                 marked: sheet.cursor.at === this

@@ -69,9 +69,6 @@ PlasmaCore.Dialog {
             requestActivate();
         }
         opened();
-        if (Look.still && !hangs) {
-            rise = 1;
-        }
     }
 
     function openQuietly(): void {
@@ -136,11 +133,7 @@ PlasmaCore.Dialog {
         Math.round(hangs ? area.y + lift + Look.stripHeight - over : area.y + area.height - lift - Look.stripHeight + over - board.height))
 
     x: place.x - Math.round(board.x)
-    y: place.y - Math.round(board.y) + push
-    // KWin moves a new window out of the room of a strip at the top, but not one that is there already.
-    // So the place is said once more after the first frame, while nothing of the paper is seen yet.
-    property int push: 0
-
+    y: place.y - Math.round(board.y) + seat.push
     // Another window took the focus: it is in front already, so there is nothing to animate.
     onVisibleChanged: if (!visible && wanted) {
         wanted = false;
@@ -150,11 +143,7 @@ PlasmaCore.Dialog {
     }
     // Start with the first frame on the screen, or half of the way would be over before it is seen.
     onFrameSwapped: if (wanted && rise < 1 && !climb.running) {
-        if (hangs && rise === 0) {
-            push = 1;
-            Qt.callLater(() => push = 0);
-        }
-        climb.start();
+        seat.begin();
     }
     onClosed: quiet = false
     Component.onCompleted: dress()
@@ -178,6 +167,12 @@ PlasmaCore.Dialog {
         MouseArea {
             anchors.fill: parent
             onPressed: sheet.close()
+        }
+        Seat {
+            id: seat
+            onReady: if (sheet.wanted) {
+                climb.start();
+            }
         }
 
         Item {
@@ -238,6 +233,7 @@ PlasmaCore.Dialog {
         to: 1
         duration: Look.normal
         easing.type: Easing.OutCubic
+        onFinished: seat.again()
     }
     readonly property SequentialAnimation sinking: SequentialAnimation {
         id: sink

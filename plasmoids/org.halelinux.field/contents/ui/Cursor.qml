@@ -57,7 +57,8 @@ QtObject {
 
     // From the field, which is below everything: up to the last row, down around to the first.
     function move(dx: int, dy: int): bool {
-        const items = stops();
+        // from the field down one comes to the first application, not to the button above it
+        const items = stops().filter(item => at || dy <= 0 || item["later"] !== true);
         if (items.length === 0) {
             return false;
         }

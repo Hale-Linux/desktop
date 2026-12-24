@@ -237,6 +237,7 @@ QtObject {
     readonly property string yesterday: say("Dün", "Yesterday")
 
     // the clock
+    readonly property string calendar: say("Takvim", "Calendar")
     readonly property string clock: say("Saat ve takvim", "Clock and calendar")
     readonly property string toToday: say("Bugüne dön", "Back to today")
     readonly property string clockSettings: say("Tarih ve saat ayarları", "Date and time settings")

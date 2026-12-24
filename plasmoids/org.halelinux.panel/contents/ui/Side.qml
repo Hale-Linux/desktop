@@ -36,9 +36,6 @@ PlasmaCore.Dialog {
         raise();
         requestActivate();
         talk.begin();
-        if (Hale.Look.still) {
-            rise = 1;
-        }
     }
     function close(): void {
         if (!wanted) {
@@ -74,7 +71,7 @@ PlasmaCore.Dialog {
     color: "transparent"
     visible: false
     x: area.x - Math.round(board.x)
-    y: area.y + (Hale.Look.above ? room : 0) - Math.round(board.y)
+    y: area.y + (Hale.Look.above ? room : 0) - Math.round(board.y) + seat.push
 
     onVisibleChanged: if (!visible && wanted) {
         wanted = false;
@@ -83,7 +80,7 @@ PlasmaCore.Dialog {
         talk.end();
     }
     onFrameSwapped: if (wanted && rise < 1 && !come.running) {
-        come.start();
+        seat.begin();
     }
 
     mainItem: FocusScope {
@@ -108,6 +105,12 @@ PlasmaCore.Dialog {
             }
         }
 
+        Hale.Seat {
+            id: seat
+            onReady: if (panel.wanted) {
+                come.start();
+            }
+        }
         Item {
             id: sheet
             x: panel.apart - Math.round((1 - panel.rise) * board.width)
@@ -133,6 +136,7 @@ PlasmaCore.Dialog {
         to: 1
         duration: Hale.Look.normal
         easing.type: Easing.OutCubic
+        onFinished: seat.again()
     }
     readonly property SequentialAnimation going: SequentialAnimation {
         id: away

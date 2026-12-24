@@ -23,8 +23,7 @@ Item {
     readonly property real most: room > 0 ? room : 900
     readonly property real forWords: pill.width - pill.inset - 14
     readonly property string hint: {
-        const fits = [Hale.Session.present && Hale.Session.configured ? Hale.Words.hint : Hale.Words.hintAlone, Hale.Words.hintShort];
-        return fits.find(one => measure.advanceWidth(one) <= forWords) ?? "";
+        return [full, brief].find(one => one.implicitWidth <= forWords)?.text ?? "";
     }
 
     Layout.minimumWidth: 200
@@ -43,9 +42,18 @@ Item {
     Keys.onReturnPressed: rest.activated()
     Keys.onSpacePressed: rest.activated()
 
-    FontMetrics {
-        id: measure
-        font: guide.font
+    // only to measure: what a line takes is not always the sum of its letters
+    Hale.Copy {
+        id: full
+        visible: false
+        onStrip: true
+        text: Hale.Session.present && Hale.Session.configured ? Hale.Words.hint : Hale.Words.hintAlone
+    }
+    Hale.Copy {
+        id: brief
+        visible: false
+        onStrip: true
+        text: Hale.Words.hintShort
     }
 
     MouseArea {

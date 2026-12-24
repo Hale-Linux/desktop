@@ -123,7 +123,7 @@ FocusScope {
 
     Item {
         id: middle
-        anchors { left: parent.left; right: parent.right; top: rule.bottom; bottom: write.visible ? write.top : parent.bottom; bottomMargin: 12 }
+        anchors { left: parent.left; right: parent.right; top: rule.bottom; bottom: write.visible ? write.top : lost.visible ? lost.top : parent.bottom; bottomMargin: 12 }
 
         Loader {
             anchors { fill: parent; leftMargin: talk.side; rightMargin: talk.side }
@@ -135,7 +135,9 @@ FocusScope {
             }
         }
         Said {
-            anchors { fill: parent; leftMargin: talk.side; rightMargin: talk.side }
+            // a short chat begins at the top, a long one shows its end
+            anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: talk.side; rightMargin: talk.side }
+            height: Math.min(parent.height, Math.max(60, contentHeight))
             visible: talked.reachable && !talk.listing && !talked.blank
             chat: talked
             onElsewhere: Hale.Session.openChat(talked.at, () => talk.leave(), talked.say)
@@ -158,6 +160,33 @@ FocusScope {
                 talk.listing = false;
                 write.take();
             }
+        }
+    }
+
+    // the chat is there to read, but whom it is with cannot answer
+    Column {
+        id: lost
+        visible: talked.reachable && !talked.able && !talk.listing && !talked.blank
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: talk.side }
+        spacing: 12
+        Hale.Copy {
+            width: parent.width
+            wrapMode: Text.Wrap
+            size: 15
+            text: talked.who.id !== "memo" ? Hale.Words.notReady(talked.who.name) : Hale.Session.present && !Hale.Session.configured ? Hale.Words.setUpShort : Hale.Words.absentShort
+        }
+        Hale.Block {
+            visible: talked.who.id === "memo" && Hale.Session.present && !Hale.Session.configured
+            text: Hale.Words.setUp
+            onTriggered: Hale.Session.openAssistant(() => talk.leave(), () => talked.trouble = Hale.Words.notOpened)
+        }
+        Hale.Copy {
+            width: parent.width
+            visible: text !== ""
+            wrapMode: Text.Wrap
+            size: 14
+            color: Hale.Look.red
+            text: talked.trouble
         }
     }
 

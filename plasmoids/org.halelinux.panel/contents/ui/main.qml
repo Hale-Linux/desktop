@@ -28,6 +28,8 @@ PlasmoidItem {
     fullRepresentation: Hale.Word {
         Accessible.name: Hale.Words.talk
         text: "Memo"
+        drawing: "chat"
+        tip: Hale.Words.talk
         open: root.sheet?.wanted ?? false
         onTriggered: root.toggle()
     }

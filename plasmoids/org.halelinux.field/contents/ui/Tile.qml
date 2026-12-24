@@ -15,9 +15,9 @@ Item {
     required property var source
     required property Cursor cursor
     property Library library: null
-    readonly property int size: Hale.Look.lineMarks ? 40 : 44
+    readonly property int size: Hale.Look.lineMarks ? 40 : 48
     readonly property real room: parent?.width ?? 0
-    readonly property int across: Math.max(3, Math.floor(room / Hale.Look.type(108)))
+    readonly property int across: Math.max(3, Math.floor(room / Hale.Look.type(130)))
 
     readonly property bool markable: true
     readonly property bool marked: cursor.at === tile
@@ -31,7 +31,8 @@ Item {
     // lets go of the pointer when a menu takes it, see AppButton
     enabled: menu === null
     width: Math.floor(room / across)
-    height: 10 + size + 6 + 2 * measure.height + 8
+    // two lines only where one of the neighbours needs them would make rows of different height
+    height: 12 + size + 8 + 2 * measure.height + 4
     Accessible.role: Accessible.Button
     Accessible.name: title
     Accessible.description: meaning
@@ -58,7 +59,7 @@ Item {
         on: tile.marked
     }
     Hale.AppMark {
-        y: 10
+        y: 12
         anchors.horizontalCenter: parent.horizontalCenter
         size: tile.size
         application: tile.app
@@ -68,7 +69,7 @@ Item {
     }
     Hale.Copy {
         id: name
-        y: 10 + tile.size + 6
+        y: 12 + tile.size + 8
         anchors.horizontalCenter: parent.horizontalCenter
         width: parent.width - 12
         horizontalAlignment: Text.AlignHCenter
@@ -76,7 +77,7 @@ Item {
         maximumLineCount: 2
         lineHeight: 1
         elide: Text.ElideRight
-        size: 13
+        size: 15
         color: Hale.Look.text
         text: tile.title
         Accessible.ignored: true

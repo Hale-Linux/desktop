@@ -17,7 +17,8 @@ Item {
     property Item aside: null
     readonly property real besides: aside?.visible ? Math.min(aside.implicitWidth, width * 0.36) + 20 : 0
     default property alias sign: sign.data
-    readonly property int above: group !== "" ? caption.height + 8 : 0
+    property int lead: 4
+    readonly property int above: group !== "" ? caption.y + caption.height + 4 : 0
     readonly property bool warm: marked || area.containsMouse
     signal triggered
 
@@ -31,7 +32,8 @@ Item {
         id: caption
         visible: find.group !== ""
         x: 12
-        y: 4
+        // further from the group before than from its own rows
+        y: find.lead
         width: parent.width - 24
         elide: Text.ElideRight
         size: 13

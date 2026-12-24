@@ -46,6 +46,8 @@ Item {
             // reaches only drawings that follow the colour of the text
             color: mark.color
             animated: false
+            // as large as asked, not the next smaller of the usual sizes
+            roundToIconSize: false
             Connections {
                 target: Fresh
                 function onIcons(): void {

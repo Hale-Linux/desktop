@@ -29,7 +29,7 @@ done
 work=$(mktemp -d)
 trap 'chmod -R u+rwX "$work"; rm -rf "$work"' EXIT
 mkdir -p "$work/bin" "$out"
-(cd "$repo" && CGO_ENABLED=0 go build -o "$work/bin/" ./tests/hands ./tests/see ./tests/fake-session)
+(cd "$repo" && CGO_ENABLED=0 go build -o "$work/bin/" ./tests/hands ./tests/see ./tests/fake-session ./tests/fake-login)
 # Where this computer keeps QML modules can differ from the place in the image.
 qml=lib64/qt6/qml
 [[ -L $root/usr/lib64 ]] && qml=lib/qt6/qml

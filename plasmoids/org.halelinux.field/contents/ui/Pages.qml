@@ -49,7 +49,7 @@ Item {
         open = true;
         fresh = false;
         picked = false;
-        at = Hale.Session.busy || unseen ? "request" : "start";
+        at = Hale.Session.busy || unseen && Hale.Session.current.ask ? "request" : "start";
         unseen = false;
         trouble = "";
         shut = false;

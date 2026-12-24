@@ -8,6 +8,10 @@ Item {
 
     Hale.TextAction { id: action; text: "Durdur" }
     Hale.Block { id: block; y: 60; text: "İzin ver" }
+    Hale.Push { id: push; x: 200; text: "Bütün uygulamalar"; drawing: "grid" }
+    Hale.Push { id: bare; x: 400; text: "Kapat"; drawing: "close"; bare: true }
+    Hale.Word { id: word; x: 200; y: 60; text: "Akış" }
+    Hale.RunningLight { id: light; x: 200; y: 120; width: 200 }
     Hale.KeyCap { id: cap; y: 120; text: "Esc" }
     Hale.Markdown { id: answer; y: 160; width: 400; source: "**bir** iki" }
     Hale.Ring { id: ring; x: 500 }
@@ -38,7 +42,7 @@ Item {
         when: windowShown
 
         function test_triggers_data() {
-            return [{ tag: "words", item: action }, { tag: "block", item: block }];
+            return [{ tag: "words", item: action }, { tag: "block", item: block }, { tag: "button", item: push }, { tag: "drawing", item: bare }];
         }
         function test_triggers(row) {
             spy.target = row.item;
@@ -55,6 +59,28 @@ Item {
             verify(cap.implicitWidth >= cap.implicitHeight);
             verify(block.implicitWidth > 60);
             compare(ring.width, Hale.Look.ringSize);
+        }
+
+        function test_word() {
+            spy.target = word;
+            spy.clear();
+            mouseClick(word);
+            word.forceActiveFocus();
+            keyClick(Qt.Key_Return);
+            compare(spy.count, 2);
+        }
+
+        // Nothing moves on the strip while Memo has nothing to do.
+        function test_light() {
+            verify(!light.moving);
+            light.runs = true;
+            const before = light.at;
+            if (!Hale.Look.still) {
+                tryVerify(() => light.at !== before);
+            }
+            light.runs = false;
+            verify(!light.moving);
+            verify(!light.visible);
         }
 
         function test_answer() {

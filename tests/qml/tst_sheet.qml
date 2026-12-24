@@ -37,7 +37,7 @@ Item {
         name: "Sheet"
         when: windowShown
 
-        // what the paper covers, without the part that the strip draws
+        // what the paper covers
         function covered(sheet: var): rect {
             const at = sheet.mark.mapToItem(null, 0, 0);
             return Qt.rect(sheet.x + at.x, sheet.y + at.y, sheet.mark.width, sheet.mark.height);
@@ -51,22 +51,22 @@ Item {
             const size = Qt.size(sheet.width, sheet.height), at = Qt.point(sheet.x, sheet.y);
             sheet.paperHeight = 600;
             tryCompare(sheet, "rise", 1);
-            tryCompare(sheet.mark, "height", 600 - sheet.stripPart);
+            tryCompare(sheet.mark, "height", 600);
             compare(Qt.size(sheet.width, sheet.height), size);
             compare(Qt.point(sheet.x, sheet.y), at);
             // all of the paper is inside the window
             verify(sheet.mark.mapToItem(null, 0, 0).y >= 0);
             // and it never gets higher than the screen
             sheet.paperHeight = 5000;
-            tryVerify(() => sheet.mark.height === Math.round(sheet.tallest) - sheet.stripPart);
+            tryVerify(() => sheet.mark.height === Math.round(sheet.tallest));
             verify(sheet.mark.mapToItem(null, 0, 0).y >= 0);
         }
 
         function test_place_data(): var {
             return [
-                { tag: "left", stand: Hale.Sheet.Stand.Left, covers: Qt.rect(100, 586, 520, 258) },
-                { tag: "middle", stand: Hale.Sheet.Stand.Middle, covers: Qt.rect(640, 586, 520, 300) },
-                { tag: "right", stand: Hale.Sheet.Stand.Right, covers: Qt.rect(1180, 586, 520, 258) }
+                { tag: "left", stand: Hale.Sheet.Stand.Left, covers: Qt.rect(108, 536, 520, 300) },
+                { tag: "middle", stand: Hale.Sheet.Stand.Middle, covers: Qt.rect(640, 536, 520, 300) },
+                { tag: "right", stand: Hale.Sheet.Stand.Right, covers: Qt.rect(1172, 536, 520, 300) }
             ];
         }
         function test_place(data: var): void {

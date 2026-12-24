@@ -49,6 +49,27 @@ Row {
             y: Math.round((corner.height - height) / 2)
             visible: modelData.status !== PlasmaCore.Types.HiddenStatus
 
+            // The arrow of the status icons has a narrower place than the icons beside it, which looks like a
+            // mistake in the row. It gets the same; a Plasma without such an arrow simply keeps its own way.
+            function part(item: Item, property: string): Item {
+                if (!item || item.hasOwnProperty(property)) {
+                    return item;
+                }
+                for (const child of item.children) {
+                    const found = part(child, property);
+                    if (found) {
+                        return found;
+                    }
+                }
+                return null;
+            }
+            function even(): void {
+                const icons = part(widget, "smallSizeCellLength"), arrow = part(widget, "arrowAnimationDuration");
+                if (icons && arrow && icons["cellWidth"] > 0) {
+                    arrow.Layout.minimumWidth = icons["cellWidth"];
+                }
+            }
+
             Component.onCompleted: {
                 attach();
                 settle();
@@ -61,6 +82,9 @@ Row {
                     widget.parent = place;
                     widget.anchors.fill = place;
                     widget.visible = true;
+                    if (modelData.pluginName === "org.kde.plasma.systemtray") {
+                        Qt.callLater(even);
+                    }
                 }
             }
 

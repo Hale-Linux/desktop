@@ -40,6 +40,7 @@ PlasmoidItem {
     fullRepresentation: Hale.Word {
         Accessible.name: Hale.Words.clock + ", " + text
         weight: Font.Medium
+        tip: Hale.Words.calendar
         text: Hale.Format.clock(root.now, Hale.Look.strip.clock, Hale.Look.strip.date, Qt.locale())
         open: root.sheet?.wanted ?? false
         onTriggered: root.toggle()

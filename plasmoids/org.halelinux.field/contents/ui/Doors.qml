@@ -1,6 +1,5 @@
 /*
-    The row below the lists: settings, and what one does with the computer as a whole. As wide as the
-    applications above it, so both stand in the same columns.
+    The row below the lists: settings, and what one does with the computer as a whole at the right end.
 */
 import QtQuick
 import org.halelinux.desktop as Hale
@@ -14,27 +13,24 @@ Item {
     signal leave
 
     implicitHeight: row.height
-    readonly property real share: Math.floor(width / (1 + [session.canLock, session.canSuspend, session.canLogout, session.canReboot, session.canShutdown].filter(Boolean).length))
+
+    Sessions.SessionManagement {
+        id: session
+    }
 
     component Way: Hale.Push {
         required property Cursor cursor
         readonly property bool markable: true
-        stacked: true
         solid: false
-        size: 13
+        pad: 8
         activeFocusOnTab: false
         marked: cursor.at === this
-    }
-
-    Sessions.SessionManagement {
-        id: session
     }
 
     Row {
         id: row
         Way {
             cursor: doors.cursor
-            width: doors.share
             drawing: "sliders"
             text: Hale.Words.settings
             onTriggered: {
@@ -42,9 +38,11 @@ Item {
                 KCM.KCMLauncher.openSystemSettings("kcm_landingpage");
             }
         }
+    }
+    Row {
+        anchors.right: parent.right
         Way {
             cursor: doors.cursor
-            width: doors.share
             visible: session.canLock
             drawing: "lock"
             text: Hale.Words.lock
@@ -55,7 +53,6 @@ Item {
         }
         Way {
             cursor: doors.cursor
-            width: doors.share
             visible: session.canSuspend
             drawing: "moon"
             text: Hale.Words.sleep
@@ -66,7 +63,6 @@ Item {
         }
         Way {
             cursor: doors.cursor
-            width: doors.share
             visible: session.canLogout
             drawing: "leave"
             text: Hale.Words.logOut
@@ -77,7 +73,6 @@ Item {
         }
         Way {
             cursor: doors.cursor
-            width: doors.share
             visible: session.canReboot
             drawing: "restart"
             text: Hale.Words.restart
@@ -88,7 +83,6 @@ Item {
         }
         Way {
             cursor: doors.cursor
-            width: doors.share
             visible: session.canShutdown
             drawing: "power"
             text: Hale.Words.shutDown

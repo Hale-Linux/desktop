@@ -166,6 +166,7 @@ Item {
         width: parent?.width ?? 0
         // the name of the group stands once, above its first row
         group: index === 0 || results.rows[index - 1]?.group !== modelData.group ? modelData.group : ""
+        lead: index === 0 ? 0 : 16
         title: modelData.title
         detail: Hale.Format.fold(modelData.detail) === Hale.Format.fold(modelData.title) ? "" : modelData.detail
         marked: index === results.mark

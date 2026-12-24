@@ -9,8 +9,8 @@ Item {
     property alias drawing: glyph.name
     property string text
     property int size: 14
-    // the drawing above the word
-    property bool stacked: false
+    // beside what is in it
+    property int pad: 14
     // only the drawing is seen
     property bool bare: false
     property bool solid: true
@@ -19,9 +19,8 @@ Item {
     readonly property bool warm: area.containsMouse
     signal triggered
 
-    implicitWidth: bare ? 36 : stacked ? label.implicitWidth + 16
-        : 14 + (glyph.visible ? glyph.size + 8 : 0) + label.implicitWidth + 14
-    implicitHeight: stacked ? glyph.size + label.implicitHeight + 22 : Math.max(36, label.implicitHeight + 16)
+    implicitWidth: bare ? 36 : pad + (glyph.visible ? glyph.size + 8 : 0) + Math.ceil(label.implicitWidth) + pad
+    implicitHeight: Math.max(36, label.implicitHeight + 16)
     activeFocusOnTab: enabled && visible
     opacity: enabled ? 1 : 0.5
 
@@ -44,20 +43,19 @@ Item {
         id: glyph
         visible: name !== ""
         size: 20
-        x: push.bare || push.stacked ? (push.width - width) / 2 : 14
-        y: push.stacked ? 8 : (push.height - height) / 2
+        x: push.bare ? (push.width - width) / 2 : push.pad
+        y: (push.height - height) / 2
         color: push.warm || push.marked ? Look.text : Look.text2
     }
     Copy {
         id: label
         visible: !push.bare
-        x: push.stacked ? 4 : glyph.visible ? glyph.x + glyph.size + 8 : 14
-        y: push.stacked ? glyph.y + glyph.size + 5 : (push.height - height) / 2
-        width: push.width - x - (push.stacked ? 4 : 10)
-        horizontalAlignment: push.stacked ? Text.AlignHCenter : Text.AlignLeft
+        x: glyph.visible ? glyph.x + glyph.size + 8 : push.pad
+        y: (push.height - height) / 2
+        width: push.width - x - (push.pad - 2)
         elide: Text.ElideRight
         size: push.size
-        weight: push.stacked ? Font.Normal : Font.Medium
+        weight: Font.Medium
         color: push.warm || push.marked ? Look.text : Look.text2
         text: push.text
         Accessible.ignored: true
