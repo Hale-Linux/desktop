@@ -36,6 +36,7 @@ type reference struct {
 }
 
 type thing struct {
+	at                      reference
 	depth                   int
 	role, name, description string
 	x, y, width, height     int32
@@ -78,7 +79,7 @@ func (r *reader) children(at reference) (found []reference) {
 
 // look reads one thing. What goes away meanwhile stays empty.
 func (r *reader) look(at reference, depth int) thing {
-	t := thing{depth: depth, name: r.text(at, "Name"), description: r.text(at, "Description")}
+	t := thing{at: at, depth: depth, name: r.text(at, "Name"), description: r.text(at, "Description")}
 	o := r.conn.Object(at.Bus, at.Path)
 	_ = o.Call(accessible+".GetRoleName", 0).Store(&t.role)
 	t.role = strings.TrimPrefix(t.role, "push ") // older versions say "push button"
@@ -178,6 +179,13 @@ func run(args []string) error {
 	switch args[0] {
 	case "at":
 		fmt.Println(t.x+t.width/2, t.y+t.height/2)
+	case "value":
+		// what stands in a line that one writes on
+		var written string
+		if err := r.conn.Object(t.at.Bus, t.at.Path).Call("org.a11y.atspi.Text.GetText", 0, int32(0), int32(-1)).Store(&written); err != nil {
+			return err
+		}
+		fmt.Println(written)
 	case "text":
 		fmt.Println(t.description)
 	case "is":
@@ -189,7 +197,7 @@ func run(args []string) error {
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: see {tree [PROGRAM] | at NAME [ROLE] | text NAME [ROLE] | is NAME [ROLE]}")
+		fmt.Fprintln(os.Stderr, "usage: see {tree [PROGRAM] | at NAME [ROLE] | text NAME [ROLE] | value NAME [ROLE] | is NAME [ROLE]}")
 		os.Exit(64)
 	}
 	if err := run(os.Args[1:]); err != nil {

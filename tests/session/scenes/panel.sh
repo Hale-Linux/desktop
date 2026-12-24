@@ -16,7 +16,8 @@ until_ 20 see is "$(say Kopyala Copy)" button; sleep 1; shot answered
 hands type "yarim kalan" press Escape wait 700
 check "Escape closes it" until_ 3 no open_
 hands press Meta M wait 1200
-check "what was typed is still there" until_ 3 see is "yarim kalan"
+WRITE=$(say "Memo’ya yaz" "Write to Memo")
+check "what was typed is still there" grep -q "yarim kalan" <(see value "$WRITE")
 hands press Meta M wait 700
 check "Meta+M closes it" until_ 3 no open_
 hands move $(see at "$(say "Memo’yla konuş" "Talk to Memo")" button) click wait 1200
@@ -33,6 +34,18 @@ konsole >/dev/null 2>&1 & { command -v alacritty >/dev/null && alacritty >/dev/n
 sleep 3; check "it stays beside another window" open_
 shot beside
 hands press Meta M wait 700; hands press Meta M wait 1000
-play Scene asking; sleep 2; shot elsewhere
+hands move $(see at "$LIST" "list item" || see at "$LIST*" "list item") click wait 900
+play Scene asking; sleep 2; shot asking
+check "what Memo asks is answered here" see is "$(say "İzin ver" "Allow")" button
+hands move $(see at "$(say "İzin ver" "Allow")" button) click wait 1500
+check "and goes on" until_ 5 no see is "$(say "İzin ver" "Allow")" button
+until_ 20 see is "$(say Kopyala Copy)" button
+wl-copy -t image/png < /logs/new.png & sleep 1
+hands move $(see at "$WRITE") click wait 300 press Control V wait 1500; shot pasted
+check "a picture is pasted" until_ 5 see is "$(say "Çıkar" "Take out"): hale-picture-1.png"
+check "as a real one" cmp -s -n 8 /logs/new.png "$XDG_RUNTIME_DIR/hale-picture-1.png"
+hands press Return wait 900; shot sent
+check "and goes away with the question" until_ 5 no see is "$(say "Çıkar" "Take out"): hale-picture-1.png"
+sleep 5
 play Scene off; sleep 1; shot off
 play Scene unconfigured; sleep 1; shot setup

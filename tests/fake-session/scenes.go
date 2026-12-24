@@ -70,7 +70,7 @@ func init() {
 		// a question that is answered inside the session, not on the screen of the system
 		"asking": func(s *stage) {
 			s.state, s.word = "waiting", both{"Onayını bekliyor", "Waiting for you"}
-			s.current = &request{ID: "R8", Ask: both{"indirilenlerdeki eski kurulum dosyalarını sil", "delete the old installers in downloads"}.in(s.lang), State: "waiting",
+			s.current = &request{ID: "R8", Chat: "C1", Ask: both{"indirilenlerdeki eski kurulum dosyalarını sil", "delete the old installers in downloads"}.in(s.lang), State: "waiting",
 				Steps: []step{{Name: both{"Klasöre baktı", "Looked in a folder"}.in(s.lang), Found: both{"14 kurulum dosyası var, en eskisi geçen yıldan.", "14 installers, the oldest from last year."}.in(s.lang), State: "done"}},
 				Pending: &proposal{ID: "P2", Where: "here", Title: both{"14 dosya çöp kutusuna taşınsın mı?", "Move 14 files to the trash?"}.in(s.lang),
 					Text: both{"Toplam 2,1 GB. Çöp kutusunu boşaltana kadar geri alabilirsin.", "2.1 GB in all. You can get them back until you empty the trash."}.in(s.lang)}}
@@ -83,7 +83,7 @@ func init() {
 		"allowed": func(s *stage) {
 			scenes["asking"](s)
 			s.state, s.word = "idle", both{"Hazır", "Ready"}
-			s.current.State, s.current.Pending = "done", nil
+			s.current.State, s.current.Pending, s.current.Chat = "done", nil, ""
 			s.current.Steps = append(s.current.Steps, step{Name: both{"Dosyaları taşıdı", "Moved the files"}.in(s.lang), Found: both{"14 dosya çöp kutusunda.", "14 files are in the trash."}.in(s.lang), State: "done"})
 			s.current.Answer = both{"Eski kurulum dosyalarını çöp kutusuna taşıdım, 2,1 GB yer açıldı.", "I moved the old installers to the trash, that frees 2.1 GB."}.in(s.lang)
 		},
