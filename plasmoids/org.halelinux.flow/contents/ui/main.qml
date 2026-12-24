@@ -5,7 +5,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import org.halelinux.desktop as Hale
 import org.kde.plasma.plasmoid
 
@@ -28,52 +27,19 @@ PlasmoidItem {
 
     Plasmoid.onActivated: toggle()
 
-    fullRepresentation: Item {
-        id: corner
+    fullRepresentation: Hale.Word {
+        Accessible.name: root.waiting ? text + ", " + Hale.Words.waiting : text
+        text: Hale.Words.flow
+        // the open ring takes its place while something waits
+        drawing: root.waiting ? "" : "stream"
+        open: root.sheet?.wanted ?? false
+        onTriggered: root.toggle()
 
-        Layout.minimumWidth: row.implicitWidth
-        Layout.preferredWidth: row.implicitWidth
-        Layout.preferredHeight: Hale.Look.stripHeight
-
-        Accessible.role: Accessible.Button
-        Accessible.name: root.waiting ? word.text + ", " + Hale.Words.waiting : word.text
-        Accessible.onPressAction: root.toggle()
-        activeFocusOnTab: true
-        Keys.onReturnPressed: root.toggle()
-        Keys.onSpacePressed: root.toggle()
-
-        Row {
-            id: row
-            y: Hale.Look.wordY(corner.height, word.baselineOffset)
-            spacing: 9
-
-            Hale.Ring {
-                visible: root.waiting
-                anchors.verticalCenter: parent.verticalCenter
-                size: 16
-                stroke: 1.75
-                phase: "waiting"
-            }
-            Hale.Copy {
-                id: word
-                onStrip: true
-                color: area.containsMouse || (root.sheet?.wanted ?? false) ? Hale.Look.text : Hale.Look.text2
-                text: Hale.Words.flow
-            }
-        }
-        Rectangle {
-            visible: root.sheet?.wanted ?? false
-            anchors { left: row.left; right: row.right; margins: -7 }
-            y: Hale.Look.lineY(corner.height, height)
-            height: Hale.Look.heavy
-            color: Hale.Look.accent
-        }
-        MouseArea {
-            id: area
-            anchors { fill: parent; leftMargin: -8; rightMargin: -12 }
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.toggle()
+        Hale.Ring {
+            visible: root.waiting
+            size: 16
+            stroke: 1.75
+            phase: "waiting"
         }
     }
 
@@ -85,7 +51,7 @@ PlasmoidItem {
             area: Plasmoid.containment.screenGeometry
             bar: root.bar
             paperWidth: Math.min(Hale.Look.type(520), area.width * 0.45)
-            paperHeight: Math.min(stream.anchors.topMargin + stream.wanted + stripPart, Math.max(420, Math.min(Hale.Look.type(680), area.height * (Hale.Look.textScale > 1.2 ? 0.85 : 0.64))))
+            paperHeight: Math.min(stream.anchors.topMargin + stream.anchors.bottomMargin + stream.wanted, Math.max(420, Math.min(Hale.Look.type(680), area.height * (Hale.Look.textScale > 1.2 ? 0.85 : 0.64))))
             onOpened: {
                 stream.active = true;
                 stream.forceActiveFocus();
@@ -94,7 +60,7 @@ PlasmoidItem {
 
             Stream {
                 id: stream
-                anchors { fill: parent; leftMargin: 34; rightMargin: Hale.Look.corner(standing.area.width); topMargin: 30 }
+                anchors { fill: parent; leftMargin: 24; rightMargin: 24; topMargin: 24; bottomMargin: 14 }
                 onLeave: standing.close()
             }
         }

@@ -1,5 +1,5 @@
 /*
-    Coloured text that can be clicked. The heavy line below it says that it has the focus.
+    Coloured text that can be clicked, for what stands among words. Its ground shows below the pointer.
 */
 import QtQuick
 
@@ -27,6 +27,11 @@ Item {
     Keys.onEnterPressed: action.triggered()
     Keys.onSpacePressed: action.triggered()
 
+    Plate {
+        anchors { fill: label; leftMargin: -8; rightMargin: -8; topMargin: -4; bottomMargin: -4 }
+        warm: area.containsMouse
+        focused: action.marked
+    }
     Copy {
         id: label
         anchors.verticalCenter: parent.verticalCenter
@@ -34,12 +39,6 @@ Item {
         weight: Font.Medium
         color: area.containsMouse || action.marked ? Look.text : action.ink
         Accessible.ignored: true
-    }
-    Rectangle {
-        visible: action.marked
-        anchors { left: label.left; right: label.right; top: label.bottom; topMargin: 1 }
-        height: Look.line
-        color: Look.accent
     }
     MouseArea {
         id: area

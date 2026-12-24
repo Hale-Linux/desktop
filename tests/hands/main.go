@@ -46,6 +46,7 @@ var keys = map[string]uint32{
 var places = map[string]uint32{
 	"Meta": 125, "Escape": 1, "Return": 28, "Tab": 15, "Space": 57, "Alt": 56, "Control": 29, "Shift": 42,
 	"A": 30, "C": 46, "M": 50, "N": 49, "P": 25, "V": 47, "F1": 59, "F2": 60, "F4": 62,
+	"Up": 103, "Left": 105, "Right": 106, "Down": 108,
 }
 
 type client struct {

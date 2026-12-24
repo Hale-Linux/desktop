@@ -118,7 +118,13 @@ func outside() error {
 		socket := filepath.Join(own, fmt.Sprintf("group-%d", g.number))
 		b, err := open(secured, socket, store, limits, func(s said) { post(func() { k.hear(g, s) }) }, func() {
 			os.Remove(socket)
-			post(func() { k.gone(g) })
+			// At the end of a session everything is told to end at once. That is nobody's fault, so
+			// it is not looked for: whoever ended a widget may be about to end this program too.
+			select {
+			case <-ctx.Done():
+			case <-time.After(200 * time.Millisecond):
+				post(func() { k.gone(g) })
+			}
 		})
 		if err != nil {
 			return nil, err // not a box that is nil

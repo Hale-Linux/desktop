@@ -11,6 +11,8 @@ ExecStart=/usr/libexec/hale/hale-widgets
 Restart=on-failure
 RestartSec=3
 Slice=background.slice
+# hale-widgets ends the sandboxes itself
+KillMode=mixed
 # For all widgets together. Who takes too much memory is ended alone, and hale-widgets finds out who it was.
 MemoryHigh=224M
 MemoryMax=256M

@@ -17,11 +17,11 @@ Hale.Rolls {
 
     Column {
         width: start.width
-        spacing: 20
+        spacing: 14
 
         Section {
             width: parent.width
-            title: Hale.Words.pinned
+            title: ""
             visible: start.library.pinned.count > 0
             Flow {
                 width: parent.width
@@ -38,7 +38,8 @@ Hale.Rolls {
         }
         Section {
             width: parent.width
-            title: Hale.Words.often
+            // the head of the sheet names it when it is the only one
+            title: start.library.pinned.count > 0 ? Hale.Words.often : ""
             visible: used.count > 0
             Flow {
                 width: parent.width
@@ -46,8 +47,8 @@ Hale.Rolls {
                     id: used
                     model: start.library.often
                     delegate: Tile {
-                        // two rows are enough: this is a reminder, not a second list of everything
-                        visible: index < 6
+                        // one row is enough: this is a reminder, not a second list of everything
+                        visible: index < across
                         source: start.library.often
                         library: start.library
                         cursor: start.cursor
@@ -64,7 +65,6 @@ Hale.Rolls {
 
             width: parent.width
             visible: Hale.Session.able && title !== ""
-            group: "Memo"
             title: String(request.ask ?? "").replace(/\s+/g, " ")
             detail: Hale.Session.busy ? Hale.Session.word : Hale.Words.outcome(String(request.state ?? ""))
             verb: Hale.Words.show
@@ -79,29 +79,40 @@ Hale.Rolls {
                 color: last.warm ? Hale.Look.ring : Hale.Look.text2
             }
         }
-        Section {
+        Rectangle {
             width: parent.width
-            title: "Memo"
+            height: Math.max(56, told.height + 20)
             visible: !Hale.Session.able
-            Item {
-                width: parent.width
-                height: 40
-                Hale.Copy {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - (way.visible ? way.width + 24 : 0)
-                    elide: Text.ElideRight
-                    text: !Hale.Session.present ? Hale.Words.absentShort
-                        : !Hale.Session.configured ? Hale.Words.setUpShort
-                        : Hale.Session.detail || Hale.Words.absentShort
-                }
-                Door {
-                    id: way
-                    cursor: start.cursor
-                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                    visible: Hale.Session.present && !Hale.Session.configured
-                    text: Hale.Words.setUp
-                    onTriggered: start.setUp()
-                }
+            radius: Hale.Look.soft
+            color: Hale.Look.faint(Hale.Look.text, 0.05)
+            Hale.Ring {
+                id: sign
+                x: 16
+                anchors.verticalCenter: parent.verticalCenter
+                size: 22
+                stroke: 1.75
+                phase: "off"
+            }
+            Hale.Copy {
+                id: told
+                anchors { left: sign.right; leftMargin: 14; right: way.visible ? way.left : parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                wrapMode: Text.Wrap
+                maximumLineCount: 2
+                elide: Text.ElideRight
+                size: 15
+                text: "Memo: " + (!Hale.Session.present ? Hale.Words.absentShort
+                    : !Hale.Session.configured ? Hale.Words.setUpShort
+                    : Hale.Session.detail || Hale.Words.absentShort)
+            }
+            Hale.Push {
+                id: way
+                readonly property bool markable: true
+                activeFocusOnTab: false
+                marked: start.cursor.at === this
+                anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                visible: Hale.Session.present && !Hale.Session.configured
+                text: Hale.Words.setUp
+                onTriggered: start.setUp()
             }
         }
     }

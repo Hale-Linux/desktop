@@ -1,5 +1,5 @@
 /*
-    The row below the lists: everywhere else one may want to go.
+    The row below the lists: settings, and what one does with the computer as a whole at the right end.
 */
 import QtQuick
 import org.halelinux.desktop as Hale
@@ -10,27 +10,30 @@ Item {
     id: doors
 
     required property Cursor cursor
-    // the list of all applications is open
-    property bool inside: false
-    signal turned
     signal leave
 
-    implicitHeight: Math.max(30, Hale.Look.type(26))
+    implicitHeight: row.height
+    // settings and the rest must not touch, whatever the typeface
+    implicitWidth: row.width + 24 + ends.width
 
     Sessions.SessionManagement {
         id: session
     }
 
+    component Way: Hale.Push {
+        required property Cursor cursor
+        readonly property bool markable: true
+        solid: false
+        pad: 8
+        activeFocusOnTab: false
+        marked: cursor.at === this
+    }
+
     Row {
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: 24
-        Door {
+        id: row
+        Way {
             cursor: doors.cursor
-            text: doors.inside ? Hale.Words.back : Hale.Words.allApps
-            onTriggered: doors.turned()
-        }
-        Door {
-            cursor: doors.cursor
+            drawing: "sliders"
             text: Hale.Words.settings
             onTriggered: {
                 doors.leave();
@@ -39,47 +42,52 @@ Item {
         }
     }
     Row {
-        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-        spacing: 24
-        Door {
+        id: ends
+        anchors.right: parent.right
+        Way {
             cursor: doors.cursor
             visible: session.canLock
+            drawing: "lock"
             text: Hale.Words.lock
             onTriggered: {
                 doors.leave();
                 session.lock();
             }
         }
-        Door {
+        Way {
             cursor: doors.cursor
             visible: session.canSuspend
+            drawing: "moon"
             text: Hale.Words.sleep
             onTriggered: {
                 doors.leave();
                 session.suspend();
             }
         }
-        Door {
+        Way {
             cursor: doors.cursor
             visible: session.canLogout
+            drawing: "leave"
             text: Hale.Words.logOut
             onTriggered: {
                 doors.leave();
                 session.requestLogout();
             }
         }
-        Door {
+        Way {
             cursor: doors.cursor
             visible: session.canReboot
+            drawing: "restart"
             text: Hale.Words.restart
             onTriggered: {
                 doors.leave();
                 session.requestReboot();
             }
         }
-        Door {
+        Way {
             cursor: doors.cursor
             visible: session.canShutdown
+            drawing: "power"
             text: Hale.Words.shutDown
             onTriggered: {
                 doors.leave();

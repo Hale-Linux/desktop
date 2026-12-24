@@ -17,7 +17,7 @@ Item {
     signal triggered
     signal removed
 
-    height: Math.max(44, Hale.Look.type(40))
+    height: name.height + when.height + 20
     activeFocusOnTab: true
     onWarmChanged: if (!warm) {
         sure = false;
@@ -35,6 +35,12 @@ Item {
         sure = true;
     }
 
+    Hale.Plate {
+        anchors.fill: parent
+        warm: past.warm
+        on: past.now
+        focused: past.activeFocus
+    }
     MouseArea {
         id: area
         anchors.fill: parent
@@ -44,18 +50,18 @@ Item {
     }
     Hale.Copy {
         id: name
-        anchors { left: parent.left; right: gone.visible ? gone.left : when.left; rightMargin: 16; verticalCenter: parent.verticalCenter }
+        anchors { left: parent.left; leftMargin: 12; right: gone.visible ? gone.left : parent.right; rightMargin: 12 }
+        y: 9
         elide: Text.ElideRight
         size: 15
         weight: past.now ? Font.Medium : Font.Normal
-        color: past.warm || past.now ? Hale.Look.text : Hale.Look.text2
+        color: Hale.Look.text
         text: String(past.one.title ?? "") || Hale.Words.newChat
         Accessible.ignored: true
     }
     Hale.Copy {
         id: when
-        visible: !gone.visible
-        anchors { right: parent.right; baseline: name.baseline }
+        anchors { left: name.left; top: name.bottom; topMargin: 2 }
         size: 13
         color: Hale.Look.text3
         text: (past.owner === "" ? "" : past.owner + "  ·  ") + Hale.Format.ago(Number(past.one.time ?? 0), Date.now(), Qt.locale(), Hale.Words.yesterday)
@@ -65,7 +71,7 @@ Item {
         id: gone
         readonly property bool hovered: hover.hovered
         visible: past.deletable && past.warm
-        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+        anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
         size: 14
         ink: past.sure ? Hale.Look.red : Hale.Look.text3
         text: past.sure ? Hale.Words.surelyDelete : Hale.Words.remove
@@ -79,12 +85,5 @@ Item {
         HoverHandler {
             id: hover
         }
-    }
-    Rectangle {
-        visible: past.now || past.activeFocus
-        anchors { left: parent.left; bottom: parent.bottom; bottomMargin: 2 }
-        width: Math.min(name.implicitWidth, name.width)
-        height: past.now ? Hale.Look.heavy : Hale.Look.line
-        color: Hale.Look.accent
     }
 }

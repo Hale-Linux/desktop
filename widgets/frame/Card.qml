@@ -21,17 +21,20 @@ Item {
     }
 
     Repeater {
-        model: card.form.shadow.size > 0 && card.form.opacity > 0 ? 8 : 0
+        model: card.form.shadow.size > 0 && card.form.opacity > 0 ? 14 : 0
         delegate: Rectangle {
             required property int index
-            readonly property real wider: card.form.shadow.size * (0.7 - index / 8)
+            readonly property real wider: card.form.shadow.size * (0.7 - index / 14)
             x: card.form.shadow.x - wider
             y: card.form.shadow.y - wider
             width: card.width + 2 * wider
             height: card.height + 2 * wider
-            radius: card.corner(0, wider)
+            topLeftRadius: card.corner(0, wider)
+            topRightRadius: card.corner(1, wider)
+            bottomRightRadius: card.corner(2, wider)
+            bottomLeftRadius: card.corner(3, wider)
             color: card.form.shadow.color
-            opacity: card.form.shadow.opacity / 5
+            opacity: card.form.shadow.opacity / 9
         }
     }
 

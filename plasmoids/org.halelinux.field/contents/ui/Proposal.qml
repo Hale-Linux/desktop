@@ -1,7 +1,7 @@
 /*
     Something Memo may not do alone. What touches the system is approved on a screen of its own that
     no program can reach, so here are only the keys that lead there. A question that stays inside the
-    session is answered at the end of the line, see Line.qml.
+    session is answered at the end of the page, see Field.qml.
 */
 import QtQuick
 import org.halelinux.desktop as Hale

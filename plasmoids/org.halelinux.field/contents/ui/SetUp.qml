@@ -1,6 +1,6 @@
 /*
     What the sheet says when Memo is asked although it cannot answer. The way out, if there is one,
-    is the block at the end of the line, see Field.qml.
+    is the button at the end of the page, see Field.qml.
 */
 import QtQuick
 import org.halelinux.desktop as Hale

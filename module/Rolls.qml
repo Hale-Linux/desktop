@@ -13,7 +13,8 @@ Flickable {
     contentWidth: width
     contentHeight: holder.childrenRect.height
     boundsBehavior: Flickable.StopAtBounds
-    interactive: contentHeight > height
+    // half a pixel of a letter is no reason to scroll
+    interactive: contentHeight > height + 1
     clip: interactive
     pixelAligned: true
 

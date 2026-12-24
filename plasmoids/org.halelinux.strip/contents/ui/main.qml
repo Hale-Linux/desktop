@@ -3,7 +3,7 @@
 
     A containment of its own, because the stock panel lays its widgets out in a row while here the
     field stays in the exact middle of the screen and the corners stand at a fixed distance from
-    the edges. There is no background: the strip stands on the sky.
+    the edges. Its ground is faint, so that the sky goes on behind it.
 */
 pragma ComponentBehavior: Bound
 
@@ -17,7 +17,7 @@ import org.kde.plasma.plasmoid
 ContainmentItem {
     id: root
 
-    readonly property int corner: loose ? 24 : Hale.Look.corner(width)
+    readonly property int corner: Hale.Look.apart
     // widgets by place; anything a person adds goes in front of the status icons
     property var places: ({ left: [], middle: [], right: [] })
     readonly property rect area: Containment.screenGeometry
@@ -95,44 +95,28 @@ ContainmentItem {
         restoreMode: Binding.RestoreNone
     }
 
-    // Behind everything: what the sheets in the corners continue into, and a plain ground when a
-    // window or a foreign wallpaper would make the words unreadable.
     Ground {
         anchors.fill: parent
         strip: root
         loose: root.loose
         groups: [leftCorner, middle, rightCorner]
     }
-    Papers {
-        id: papers
-        anchors.fill: parent
-        widgets: root.places.left.concat(root.places.right)
-        strip: root
-    }
 
     Mark {}
     Reach {}
 
-    // On a narrow screen the sheet of the field reaches over the corners, and theirs over the
-    // field. What would stand half under the edge of a paper steps back until it is closed.
-    readonly property var middleWidget: root.places.middle.length > 0 ? itemFor(root.places.middle[0]) : null
-    readonly property var field: middleWidget?.sheet ?? null
-    readonly property real beside: (width - (field && field.rise > 0 ? field.paperWidth : 0)) / 2
-
     Corner {
         id: leftCorner
         anchors { left: parent.left; leftMargin: root.corner; top: parent.top }
-        aside: x + width + 12 > root.beside
         strip: root
         widgets: root.places.left
     }
     Corner {
-        // in the middle of the screen, whatever stands in the corners
         id: middle
+        // in the middle of the screen, whatever stands in the corners
         readonly property real room: (root.compact ? root.area.width : root.width) - 2 * (root.corner + 24 + Math.max(leftCorner.width, rightCorner.width))
         x: Math.round((root.width - width) / 2)
         anchors.top: parent.top
-        aside: x < papers.coveredLeft + 12 || x + width + 12 > root.width - papers.coveredRight
         strip: root
         widgets: root.places.middle
         limit: room
@@ -140,7 +124,6 @@ ContainmentItem {
     Corner {
         id: rightCorner
         anchors { right: parent.right; rightMargin: root.corner; top: parent.top }
-        aside: root.width - x + 12 > root.beside
         strip: root
         widgets: root.places.right
     }

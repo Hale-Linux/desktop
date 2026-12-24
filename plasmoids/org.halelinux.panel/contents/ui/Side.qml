@@ -1,8 +1,7 @@
 /*
-    The paper of the side panel: it slides in from the left edge and stands on the line. Unlike the
-    other sheets it stays while one works in another window, because one drags pictures into it and
-    reads in it. Where the strip is at the bottom and as wide as the screen, the strip draws the lower
-    end of the paper, see Papers.qml there.
+    The paper of the side panel: it slides in from the left edge and lies free beside the strip like
+    the other sheets. Unlike them it stays while one works in another window, because one drags
+    pictures into it and reads in it. It goes when it sends somebody to another window itself.
 */
 import QtQuick
 import org.halelinux.desktop as Hale
@@ -20,13 +19,11 @@ PlasmaCore.Dialog {
 
     // what the strip asks a sheet
     readonly property int stand: Hale.Sheet.Stand.Left
-    readonly property bool slides: true
     readonly property real paperWidth: Math.round(Math.max(Math.min(Hale.Look.type(380), area.width - 48), Math.min(Hale.Look.type(600), area.width * 0.26)))
     readonly property real lift: bar.height <= 0 ? 0
         : Math.max(0, Math.min(64, Math.round(Hale.Look.above ? bar.y - area.y : area.y + area.height - bar.y - bar.height)))
-    readonly property bool joined: !Hale.Look.above && lift === 0 && (bar.width <= 0 || bar.width > area.width - 2)
-    readonly property real standing: area.height
-    readonly property real room: Hale.Look.stripHeight + lift + (joined ? 0 : 8)
+    readonly property int apart: Hale.Look.apart
+    readonly property real room: Hale.Look.stripHeight + lift
     readonly property int shade: 32
 
     function open(): void {
@@ -39,9 +36,6 @@ PlasmaCore.Dialog {
         raise();
         requestActivate();
         talk.begin();
-        if (Hale.Look.still) {
-            rise = 1;
-        }
     }
     function close(): void {
         if (!wanted) {
@@ -77,7 +71,7 @@ PlasmaCore.Dialog {
     color: "transparent"
     visible: false
     x: area.x - Math.round(board.x)
-    y: area.y + (Hale.Look.above ? room : 0) - Math.round(board.y)
+    y: area.y + (Hale.Look.above ? room : 0) - Math.round(board.y) + seat.push
 
     onVisibleChanged: if (!visible && wanted) {
         wanted = false;
@@ -86,14 +80,14 @@ PlasmaCore.Dialog {
         talk.end();
     }
     onFrameSwapped: if (wanted && rise < 1 && !come.running) {
-        come.start();
+        seat.begin();
     }
 
     mainItem: FocusScope {
         id: board
 
-        width: panel.paperWidth + panel.shade
-        height: Math.round(panel.area.height - panel.room) + (panel.joined ? 1 : 0)
+        width: panel.apart + panel.paperWidth + panel.shade
+        height: Math.round(panel.area.height - panel.room)
         focus: true
         clip: true
         Keys.onPressed: event => {
@@ -111,17 +105,21 @@ PlasmaCore.Dialog {
             }
         }
 
+        Hale.Seat {
+            id: seat
+            onReady: if (panel.wanted) {
+                come.start();
+            }
+        }
         Item {
             id: sheet
-            x: -Math.round((1 - panel.rise) * (panel.paperWidth + panel.shade))
+            x: panel.apart - Math.round((1 - panel.rise) * board.width)
+            y: panel.apart
             width: panel.paperWidth
-            height: parent.height
+            height: parent.height - 2 * panel.apart
 
             Hale.SheetPaper {
                 anchors.fill: parent
-                leftEdge: false
-                upperEdge: Hale.Look.above
-                lowerEdge: !panel.joined
             }
             Talk {
                 id: talk
@@ -138,6 +136,7 @@ PlasmaCore.Dialog {
         to: 1
         duration: Hale.Look.normal
         easing.type: Easing.OutCubic
+        onFinished: seat.again()
     }
     readonly property SequentialAnimation going: SequentialAnimation {
         id: away

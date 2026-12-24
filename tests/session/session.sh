@@ -9,7 +9,7 @@ printf 'XDG_%s_DIR="$HOME/%s"\n' DOCUMENTS Belgeler DOWNLOAD İndirilenler PICTU
 if [[ -d /usr/share/plasma/look-and-feel/org.halelinux.gece.desktop && ! -d /old-home ]]; then
     printf '[KDE]\nAutomaticLookAndFeel=false\n' > ~/.config/kdeglobals
 fi
-[[ $FAKE == none ]] || fake-session -scene "$FAKE" -mood "$MOOD" -lang "$FAKE_LANG" >/logs/fake.log 2>&1 &
+[[ $FAKE == none ]] || fake-session -scene "$FAKE" -mood "$MOOD" -lang "$FAKE_LANG" >>/logs/fake.log 2>&1 &
 kbuildsycoca6 >/logs/sycoca.log 2>&1
 QT_LOGGING_RULES="js.debug=true;kwin_scripting.debug=true" kwin_wayland --virtual --output-count "${OUTPUTS:-1}" --width "$W" --height "$H" --scale "$SCALE" --no-lockscreen --socket test-0 >/logs/kwin.log 2>&1 &
 kwin=$!
@@ -20,7 +20,13 @@ dbus-update-activation-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP QT_QPA_PL
 if [[ -z $BARE ]]; then
 kded6 >/logs/kded.log 2>&1 &
 [[ $MOOD == day && -d /usr/share/plasma/look-and-feel/org.halelinux.gunduz.desktop ]] && plasma-apply-lookandfeel -a org.halelinux.gunduz.desktop >/logs/look.log 2>&1
-plasmashell --no-respawn ${SHELL_PACKAGE:+-p "$SHELL_PACKAGE"} >/logs/plasmashell.log 2>&1 &
+# The desktop also finds a login service, or it would offer neither sleep nor restart. It stands on a bus of its own.
+system=unix:path=$XDG_RUNTIME_DIR/system
+LD_LIBRARY_PATH=/usr/lib/test-bus dbus-daemon --session --nofork --nopidfile --address=$system >/logs/system.log 2>&1 &
+for _ in {1..20}; do [[ -S $XDG_RUNTIME_DIR/system ]] && break; sleep 0.1; done
+DBUS_SYSTEM_BUS_ADDRESS=$system fake-login >>/logs/login.log 2>&1 &
+for _ in {1..20}; do grep -q ready /logs/login.log && break; sleep 0.1; done
+DBUS_SYSTEM_BUS_ADDRESS=$system plasmashell --no-respawn ${SHELL_PACKAGE:+-p "$SHELL_PACKAGE"} >/logs/plasmashell.log 2>&1 &
 shell=$!
 fi
 

@@ -1,6 +1,6 @@
 /*
-    The field while it is closed. Its width follows what stands on it, so the group stays compact
-    in the middle of the screen.
+    The field while it is closed, and the applications beside it. The field has a fixed width; only
+    the row of applications grows.
 */
 import QtQuick
 import QtQuick.Layouts
@@ -15,20 +15,19 @@ Item {
     property bool wordless: false
     signal activated
 
-    readonly property int inset: 48
     // as far as the mark of the keyboard goes
-    readonly property real marked: inset + words.width
+    readonly property real marked: pill.width
+    readonly property alias place: pill
+    readonly property int gap: apps.count > 0 ? 14 : 0
     readonly property bool telling: ["working", "waiting", "failed"].includes(Hale.Session.phase)
     readonly property real most: room > 0 ? room : 900
-    readonly property real forWords: most - inset - 32 - apps.leastWidth - 8
+    readonly property real forWords: pill.width - pill.inset - 14
     readonly property string hint: {
-        const long = Hale.Session.present && Hale.Session.configured ? Hale.Words.hint : Hale.Words.hintAlone;
-        return measure.advanceWidth(long) <= forWords ? long
-            : measure.advanceWidth(Hale.Words.hintShort) <= forWords ? Hale.Words.hintShort : "";
+        return [full, brief].find(one => one.implicitWidth <= forWords)?.text ?? "";
     }
 
     Layout.minimumWidth: 200
-    Layout.preferredWidth: Math.round(Math.min(most, Math.max(360, inset + words.implicitWidth + 40 + apps.width + 8)))
+    Layout.preferredWidth: Math.round(Math.min(most, pill.width + gap + apps.width))
     Layout.preferredHeight: Hale.Look.stripHeight
 
     Behavior on Layout.preferredWidth {
@@ -43,35 +42,41 @@ Item {
     Keys.onReturnPressed: rest.activated()
     Keys.onSpacePressed: rest.activated()
 
-    FontMetrics {
-        id: measure
-        font: guide.font
+    // only to measure: what a line takes is not always the sum of its letters
+    Hale.Copy {
+        id: full
+        visible: false
+        onStrip: true
+        text: Hale.Session.present && Hale.Session.configured ? Hale.Words.hint : Hale.Words.hintAlone
+    }
+    Hale.Copy {
+        id: brief
+        visible: false
+        onStrip: true
+        text: Hale.Words.hintShort
     }
 
     MouseArea {
         id: area
-        anchors { fill: parent; rightMargin: apps.width + 8 }
+        anchors { fill: parent; rightMargin: rest.width - pill.width }
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: rest.activated()
     }
 
-    Hale.Horizon {
-        id: line
-        anchors { left: parent.left; leftMargin: ring.width / 2; right: parent.right }
-        y: Hale.Look.lineY(rest.height, height)
-    }
-    Hale.Ring {
-        id: ring
-        y: Hale.Look.ringY(rest.height)
-        phase: Hale.Session.phase
+    Pill {
+        id: pill
+        readonly property int wish: Math.round(Math.min(400 * Hale.Look.stripScale, Screen.width * 0.27))
+        anchors.verticalCenter: parent.verticalCenter
+        width: Math.max(160, Math.min(wish, rest.most - rest.gap - apps.leastWidth))
+        warm: area.containsMouse
     }
 
     Row {
         id: words
         opacity: rest.wordless ? 0 : 1
-        x: rest.inset
-        y: Hale.Look.wordY(rest.height, guide.baselineOffset)
+        x: pill.inset
+        anchors.verticalCenter: parent.verticalCenter
         spacing: 9
 
         Hale.Copy {
@@ -94,9 +99,9 @@ Item {
 
     Apps {
         id: apps
-        anchors { right: parent.right; rightMargin: 8 }
-        y: Hale.Look.markY(rest.height, height)
+        x: pill.width + rest.gap
+        anchors.verticalCenter: parent.verticalCenter
         tasks: rest.tasks
-        most: rest.most - rest.inset - 8
+        most: rest.most - rest.gap - pill.width
     }
 }

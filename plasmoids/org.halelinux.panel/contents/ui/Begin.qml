@@ -1,5 +1,5 @@
 /*
-    A new chat: a few things worth asking, and the way back to the last ones.
+    A new chat: a sentence and three things worth asking, in the middle of the panel.
 */
 pragma ComponentBehavior: Bound
 
@@ -13,47 +13,49 @@ Hale.Rolls {
     signal picked(string text)
     signal picture
 
-    Column {
+    Item {
         width: begin.width
-        spacing: 10
+        height: Math.max(begin.height, column.height + 32)
 
-        Hale.Heading {
-            width: parent.width
-            size: 26
-            wrapMode: Text.Wrap
-            text: Hale.Words.whatToDo
-        }
-        Item { width: 1; height: 4 }
-        Idea {
-            drawing: "image"
-            text: Hale.Words.likeScreenshot
-            onTriggered: begin.picture()
-        }
-        Repeater {
-            model: Hale.Words.ideas
-            delegate: Idea {
-                required property var modelData
-                drawing: modelData.drawing
-                text: modelData.text
-                onTriggered: begin.picked(text)
+        Column {
+            id: column
+            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
+            spacing: 8
+
+            Hale.Ring {
+                anchors.horizontalCenter: parent.horizontalCenter
+                size: 44
             }
-        }
-        Item { width: 1; height: 14; visible: last.count > 0 }
-        Hale.Copy {
-            visible: last.count > 0
-            size: 14
-            color: Hale.Look.text3
-            text: Hale.Words.lastChats
-        }
-        Repeater {
-            id: last
-            model: begin.chat.list.slice(0, 5)
-            delegate: Past {
-                required property var modelData
-                width: begin.width
-                one: modelData
-                owner: begin.chat.ownerOf(modelData)
-                onTriggered: begin.chat.go(modelData.id)
+            Item { width: 1; height: 6 }
+            Hale.Heading {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                size: 24
+                wrapMode: Text.Wrap
+                text: Hale.Words.whatToDo
+            }
+            Hale.Copy {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Math.min(parent.width, Hale.Look.type(340))
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.Wrap
+                size: 15
+                text: Hale.Words.howToBegin
+            }
+            Item { width: 1; height: 10 }
+            Idea {
+                drawing: "image"
+                text: Hale.Words.likeScreenshot
+                onTriggered: begin.picture()
+            }
+            Repeater {
+                model: Hale.Words.ideas.slice(0, 2)
+                delegate: Idea {
+                    required property var modelData
+                    drawing: modelData.drawing
+                    text: modelData.text
+                    onTriggered: begin.picked(text)
+                }
             }
         }
     }
@@ -65,7 +67,7 @@ Hale.Rolls {
         signal triggered
 
         width: begin.width
-        height: Math.max(40, words.height + 14)
+        height: Math.max(48, words.height + 22)
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
         Accessible.name: text
@@ -74,26 +76,26 @@ Hale.Rolls {
         Keys.onSpacePressed: idea.triggered()
         readonly property bool warm: area.containsMouse || activeFocus
 
+        Hale.Plate {
+            anchors.fill: parent
+            solid: true
+            warm: idea.warm
+            focused: idea.activeFocus
+        }
         Hale.Glyph {
             id: glyph
+            x: 14
             anchors.verticalCenter: parent.verticalCenter
             size: 22
-            color: idea.warm ? Hale.Look.accent : Hale.Look.text3
+            color: Hale.Look.accent
         }
         Hale.Copy {
             id: words
-            anchors { left: glyph.right; leftMargin: 14; right: parent.right; verticalCenter: parent.verticalCenter }
+            anchors { left: glyph.right; leftMargin: 12; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
             wrapMode: Text.Wrap
             size: 15
-            color: idea.warm ? Hale.Look.text : Hale.Look.text2
+            color: Hale.Look.text
             Accessible.ignored: true
-        }
-        Rectangle {
-            visible: idea.activeFocus
-            anchors { left: words.left; bottom: parent.bottom }
-            width: words.contentWidth
-            height: Hale.Look.line
-            color: Hale.Look.accent
         }
         MouseArea {
             id: area

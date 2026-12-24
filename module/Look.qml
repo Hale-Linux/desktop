@@ -53,7 +53,11 @@ Item {
     readonly property real textScale: design.scale
     readonly property real tracking: Tokens.type.headingTracking
 
+    // What is small, what can be pressed, and a sheet: each a little rounder than the one before. A
+    // design without round corners has none anywhere.
     readonly property int radius: design.radius
+    readonly property int soft: radius === 0 ? 0 : Math.max(radius, Math.min(12, radius + 5))
+    readonly property int round: radius === 0 ? 0 : Math.max(radius, Math.min(18, radius + 9))
     readonly property int line: Tokens.line.rest
     readonly property int heavy: Tokens.line.focus
 
@@ -75,18 +79,17 @@ Item {
     readonly property color nightRing: design.moods.night.ring
     readonly property color nightSky: design.moods.night.sky
 
-    // The strip: 56 px in all, its line 14 px from the edge of the screen, the ring standing on it. At
-    // the top the line is above the words and the ring hangs from it.
+    // The strip: everything on it has its middle on one line, and stands in places of the same height.
     readonly property var strip: design.strip
     // The strip says where it really stands, which can differ from what was wished.
     property bool above: strip.top
     readonly property int stripHeight: strip.height
-    readonly property int below: Math.max(5, Math.min(26, Math.round((stripHeight - 32) * 7 / 12)))
+    readonly property int placeHeight: Math.min(40, stripHeight - 12)
     readonly property int ringSize: Tokens.ring.smallSize
-    // from the lower edge of the line up to the baseline of the words on it
-    readonly property int wordBase: 14
     // Words on the strip grow with all others, as far as it has room for them.
-    readonly property real stripScale: Math.min(textScale, (stripHeight - below - wordBase - 2) / 15)
+    readonly property real stripScale: Math.min(textScale, (placeHeight - 8) / 20)
+    // from a sheet to the strip and to the edges of the screen
+    readonly property int apart: 8
     // how dense the ground behind the words has to be over something unknown
     readonly property real density: Math.max(...["text", "text2", "text3"].map(name => Design.dense(mood[name], mood.sky)))
     // whether the words can be read on the living sky itself, where the strip stands
@@ -96,20 +99,9 @@ Item {
     }
     readonly property bool lineMarks: strip.marks === "line"
 
-    // Where the line stands in something as high as the strip, and what stands on it.
-    function lineY(height: real, thick: real): real {
-        return above ? below : height - below - thick;
-    }
-    function ringY(height: real): real {
-        return above ? below : height - below - ringSize;
-    }
-    // for words with this offset of the baseline
-    function wordY(height: real, baseline: real): real {
-        return above ? below + wordBase + 12 * stripScale - baseline : height - below - wordBase - baseline;
-    }
-    // for a mark of this size
-    function markY(height: real, size: real): real {
-        return (above ? below + 21 : height - below - 21) - size / 2;
+    // the mark of an open application, half way between it and the edge of the strip
+    function markY(size: real): real {
+        return Math.round((3 * stripHeight + size) / 4 - 1.5);
     }
 
     // Nothing moves when the system asks for calm.
@@ -122,11 +114,6 @@ Item {
     // A size of text as the person wants it.
     function type(size: real): int {
         return Math.round(size * textScale);
-    }
-
-    // How far the two corners keep from the edges of a screen of this width.
-    function corner(width: real): int {
-        return width >= 1600 ? 40 : 28;
     }
 
     // One colour laid over another, without transparency left.

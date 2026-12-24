@@ -11,15 +11,25 @@ ListView {
     id: said
 
     required property Chat chat
+    // to this chat in Memo's own window
+    signal elsewhere
     readonly property var rows: chat.rows
     readonly property int amount: rows.length
+
+    // How high all of it is. The list lays out what fits into its height, so the height may only follow
+    // a moment later; it begins with all the room there is.
+    property real tall: 100000
+    function measure(): void {
+        tall = contentHeight;
+    }
+    onContentHeightChanged: Qt.callLater(measure)
 
     // From the bottom up: the end stays in sight while an answer grows, and nothing has to be scrolled
     // when a chat opens.
     verticalLayoutDirection: ListView.BottomToTop
     boundsBehavior: Flickable.StopAtBounds
     clip: true
-    spacing: 26
+    spacing: 14
     cacheBuffer: 600
     header: Item { width: 1; height: 18 }
     footer: Item { width: 1; height: 24 }
@@ -56,6 +66,7 @@ ListView {
         message: said.rows[said.rows.length - 1 - index] ?? ({})
         newest: index === 0
         chat: said.chat
+        onElsewhere: said.elsewhere()
     }
 
     Hale.Copy {

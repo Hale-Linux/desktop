@@ -12,12 +12,15 @@ Copy 1.0 Copy.qml
 Desk 1.0 Desk.qml
 Glyph 1.0 Glyph.qml
 Heading 1.0 Heading.qml
-Horizon 1.0 Horizon.qml
+RunningLight 1.0 RunningLight.qml
 KeyCap 1.0 KeyCap.qml
 Markdown 1.0 Markdown.qml
 Ring 1.0 Ring.qml
 Rolls 1.0 Rolls.qml
 Sheet 1.0 Sheet.qml
+Plate 1.0 Plate.qml
+Push 1.0 Push.qml
+Seat 1.0 Seat.qml
 SheetPaper 1.0 SheetPaper.qml
 TextAction 1.0 TextAction.qml
 Design 1.0 Design.js
@@ -26,3 +29,4 @@ Helpers 1.0 Helpers.js
 Marks 1.0 Marks.js
 Ranking 1.0 Ranking.js
 RingPath 1.0 RingPath.js
+Word 1.0 Word.qml

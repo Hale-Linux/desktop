@@ -1,5 +1,5 @@
 /*
-    A row of widgets standing on the line, each as wide as it wants to be.
+    A row of widgets, each as wide as it wants to be, all with their middle on one line.
 */
 pragma ComponentBehavior: Bound
 
@@ -16,18 +16,9 @@ Row {
     property var widgets: []
     // the most a widget may take, 0 for no limit
     property real limit: 0
-    // steps back, because a sheet covers a part of it
-    property bool aside: false
 
     height: parent.height
-    spacing: 18
-    opacity: aside ? 0 : 1
-    visible: opacity > 0
-
-    Behavior on opacity {
-        enabled: !Hale.Look.still
-        NumberAnimation { duration: Hale.Look.quick }
-    }
+    spacing: 4
 
     Repeater {
         model: corner.widgets
@@ -52,12 +43,34 @@ Row {
             }
             readonly property real share: own ? wanted : settled
 
-            // Status icons and widgets of others get a height that keeps them in one row, with
-            // their middle where the words have theirs.
+            // Status icons and widgets of others get a height that keeps them in one row.
             width: Math.round(corner.limit > 0 ? Math.min(share, corner.limit) : share)
             height: own ? corner.height : 32
-            y: own ? 0 : Hale.Look.markY(corner.height, height) + (Hale.Look.above ? -1 : 1)
+            y: Math.round((corner.height - height) / 2)
             visible: modelData.status !== PlasmaCore.Types.HiddenStatus
+
+            // The arrow of the status icons has a narrower place than the icons beside it, which looks like a
+            // mistake in the row. It gets the same; a Plasma without such an arrow simply keeps its own way.
+            function part(item: Item, property: string): Item {
+                if (!item || item.hasOwnProperty(property)) {
+                    return item;
+                }
+                for (const child of item.children) {
+                    const found = part(child, property);
+                    if (found) {
+                        return found;
+                    }
+                }
+                return null;
+            }
+            function even(): void {
+                const icons = part(widget, "smallSizeCellLength"), arrow = part(widget, "arrowAnimationDuration");
+                if (icons && arrow && icons["cellWidth"] > 0) {
+                    arrow.Layout.minimumWidth = icons["cellWidth"];
+                    // it fills what it gets, and would be larger than the icons
+                    arrow.Layout.maximumHeight = 24;
+                }
+            }
 
             Component.onCompleted: {
                 attach();
@@ -71,6 +84,9 @@ Row {
                     widget.parent = place;
                     widget.anchors.fill = place;
                     widget.visible = true;
+                    if (modelData.pluginName === "org.kde.plasma.systemtray") {
+                        Qt.callLater(even);
+                    }
                 }
             }
 

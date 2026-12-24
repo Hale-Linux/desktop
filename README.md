@@ -46,8 +46,10 @@ Below the input of the side panel stands whom the next chat is with: Memo, or an
 Codex. The list behind that name comes from the property `Assistants` (CONTRACTS.md of `core`, chapter 4), leads to
 signing in, and makes one the main assistant that the field asks too. Memo is always in it. A chat keeps its assistant.
 
-The words of the strip stand on the sky itself. Over a window, a picture, a plain colour or a sky of the other time of
-day they get a ground, as dense as they need to be read; the scene `ground` measures that.
+Everything on the strip stands on one centre line, and the sheets lie free, 8 px from the strip and from the edge. Over
+the sky of Hale the strip is a faint paper with a hairline. Over a window, a picture, a plain colour or a sky of the
+other time of day it gets a ground, as dense as its words need to be read; the scene `ground` measures that. The scene
+`buttons` presses every button of the strip and of the sheets, with the pointer and with the keys.
 
 The field with its ring, the side panel, the stream, the status icons and the strip can look different but not go
 away: edit mode does not offer to remove them, and once after login `hale-strip.service` puts back a missing one.

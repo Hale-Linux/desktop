@@ -164,8 +164,9 @@ Item {
         required property var modelData
 
         width: parent?.width ?? 0
-        // the name of the group stands once, beside its first row
+        // the name of the group stands once, above its first row
         group: index === 0 || results.rows[index - 1]?.group !== modelData.group ? modelData.group : ""
+        lead: index === 0 ? 0 : 16
         title: modelData.title
         detail: Hale.Format.fold(modelData.detail) === Hale.Format.fold(modelData.title) ? "" : modelData.detail
         marked: index === results.mark
@@ -188,6 +189,7 @@ Item {
         Hale.Copy {
             // A sentence for Memo is not the name of anything.
             visible: results.lacking || results.count === 0 && !results.unsure && !(Hale.Session.able && results.sentence)
+            x: 12
             height: Math.max(44, Hale.Look.type(40))
             verticalAlignment: Text.AlignVCenter
             color: Hale.Look.text3
@@ -214,7 +216,6 @@ Item {
         readonly property bool missing: Hale.Session.present && !Hale.Session.configured
 
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-        group: "Memo"
         marked: results.mark >= results.count && (!results.unsure || results.sentence)
         title: busy ? Hale.Words.memoBusy
             : missing ? Hale.Words.setUpTitle

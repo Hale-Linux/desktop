@@ -11,10 +11,15 @@ Item {
     property alias drawing: glyph.name
     property string text
     property int size: 20
+    // its ground is seen also at rest
+    property bool solid: false
+    property bool on: false
+    // the main one of its place
+    property bool filled: false
     signal triggered
 
-    implicitWidth: size + 8
-    implicitHeight: size + 8
+    implicitWidth: 36
+    implicitHeight: 36
     activeFocusOnTab: enabled && visible
     Accessible.role: Accessible.Button
     Accessible.name: text
@@ -22,17 +27,24 @@ Item {
     Keys.onReturnPressed: sign.triggered()
     Keys.onSpacePressed: sign.triggered()
 
+    Hale.Plate {
+        anchors.fill: parent
+        warm: area.containsMouse
+        solid: sign.solid
+        on: sign.on
+        focused: sign.activeFocus
+    }
+    Rectangle {
+        visible: sign.filled
+        anchors { fill: parent; margins: sign.activeFocus ? 3 : 0 }
+        radius: Math.min(Hale.Look.soft, height / 2)
+        color: Hale.Look.block
+    }
     Hale.Glyph {
         id: glyph
         anchors.centerIn: parent
         size: sign.size
-        color: area.containsMouse || sign.activeFocus ? Hale.Look.text : Hale.Look.text3
-    }
-    Rectangle {
-        visible: sign.activeFocus
-        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 2 }
-        height: Hale.Look.line
-        color: Hale.Look.accent
+        color: sign.filled ? Hale.Look.blockInk : area.containsMouse || sign.activeFocus ? Hale.Look.text : Hale.Look.text2
     }
     PlasmaCore.ToolTipArea {
         anchors.fill: parent

@@ -71,6 +71,29 @@ TestCase {
         compare(Hale.Words.pick("söz"), "söz");
     }
 
+    // Corners grow from the small to the large, and a design without round ones has none.
+    function test_corners() {
+        const before = Hale.Look.wishes;
+        for (const radius of [0, 1, 5, 12, 18, 24]) {
+            Hale.Look.wishes = JSON.stringify({ radius: radius });
+            compare(Hale.Look.radius, radius);
+            verify(Hale.Look.soft >= radius && Hale.Look.round >= Hale.Look.soft);
+            compare(Hale.Look.round === 0, radius === 0);
+        }
+        Hale.Look.wishes = before;
+    }
+
+    // The mark of an application stays between its icon and the edge, on a strip of any height.
+    function test_marks() {
+        const before = Hale.Look.wishes;
+        for (const height of [40, 56, 72, 96]) {
+            Hale.Look.wishes = JSON.stringify({ strip: { height: height } });
+            const size = Math.min(30, height - 16), at = Hale.Look.markY(size);
+            verify(at >= (height + size) / 2 && at + 3 < height, height + ": " + at);
+        }
+        Hale.Look.wishes = before;
+    }
+
     // The ring stands on the line: its lowest point is the lower edge of the line, in every state.
     function test_ring_data() {
         return [

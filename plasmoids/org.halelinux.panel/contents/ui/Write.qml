@@ -1,6 +1,5 @@
 /*
-    The line one writes on: the same ring, line and words as in the field, but it can hold several
-    lines and pictures. Enter sends, Shift+Enter begins a new line.
+    The field one writes in. It can hold several lines and pictures; below it stands whom one writes to. Enter sends, Shift+Enter begins a new line.
 */
 pragma ComponentBehavior: Bound
 
@@ -12,6 +11,8 @@ Item {
 
     required property Chat chat
     property real most: 260
+    // to another window
+    signal away
     property alias text: input.text
     readonly property alias album: gallery
     // the list of assistants lies above the line
@@ -19,7 +20,7 @@ Item {
     readonly property string trouble: gallery.trouble || chat.trouble
     readonly property bool elsewhere: Hale.Session.busy && !chat.runs && chat.sent === null
 
-    implicitHeight: column.height + 18
+    implicitHeight: column.height
     height: implicitHeight
 
     function take(): void {
@@ -80,20 +81,22 @@ Item {
         spacing: 10
 
         Hale.Copy {
-            x: 8
-            width: parent.width - 8
+            x: 6
+            width: parent.width - 12
             visible: text !== ""
             size: 14
             wrapMode: Text.Wrap
             color: write.trouble !== "" ? Hale.Look.red : Hale.Look.text3
             text: write.trouble || (write.elsewhere ? Hale.Words.memoBusy : "")
-            onTextChanged: if (text !== "") {
-                write.say(text);
+            onTextChanged: now => {
+                if (now !== "") {
+                    write.say(now);
+                }
             }
         }
         Flow {
-            x: 8
-            width: parent.width - 8
+            x: 6
+            width: parent.width - 12
             spacing: 8
             visible: gallery.paths.length > 0
             Repeater {
@@ -110,29 +113,31 @@ Item {
 
         Whom {
             id: whom
-            x: 8
-            width: parent.width - 8
+            x: 6
+            width: parent.width - 12
             chat: write.chat
             onDone: write.take()
+            onAway: write.away()
         }
 
         Item {
             id: line
             width: parent.width
-            height: Math.max(44, roll.height + 14)
+            height: roll.height + 24 + signs.height + 6
 
-            Hale.Horizon {
-                id: horizon
-                anchors { left: parent.left; leftMargin: ring.width / 2; right: parent.right; bottom: parent.bottom }
+            Rectangle {
+                anchors.fill: parent
+                radius: Hale.Look.round
+                color: Hale.Look.over(Hale.Look.sheet, Hale.Look.faint(Hale.Look.text, 0.03))
+                border { width: input.activeFocus ? 2 : 1; color: input.activeFocus ? Hale.Look.accent : Hale.Look.over(Hale.Look.sheet, Hale.Look.border) }
             }
-            Hale.Ring {
-                id: ring
-                anchors.bottom: parent.bottom
-                phase: Hale.Session.phase
+            Hale.RunningLight {
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: Hale.Look.round; rightMargin: Hale.Look.round }
+                runs: write.chat.runs && Hale.Session.phase === "working"
             }
             Flickable {
                 id: roll
-                anchors { left: ring.right; leftMargin: 14; right: signs.left; rightMargin: 10; bottom: parent.bottom; bottomMargin: 9 }
+                anchors { left: parent.left; leftMargin: 16; right: parent.right; rightMargin: 16; top: parent.top; topMargin: 14 }
                 height: Math.min(write.most, input.contentHeight)
                 contentHeight: input.contentHeight
                 clip: true
@@ -207,17 +212,19 @@ Item {
                     Accessible.ignored: true
                 }
             }
-            Row {
+            Item {
                 id: signs
-                anchors { right: parent.right; bottom: horizon.top; bottomMargin: 5 }
-                spacing: 4
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 6 }
+                height: 36
                 Sign {
                     drawing: "image"
                     text: Hale.Words.addPicture
                     onTriggered: gallery.choose("")
                 }
                 Sign {
+                    anchors.right: parent.right
                     drawing: "send"
+                    filled: true
                     text: Hale.Words.send
                     enabled: !write.chat.busy && (input.text.trim() !== "" || gallery.paths.length > 0)
                     opacity: enabled ? 1 : 0.4
@@ -227,11 +234,11 @@ Item {
         }
 
         // whom one is talking to
-        Hale.TextAction {
-            x: ring.width + 14
+        Hale.Push {
             visible: Hale.Session.assistants.length > 1 || write.chat.who.id !== "memo"
             size: 13
-            ink: Hale.Look.text3
+            drawing: "down"
+            on: whom.open
             text: write.chat.who.name
             Accessible.description: Hale.Words.whom
             Accessible.expanded: whom.open

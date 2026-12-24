@@ -1,6 +1,6 @@
 /*
-    The heavy part of the line below the widget the keyboard is on. Plasma marks it as well, but at
-    the edge of the screen instead of on the line, so its mark gives way to this one.
+    The frame around the widget the keyboard is on. Plasma marks it as well, but with a line at the
+    edge of the screen, so its mark gives way to this one.
 */
 import QtQuick
 import org.halelinux.desktop as Hale
@@ -22,15 +22,17 @@ Rectangle {
         return null;
     }
 
-    // the ring and its words without the applications, which are places of their own
+    // the field without the applications, which are places of their own
     readonly property real reach: on ? on["marked"] ?? on.width : 0
 
     visible: reach > 0 && reach < parent.width / 2
-    x: on ? on.Kirigami.ScenePosition.x - parent.Kirigami.ScenePosition.x - 7 : 0
-    y: Hale.Look.lineY(parent.height, height)
-    width: reach + 14
-    height: Hale.Look.heavy
-    color: Hale.Look.accent
+    x: on ? on.Kirigami.ScenePosition.x - parent.Kirigami.ScenePosition.x : 0
+    y: Math.round((parent.height - height) / 2)
+    width: reach
+    height: Hale.Look.placeHeight
+    radius: Math.min(Hale.Look.soft, height / 2)
+    color: "transparent"
+    border { width: 2; color: Hale.Look.accent }
 
     Binding {
         target: mark.stock

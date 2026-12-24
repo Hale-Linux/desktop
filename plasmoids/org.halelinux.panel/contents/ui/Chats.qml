@@ -14,6 +14,7 @@ ListView {
 
     model: chat.list
     clip: true
+    spacing: 4
     boundsBehavior: Flickable.StopAtBounds
     Accessible.role: Accessible.List
     Accessible.name: Hale.Words.chats
@@ -35,7 +36,8 @@ ListView {
     }
     Hale.Copy {
         parent: chats
-        y: 20
+        x: 8
+        y: 16
         visible: chats.count === 0
         color: Hale.Look.text3
         text: Hale.Words.noChats
@@ -43,7 +45,7 @@ ListView {
     Rectangle {
         parent: chats
         visible: chats.contentHeight > chats.height
-        x: chats.width + 12
+        x: chats.width + 4
         width: 2
         radius: 1
         color: Hale.Look.border

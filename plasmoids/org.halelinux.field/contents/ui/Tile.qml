@@ -1,5 +1,5 @@
 /*
-    One application in the sheet: its mark and its name.
+    One application in the sheet: its icon and below it its name.
 */
 pragma ComponentBehavior: Bound
 
@@ -15,9 +15,9 @@ Item {
     required property var source
     required property Cursor cursor
     property Library library: null
-    readonly property int column: Hale.Look.type(180)
-    // a colourful icon needs more room than a line drawing to look its size
-    readonly property int size: Hale.Look.lineMarks ? 24 : 32
+    readonly property int size: Hale.Look.lineMarks ? 40 : 48
+    readonly property real room: parent?.width ?? 0
+    readonly property int across: Math.max(3, Math.floor(room / Hale.Look.type(130)))
 
     readonly property bool markable: true
     readonly property bool marked: cursor.at === tile
@@ -30,9 +30,9 @@ Item {
 
     // lets go of the pointer when a menu takes it, see AppButton
     enabled: menu === null
-    // A long name takes two places instead of being cut off.
-    width: name.implicitWidth + size + 12 + 12 > column ? 2 * column : column
-    height: Math.max(52, Hale.Look.type(40))
+    width: Math.floor(room / across)
+    // two lines only where one of the neighbours needs them would make rows of different height
+    height: 12 + size + 8 + 2 * measure.height + 4
     Accessible.role: Accessible.Button
     Accessible.name: title
     Accessible.description: meaning
@@ -49,10 +49,19 @@ Item {
         }
     }
 
+    FontMetrics {
+        id: measure
+        font: name.font
+    }
+    Hale.Plate {
+        anchors { fill: parent; margins: 2 }
+        warm: area.containsMouse
+        on: tile.marked
+    }
     Hale.AppMark {
-        id: mark
+        y: 12
+        anchors.horizontalCenter: parent.horizontalCenter
         size: tile.size
-        anchors.verticalCenter: parent.verticalCenter
         application: tile.app
         icon: tile.model.decoration
         color: tile.marked || area.containsMouse ? Hale.Look.text : Hale.Look.text2
@@ -60,24 +69,22 @@ Item {
     }
     Hale.Copy {
         id: name
-        anchors { left: mark.right; leftMargin: 12; verticalCenter: parent.verticalCenter }
-        width: Math.min(implicitWidth, tile.width - tile.size - 12 - 12)
+        y: 12 + tile.size + 8
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: parent.width - 12
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.Wrap
+        maximumLineCount: 2
+        lineHeight: 1
         elide: Text.ElideRight
-        color: tile.marked || area.containsMouse ? Hale.Look.text : Hale.Look.text2
+        size: 15
+        color: Hale.Look.text
         text: tile.title
         Accessible.ignored: true
     }
-    Rectangle {
-        visible: tile.marked
-        x: -7
-        y: parent.height - height - 2
-        width: name.x + name.width + 14
-        height: Hale.Look.heavy
-        color: Hale.Look.accent
-    }
     MouseArea {
         id: area
-        anchors { fill: parent; leftMargin: -8; rightMargin: 8 }
+        anchors { fill: parent; margins: 2 }
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         acceptedButtons: Qt.LeftButton | Qt.RightButton

@@ -34,6 +34,7 @@ konsole >/dev/null 2>&1 & { command -v alacritty >/dev/null && alacritty >/dev/n
 sleep 3; check "it stays beside another window" open_
 shot beside
 hands press Meta M wait 700; hands press Meta M wait 1000
+hands move $(see at "$CHATS" button) click wait 700
 hands move $(see at "$LIST" "list item" || see at "$LIST*" "list item") click wait 900
 play Scene asking; sleep 2; shot asking
 check "what Memo asks is answered here" see is "$(say "İzin ver" "Allow")" button
