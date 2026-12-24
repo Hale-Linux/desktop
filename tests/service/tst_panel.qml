@@ -123,6 +123,24 @@ TestCase {
         compare(chat.at, at);
     }
 
+    // Something asked in between is allowed, and nothing that was said before is lost.
+    function test_allowed(): void {
+        chat.go("C1");
+        tryVerify(() => chat.messages.length > 0);
+        const before = chat.rows.length;
+        scene("asking", "waiting");
+        tryVerify(() => chat.rows.length === before + 2 && chat.rows[before + 1].pending !== null);
+        Hale.Session.decide(chat.rows[before + 1].pending.id, true);
+        tryVerify(() => !chat.busy);
+        tryVerify(() => chat.settled !== "");
+        compare(chat.rows.length, before + 2);
+        verify(chat.rows[before + 1].text !== "");
+        chat.ask("bir soru daha", []);
+        tryVerify(() => chat.runs);
+        compare(chat.rows.length, before + 4);
+        tryVerify(() => !chat.busy, 20000);
+    }
+
     function test_change(): void {
         const first = chat.at;
         talk.step(1);

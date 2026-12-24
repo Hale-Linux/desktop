@@ -129,8 +129,9 @@ func (s *stage) set(name string) error {
 		// a scene goes on in the chat about the network, which has its question then
 		s.current.Chat, s.lastChat = "C2", "C2"
 		s.chats = tales(s.lang, time.Now())
-		if s.state == "working" || s.state == "waiting" {
-			c := s.find("C2")
+	}
+	if s.current != nil && (s.state == "working" || s.state == "waiting") {
+		if c := s.find(s.current.Chat); c != nil {
 			c.Messages = append(c.Messages, message{From: "you", Text: s.current.Ask, Time: time.Now().UnixMilli()})
 		}
 	}

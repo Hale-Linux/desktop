@@ -234,9 +234,17 @@ func (v *service) Decide(id string, allow bool) *dbus.Error {
 	case onScreen:
 		return v.OpenApproval()
 	}
+	// a scene begins with its own chats, but what was said here stays
+	s.mu.Lock()
+	chats, in, last := s.chats, s.current.Chat, s.lastChat
+	s.mu.Unlock()
 	if err := s.set("allowed"); err != nil {
 		return refused("Failed", err)
 	}
+	s.mu.Lock()
+	s.chats, s.current.Chat, s.lastChat = chats, in, last
+	s.keep()
+	s.mu.Unlock()
 	v.tell()
 	v.say(request, "done", "")
 	return nil
