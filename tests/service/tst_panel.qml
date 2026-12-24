@@ -265,6 +265,23 @@ TestCase {
         compare(write.album.trouble, Hale.Words.badPicture, "one that was left out is not passed over in silence");
         write.album.clear();
     }
+    // The first question of a session can come from here, also after one of the field that failed.
+    function test_firstQuestion_data(): var {
+        return [{ tag: "nothing before", current: ({}) }, { tag: "one that failed", current: { id: "", ask: "eski", state: "failed", answer: "", steps: [] } }];
+    }
+    function test_firstQuestion(data: var): void {
+        Hale.Session.refresh();
+        wait(300);
+        verify(!Hale.Session.current.id);
+        if (data.current.id !== undefined) {
+            Hale.Session.current = data.current;
+        }
+        input.text = "ilk soru";
+        write.send();
+        tryVerify(() => chat.runs, 5000);
+        tryVerify(() => !chat.busy, 20000);
+        compare(refused.count, 0);
+    }
     // Four go with one question, one that was taken out does not, and the chat shows them all.
     function test_fourPictures(): void {
         const folder = String(StandardPaths.writableLocation(StandardPaths.RuntimeLocation)).replace("file://", "");

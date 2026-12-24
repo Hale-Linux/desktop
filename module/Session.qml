@@ -53,6 +53,8 @@ Item {
     property var current: ({})
     // whether the service has said what there is since somebody looks
     property bool known: false
+    // the id of the last request that the service told about
+    property string seen: ""
     property int lookers: 0
     readonly property bool busy: phase === "working" || phase === "waiting"
 
@@ -193,13 +195,16 @@ Item {
         }
         call("Current", "", [], json => {
             const now = Format.parse(json, {});
+            const id = String(now.id ?? "");
             // an answer that was on its way when the person already asked the next thing
-            if (current.id === "" && now.ask !== current.ask) {
+            if (current.id === "" && now.ask !== current.ask && (current.state === "working" || id === seen)) {
                 return;
             }
-            if (now.ask === undefined) {
+            // before the first question there is nothing, or something without an id
+            if (id === "") {
                 lose();
             } else {
+                seen = id;
                 current = now;
                 known = true;
             }

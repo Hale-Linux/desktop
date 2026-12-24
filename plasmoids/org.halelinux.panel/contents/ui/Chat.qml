@@ -213,7 +213,8 @@ Item {
             if (reason === "Invalid" && pictures.length > 0) {
                 chat.trouble = pictures.length > 1 ? Hale.Words.badPictures : Hale.Words.badPicture;
             } else if (at === "" && helper.id !== "memo" && ["NotReady", "Unknown"].includes(reason)) {
-                chat.trouble = Hale.Words.notReady(helper.name);
+                const listed = Hale.Session.assistants.find(one => one.id === helper.id);
+                chat.trouble = listed && Hale.Helpers.preparable(listed) ? Hale.Words.notReady(helper.name) : Hale.Words.goneSentence(helper.name);
             } else {
                 chat.say(reason);
             }

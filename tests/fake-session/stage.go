@@ -166,8 +166,8 @@ func (s *stage) fill(count int) {
 func (s *stage) currentJSON() string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.current == nil {
-		return "{}"
+	if s.current == nil { // as the real one says it
+		return `{"id":"","chat":"","assistant":"","ask":"","state":"","answer":"","steps":[],"pending":null}`
 	}
 	text, err := json.Marshal(s.current)
 	if err != nil {
