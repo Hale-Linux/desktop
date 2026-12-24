@@ -139,4 +139,45 @@ TestCase {
     function test_drawnByProcessor(data: var): void {
         compare(Hale.Format.drawnByProcessor(data.says), data.slow);
     }
+
+    function test_onward_data() {
+        return [
+            { tag: "devam", want: "alone" }, { tag: " Continue ", want: "alone" }, { tag: "devam: süt de ekle", want: "with" },
+            { tag: "devam et", want: "with" }, { tag: "devamı nerede", want: "" }, { tag: "continues", want: "" },
+            { tag: "nasıl devam", want: "" }, { tag: "", want: "" }
+        ];
+    }
+    function test_onward(row) {
+        compare(Hale.Format.onward(row.tag), row.want);
+    }
+
+    function test_picturePath_data() {
+        return [
+            { tag: "file:///home/a/ekran%20g%C3%B6r%C3%BCnt%C3%BCs%C3%BC.PNG", want: "/home/a/ekran görüntüsü.PNG" },
+            { tag: "file:///a.jpeg", want: "/a.jpeg" }, { tag: "file:///a.pdf", want: "" }, { tag: "file:///a%ZZ.png", want: "" },
+            { tag: "file://other/a.png", want: "" }, { tag: "https://example.org/a.png", want: "" }, { tag: "", want: "" }
+        ];
+    }
+    function test_picturePath(row) {
+        compare(Hale.Format.picturePath(row.tag), row.want);
+    }
+
+    function test_clock() {
+        const at = new Date(2026, 11, 24, 17, 5), tr = Qt.locale("tr_TR"), en = Qt.locale("en_US");
+        compare(Hale.Format.clock(at, "24h", false, en), "17:05");
+        compare(Hale.Format.clock(at, "12h", false, en), "5:05 PM");
+        compare(Hale.Format.clock(at, "", false, tr), "17:05");
+        compare(Hale.Format.clock(at, "24h", true, tr), "17:05   24 Ara Per");
+        compare(Hale.Format.clock(at, "24h", true, en), "17:05   Thu, Dec 24");
+    }
+
+    function test_ago() {
+        const now = new Date(2026, 11, 24, 0, 30).getTime(), tr = Qt.locale("tr_TR"), en = Qt.locale("en_US");
+        const ago = (y, m, d, h, l) => Hale.Format.ago(new Date(y, m, d, h).getTime(), now, l, "Dün");
+        compare(ago(2026, 11, 24, 0, tr), "00:00");
+        compare(ago(2026, 11, 23, 23, tr), "Dün");
+        compare(ago(2026, 11, 3, 9, tr), "3 Ara");
+        compare(ago(2025, 11, 3, 9, en), "Dec 3 2025");
+        compare(Hale.Format.ago(0, now, tr, "Dün"), "");
+    }
 }
