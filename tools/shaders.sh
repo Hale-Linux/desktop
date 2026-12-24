@@ -19,7 +19,10 @@ for source in *.frag *.vert; do
     $run env LD_LIBRARY_PATH=/t/usr/lib64 "$qsb" --glsl "100 es,120,150,300 es" \
         -o "$here/$source.qsb$suffix" "$here/$source"
     if [[ -n $suffix ]]; then
-        same=yes; cmp -s "$source.qsb" "$source.qsb$suffix" || same=no
+        # what is inside counts: each version of qsb packs the same shader into other bytes
+        dump() { $run env LD_LIBRARY_PATH=/t/usr/lib64 "$qsb" -d "$here/$1"; }
+        same=yes; old=$(dump "$source.qsb") new=$(dump "$source.qsb$suffix")
+        [[ -n $new && $old == "$new" ]] || same=no
         rm -f "$source.qsb$suffix"
         [[ $same == yes ]] || { echo "$source was changed: run tools/shaders.sh" >&2; exit 1; }
     fi
