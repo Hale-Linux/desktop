@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -79,5 +80,30 @@ func TestMend(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// The corner that was put back shows and hides what that of a new person does.
+func TestCornerAsInANewLayout(t *testing.T) {
+	layout, err := os.ReadFile("../../layout/layout-templates/org.halelinux.strip.layout/contents/layout.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	setting := regexp.MustCompile(`writeConfig\("(\w+)", (\[[^\]]*\]|[^)]*)\)`)
+	settings := func(script string) map[string]string {
+		all := map[string]string{}
+		for _, m := range setting.FindAllStringSubmatch(script, -1) {
+			all[m[1]] = strings.Join(strings.Fields(m[2]), "")
+		}
+		return all
+	}
+	first, mended := settings(string(layout)), settings(mendScript)
+	if len(first) < 4 {
+		t.Fatalf("only %v found in the layout", first)
+	}
+	for name, value := range first {
+		if mended[name] != value {
+			t.Errorf("%s is %q for a new person and %q after mending", name, value, mended[name])
+		}
 	}
 }

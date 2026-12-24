@@ -40,6 +40,10 @@
                 widget.currentConfigGroup = ["General"];
                 widget.writeConfig("shownItems", ["org.kde.plasma.networkmanagement", "org.kde.plasma.volume",
                     "org.kde.plasma.battery", "org.kde.plasma.bluetooth", "org.kde.plasma.notifications"]);
+                widget.writeConfig("hiddenItems", ["org.kde.kdeconnect", "org.kde.kscreen", "org.kde.plasma.brightness",
+                    "org.kde.plasma.cameraindicator", "org.kde.plasma.clipboard", "org.kde.plasma.devicenotifier",
+                    "org.kde.plasma.keyboardindicator", "org.kde.plasma.keyboardlayout", "org.kde.plasma.manage-inputmethod",
+                    "org.kde.plasma.mediacontroller", "org.kde.plasma.printmanager", "org.kde.plasma.vault", "org.kde.plasma.weather"]);
                 widget.writeConfig("scaleIconsToFit", false);
                 widget.writeConfig("iconSpacing", 3);
             }

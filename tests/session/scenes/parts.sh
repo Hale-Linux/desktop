@@ -4,11 +4,14 @@ count() { script "print(panels().reduce((n, p) => n + p.widgets('$1').length, 0)
 drop() { script "for (const p of panels()) for (const w of p.widgets('$1')) w.remove()" >/dev/null; sleep 1; }
 key() { script "for (const p of panels()) for (const w of p.widgets('$1')) print('key ' + w.globalShortcut)"; }
 strip() { script "const p = panels()[0]; print(['strip', p.location, Math.round(p.height), panels().length].join(' '))"; }
+corner() { script "for (const p of panels()) for (const w of p.widgets('org.kde.plasma.systemtray')) { w.currentConfigGroup = ['General']; print('hides ' + w.readConfig('hiddenItems')); }"; }
 mend() { /usr/libexec/hale-field --mend; }
 NEEDED="org.halelinux.panel org.halelinux.field org.kde.plasma.systemtray org.halelinux.flow"
 
 until_ 20 see is "Memo’yla konuş" button || sleep 3
 check "a new layout is whole" grep -q whole <(mend)
+hidden=$(corner)
+check "the corner keeps some things behind the arrow" grep -q "hides org" <<< "$hidden"
 script "panels()[0].addWidget('org.kde.plasma.digitalclock')" >/dev/null; sleep 1
 for part in $NEEDED; do
     drop $part
@@ -18,6 +21,7 @@ for part in $NEEDED; do
     check "$part is back once" test "$(count $part)" = 1
 done
 check "what the person added is still there" test "$(count org.kde.plasma.digitalclock)" = 1
+check "the corner hides what it hid" test "$(corner)" = "$hidden"
 check "the panel has its key again" grep -q "Meta+M" <(key org.halelinux.panel)
 script "for (const w of panels()[0].widgets('org.halelinux.panel')) w.globalShortcut = 'Meta+J'" >/dev/null
 check "another key is left alone" grep -q whole <(mend)
