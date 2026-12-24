@@ -133,21 +133,21 @@ FocusScope {
                                 width: month.width / 7
                                 height: month.row
 
+                                Rectangle {
+                                    visible: day.today
+                                    anchors.centerIn: parent
+                                    width: Math.min(day.width, day.height) - 2
+                                    height: width
+                                    radius: Math.min(Hale.Look.soft, height / 2)
+                                    color: Hale.Look.block
+                                }
                                 Hale.Copy {
-                                    id: figure
-                                    anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: Math.round(month.row / 7) }
+                                    anchors.centerIn: parent
                                     visible: day.modelData > 0
                                     size: 15
                                     weight: day.today ? Font.DemiBold : Font.Normal
-                                    color: day.today ? Hale.Look.text : Hale.Look.text2
+                                    color: day.today ? Hale.Look.blockInk : Hale.Look.text2
                                     text: day.modelData
-                                }
-                                Rectangle {
-                                    visible: day.today
-                                    anchors { horizontalCenter: parent.horizontalCenter; top: figure.bottom; topMargin: 2 }
-                                    width: Math.max(30, Hale.Look.type(30))
-                                    height: Hale.Look.heavy
-                                    color: Hale.Look.accent
                                 }
                             }
                         }
@@ -162,7 +162,7 @@ FocusScope {
             width: parent.width
             height: settings.implicitHeight
 
-            Hale.TextAction {
+            Hale.Push {
                 id: settings
                 text: Hale.Words.clockSettings
                 onTriggered: {
@@ -170,7 +170,7 @@ FocusScope {
                     KCM.KCMLauncher.openSystemSettings("kcm_clock");
                 }
             }
-            Hale.TextAction {
+            Hale.Push {
                 anchors.right: parent.right
                 visible: month.page !== month.thisPage
                 text: Hale.Words.toToday

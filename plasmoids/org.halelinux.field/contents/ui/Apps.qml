@@ -1,5 +1,5 @@
 /*
-    Pinned and running applications on the line. When there are many they move closer together.
+    Pinned and running applications beside the field. When there are many they move closer together.
 */
 pragma ComponentBehavior: Bound
 
@@ -14,9 +14,9 @@ Row {
     // room for all of them, and the least they need
     property real most: 600
     readonly property int count: repeater.count
-    readonly property int size: Hale.Look.lineMarks ? 24 : 28
-    readonly property real leastWidth: count > 0 ? count * size + (count - 1) * 12 : 0
-    readonly property int gap: count < 2 ? 30 : Math.max(12, Math.min(30, Math.floor((most * 0.5 - count * size) / (count - 1))))
+    readonly property int size: Math.min(Hale.Look.lineMarks ? 26 : 30, Hale.Look.stripHeight - 16)
+    readonly property real leastWidth: count > 0 ? count * size + (count - 1) * 8 : 0
+    readonly property int gap: count < 2 ? 14 : Math.max(8, Math.min(14, Math.floor((most - count * size) / (count - 1))))
 
     height: size
     spacing: gap
@@ -26,7 +26,8 @@ Row {
         model: apps.tasks
         delegate: AppButton {
             tasks: apps.tasks
-            reach: Math.min(15, apps.gap / 2)
+            size: apps.size
+            reach: apps.gap / 2
         }
     }
 }

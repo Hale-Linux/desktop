@@ -1,5 +1,5 @@
 /*
-    All applications, set like the index of a book: the groups on the left, their members beside.
+    All applications by group.
 */
 pragma ComponentBehavior: Bound
 

@@ -10,9 +10,9 @@ import org.halelinux.desktop as Hale
 FocusScope {
     id: talk
 
-    // the list of chats lies over the messages
+    // the list of chats is a page of its own
     property bool listing: false
-    readonly property int side: 28
+    readonly property int side: 20
     property alias told: talked.told
     signal leave
 
@@ -71,71 +71,77 @@ FocusScope {
 
     Item {
         id: head
-        anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: talk.side; rightMargin: talk.side - 4; topMargin: 26 }
-        height: name.height + ways.height + 8
+        anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: talk.side; rightMargin: talk.side - 6; topMargin: 14 }
+        height: 36
 
+        Sign {
+            id: home
+            visible: talk.listing
+            drawing: "left"
+            solid: true
+            text: Hale.Words.back
+            onTriggered: talk.back()
+        }
         Hale.Heading {
             id: name
-            width: parent.width - shut.width - 12
-            size: 22
+            anchors { left: parent.left; leftMargin: home.visible ? home.width + 12 : 0; right: ways.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
+            size: 18
             elide: Text.ElideRight
             text: talk.listing ? Hale.Words.chats : talked.blank ? Hale.Words.newChat : talked.title || Hale.Words.newChat
         }
-        Sign {
-            id: shut
-            anchors { right: parent.right; verticalCenter: name.verticalCenter }
-            drawing: "close"
-            text: Hale.Words.close
-            onTriggered: talk.leave()
-        }
         Row {
             id: ways
-            anchors { top: name.bottom; topMargin: 6 }
-            spacing: 22
-            Hale.TextAction {
-                text: talk.listing ? Hale.Words.back : Hale.Words.chats
-                visible: talked.reachable && (talk.listing || talked.list.length > 0)
-                onTriggered: talk.listing = !talk.listing
-            }
-            Hale.TextAction {
-                text: Hale.Words.newChat
+            anchors.right: parent.right
+            spacing: 6
+            Sign {
+                drawing: "plus"
+                solid: true
                 visible: talked.reachable && (talk.listing || !talked.blank)
+                text: Hale.Words.newChat
                 onTriggered: talk.fresh()
             }
-            Hale.TextAction {
-                text: Hale.Words.inMemo
-                visible: talked.reachable && !talk.listing && !talked.blank && talked.at !== ""
-                onTriggered: Hale.Session.openChat(talked.at, undefined, talked.say)
+            Sign {
+                drawing: "list"
+                solid: true
+                visible: talked.reachable && !talk.listing && talked.list.length > 0
+                text: Hale.Words.chats
+                onTriggered: talk.listing = true
+            }
+            Sign {
+                drawing: "close"
+                text: Hale.Words.close
+                onTriggered: talk.leave()
             }
         }
     }
     Rectangle {
         id: rule
-        anchors { left: parent.left; right: parent.right; top: head.bottom; topMargin: 14; leftMargin: talk.side; rightMargin: talk.side }
+        anchors { left: parent.left; right: parent.right; top: head.bottom; topMargin: 12; leftMargin: talk.side; rightMargin: talk.side }
         height: 1
         color: Hale.Look.hairline
     }
 
     Item {
         id: middle
-        anchors { left: parent.left; right: parent.right; top: rule.bottom; bottom: write.top }
+        anchors { left: parent.left; right: parent.right; top: rule.bottom; bottom: write.visible ? write.top : parent.bottom; bottomMargin: 12 }
 
         Loader {
-            anchors { fill: parent; leftMargin: talk.side; rightMargin: talk.side; topMargin: 24 }
+            anchors { fill: parent; leftMargin: talk.side; rightMargin: talk.side }
             active: !talked.reachable || !talk.listing && talked.blank && !talked.able
             sourceComponent: Absent {
                 chat: talked
                 onChosen: write.take()
+                onAway: talk.leave()
             }
         }
         Said {
-            // the ground under a question reaches out beside the words
-            anchors { fill: parent; leftMargin: talk.side - 14; rightMargin: talk.side - 14 }
+            anchors { fill: parent; leftMargin: talk.side; rightMargin: talk.side }
             visible: talked.reachable && !talk.listing && !talked.blank
             chat: talked
+            onElsewhere: Hale.Session.openChat(talked.at, () => talk.leave(), talked.say)
         }
         Begin {
-            anchors { fill: parent; leftMargin: talk.side; rightMargin: talk.side; topMargin: 24 }
+            anchors { fill: parent; leftMargin: talk.side; rightMargin: talk.side }
             visible: talked.able && !talk.listing && talked.blank
             chat: talked
             onPicked: text => {
@@ -145,7 +151,7 @@ FocusScope {
             onPicture: write.album.choose(Hale.Words.likeThis)
         }
         Chats {
-            anchors { fill: parent; leftMargin: talk.side; rightMargin: talk.side; topMargin: 8 }
+            anchors { fill: parent; leftMargin: talk.side - 8; rightMargin: talk.side - 8; topMargin: 8 }
             visible: talked.reachable && talk.listing
             chat: talked
             onPicked: {
@@ -157,8 +163,9 @@ FocusScope {
 
     Write {
         id: write
-        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: talk.side - 8; rightMargin: talk.side; bottomMargin: 10 }
-        visible: talked.able
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: talk.side - 6; rightMargin: talk.side - 6; bottomMargin: 14 }
+        visible: talked.able && !talk.listing
+        onAway: talk.leave()
         chat: talked
         most: talk.height * 0.4
     }
@@ -166,7 +173,7 @@ FocusScope {
     Rectangle {
         anchors { fill: parent; margins: 12 }
         visible: drop.containsDrag
-        radius: Hale.Look.radius
+        radius: Hale.Look.soft
         color: Hale.Look.faint(Hale.Look.sheet, 0.94)
         border { width: 2; color: Hale.Look.accent }
         Hale.Heading {

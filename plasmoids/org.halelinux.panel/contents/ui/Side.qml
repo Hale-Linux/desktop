@@ -1,8 +1,7 @@
 /*
-    The paper of the side panel: it slides in from the left edge and stands on the line. Unlike the
-    other sheets it stays while one works in another window, because one drags pictures into it and
-    reads in it. Where the strip is at the bottom and as wide as the screen, the strip draws the lower
-    end of the paper, see Papers.qml there.
+    The paper of the side panel: it slides in from the left edge and lies free beside the strip like
+    the other sheets. Unlike them it stays while one works in another window, because one drags
+    pictures into it and reads in it. It goes when it sends somebody to another window itself.
 */
 import QtQuick
 import org.halelinux.desktop as Hale
@@ -20,13 +19,11 @@ PlasmaCore.Dialog {
 
     // what the strip asks a sheet
     readonly property int stand: Hale.Sheet.Stand.Left
-    readonly property bool slides: true
     readonly property real paperWidth: Math.round(Math.max(Math.min(Hale.Look.type(380), area.width - 48), Math.min(Hale.Look.type(600), area.width * 0.26)))
     readonly property real lift: bar.height <= 0 ? 0
         : Math.max(0, Math.min(64, Math.round(Hale.Look.above ? bar.y - area.y : area.y + area.height - bar.y - bar.height)))
-    readonly property bool joined: !Hale.Look.above && lift === 0 && (bar.width <= 0 || bar.width > area.width - 2)
-    readonly property real standing: area.height
-    readonly property real room: Hale.Look.stripHeight + lift + (joined ? 0 : 8)
+    readonly property int apart: Hale.Look.apart
+    readonly property real room: Hale.Look.stripHeight + lift
     readonly property int shade: 32
 
     function open(): void {
@@ -92,8 +89,8 @@ PlasmaCore.Dialog {
     mainItem: FocusScope {
         id: board
 
-        width: panel.paperWidth + panel.shade
-        height: Math.round(panel.area.height - panel.room) + (panel.joined ? 1 : 0)
+        width: panel.apart + panel.paperWidth + panel.shade
+        height: Math.round(panel.area.height - panel.room)
         focus: true
         clip: true
         Keys.onPressed: event => {
@@ -113,15 +110,13 @@ PlasmaCore.Dialog {
 
         Item {
             id: sheet
-            x: -Math.round((1 - panel.rise) * (panel.paperWidth + panel.shade))
+            x: panel.apart - Math.round((1 - panel.rise) * board.width)
+            y: panel.apart
             width: panel.paperWidth
-            height: parent.height
+            height: parent.height - 2 * panel.apart
 
             Hale.SheetPaper {
                 anchors.fill: parent
-                leftEdge: false
-                upperEdge: Hale.Look.above
-                lowerEdge: !panel.joined
             }
             Talk {
                 id: talk

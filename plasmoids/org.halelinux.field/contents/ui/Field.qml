@@ -1,6 +1,6 @@
 /*
     The sheet of the field: applications at first, what the search finds while one types, and Memo's
-    work once it was asked. The line below it with the ring and the text is the one of the strip.
+    work once it was asked. One types in the field of the strip, which stays where it is.
 */
 pragma ComponentBehavior: Bound
 
@@ -14,8 +14,8 @@ Hale.Sheet {
 
     required property PlasmoidItem applet
     required property TaskManager.TasksModel tasks
-    // the closed field in the strip, where the line comes from and goes back to
-    required property Item rest
+    // the closed field in the strip
+    required property Rest rest
 
     // the results lie over the page while something is typed
     readonly property Pages pages: Pages {
@@ -30,18 +30,21 @@ Hale.Sheet {
         : cursor.at ? cursor.at.Accessible.name : (body.item as Request)?.spoken ?? ""
     readonly property bool listing: ["start", "index", "results"].includes(shown)
 
-    // where things stand in the paper
-    readonly property int left: 88
-    readonly property int right: 36
-    readonly property int top: listing ? 26 : 36
-    // from the last thing on the paper down to the line
-    readonly property int gap: 74
+    readonly property int side: 24
 
     // what the page with the applications may take
-    readonly property int roomy: Math.max(560, Hale.Look.type(520))
-    paperWidth: Math.min(Math.max(Hale.Look.type(840), rest.width + 38 + 36), area.width - 48)
-    paperHeight: shown === "index" ? Hale.Look.type(640) : shown === "results" ? top + results.taken + gap
-        : listing ? Math.max(260, Math.min(roomy, top + (body.item?.implicitHeight ?? 0) + 27 + doors.implicitHeight + gap)) : Math.max(240, top + (body.item?.implicitHeight ?? 0) + gap)
+    readonly property int roomy: Math.max(640, Hale.Look.type(600))
+    paperWidth: Math.min(Hale.Look.type(720), area.width - 48)
+    paperHeight: shown === "index" ? roomy : shown === "results" ? 2 * side + results.taken
+        : listing ? Math.min(roomy, 2 * side + head.height + 8 + (body.item?.implicitHeight ?? 0) + 25 + doors.implicitHeight)
+        : Math.max(200, 2 * side + (body.item?.implicitHeight ?? 0) + (deeds.visible ? deeds.height + 20 : 0))
+
+    // what Memo asks inside the session, or the way to set it up
+    readonly property string main: shown === "setup" && Hale.Session.present && !Hale.Session.configured ? Hale.Words.setUp
+        : shown === "request" && Hale.Session.phase === "waiting" && here ? Hale.Words.allow : ""
+    function decide(allow: bool): void {
+        Hale.Session.decide(String(Hale.Session.current.pending?.id ?? ""), allow);
+    }
 
     function append(text: string): void {
         line.append(text);
@@ -66,8 +69,8 @@ Hale.Sheet {
     function explain(): void {
         pages.at = "setup";
         line.clear();
-        if (line.main !== "") {
-            cursor.go(line.block);
+        if (main !== "") {
+            cursor.go(block);
         }
     }
 
@@ -136,19 +139,45 @@ Hale.Sheet {
     }
 
     Item {
-        anchors { fill: parent; leftMargin: sheet.left; rightMargin: sheet.right; topMargin: sheet.hangs ? sheet.gap : sheet.top; bottomMargin: sheet.hangs ? sheet.top : sheet.gap }
+        anchors { fill: parent; margins: sheet.side }
 
+        // the name of the list and the way to the other one
+        Item {
+            id: head
+            visible: sheet.listing && sheet.typed === ""
+            width: parent.width
+            height: visible ? turn.height : 0
+            Hale.Heading {
+                anchors.verticalCenter: parent.verticalCenter
+                size: 18
+                text: sheet.pages.at === "index" ? Hale.Words.allApps : sheet.library.pinned.count > 0 ? Hale.Words.pinned : Hale.Words.often
+            }
+            Hale.Push {
+                id: turn
+                readonly property bool markable: true
+                anchors.right: parent.right
+                activeFocusOnTab: false
+                marked: sheet.cursor.at === this
+                drawing: sheet.pages.at === "index" ? "left" : "grid"
+                text: sheet.pages.at === "index" ? Hale.Words.back : Hale.Words.allApps
+                onTriggered: sheet.pages.at = sheet.pages.at === "index" ? "start" : "index"
+            }
+        }
         Loader {
             id: body
-            anchors { left: parent.left; right: parent.right; top: parent.top; bottom: sheet.listing ? rule.top : parent.bottom; bottomMargin: sheet.listing ? 12 : 0 }
+            anchors {
+                left: parent.left; right: parent.right
+                top: head.bottom; topMargin: sheet.listing ? 8 : 0
+                bottom: sheet.listing ? rule.top : deeds.visible ? deeds.top : parent.bottom; bottomMargin: sheet.listing ? 12 : 0
+            }
             visible: sheet.typed === ""
             sourceComponent: ({ start: start, index: index, request: request, setup: setup })[sheet.pages.at]
         }
 
         Rectangle {
             id: rule
-            visible: sheet.listing && sheet.typed === ""
-            anchors { left: parent.left; right: parent.right; bottom: doors.top; bottomMargin: 14 }
+            visible: head.visible
+            anchors { left: parent.left; right: parent.right; bottom: doors.top; bottomMargin: 12 }
             height: 1
             color: Hale.Look.hairline
         }
@@ -157,9 +186,39 @@ Hale.Sheet {
             visible: rule.visible
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             cursor: sheet.cursor
-            inside: sheet.pages.at === "index"
-            onTurned: sheet.pages.at = inside ? "start" : "index"
             onLeave: sheet.close()
+        }
+
+        // the main action of the page
+        Row {
+            id: deeds
+            visible: sheet.main !== "" && sheet.typed === ""
+            anchors { right: parent.right; bottom: parent.bottom }
+            spacing: 12
+            Hale.Push {
+                readonly property bool markable: true
+                visible: sheet.shown === "request"
+                height: block.height
+                activeFocusOnTab: false
+                marked: sheet.cursor.at === this
+                size: 15
+                text: Hale.Words.giveUp
+                onTriggered: sheet.decide(false)
+            }
+            Hale.Block {
+                id: block
+                readonly property bool markable: true
+                activeFocusOnTab: false
+                marked: sheet.cursor.at === this
+                text: sheet.main
+                onTriggered: {
+                    if (sheet.shown === "setup") {
+                        sheet.pages.openMemo();
+                    } else {
+                        sheet.decide(true);
+                    }
+                }
+            }
         }
 
         Results {
@@ -168,7 +227,7 @@ Hale.Sheet {
             visible: sheet.typed !== ""
             library: sheet.library
             typed: sheet.typed
-            most: sheet.roomy - 60 - sheet.top - sheet.gap
+            most: sheet.roomy - 2 * sheet.side
             pages: sheet.pages
             onOpened: sheet.close()
             onAsked: text => sheet.ask(text)
@@ -241,7 +300,5 @@ Hale.Sheet {
                 pause.restart();
             }
         }
-        onDecided: allow => Hale.Session.decide(String(Hale.Session.current.pending?.id ?? ""), allow)
-        onSetUp: sheet.pages.openMemo()
     }
 }

@@ -1,8 +1,9 @@
 /*
-    What the words of the strip stand on. Over the sky of Hale that is nothing at all. A window
-    pushed below the strip, a picture or a colour somebody chose as wallpaper, and a sky of the other
-    time of day get the plain colour of the sky in front of them, because the words must stay readable. Who wants to see through it can: then
-    the ground is only as dense as it has to be where words stand, and thinner between them.
+    What the words of the strip stand on. Over the sky of Hale that is only a breath of paper and a
+    hairline towards the desktop. A window pushed below the strip, a picture or a colour somebody chose
+    as wallpaper, and a sky of the other time of day get the plain colour of the sky in front of them,
+    because the words must stay readable. Who wants to see through it can: then the ground is only as
+    dense as it has to be where words stand, and thinner between them.
 */
 pragma ComponentBehavior: Bound
 
@@ -25,24 +26,29 @@ Item {
     readonly property bool covered: tasks.count > 0
     readonly property real thin: Hale.Look.strip.opacity
 
-    opacity: covered || strange || Hale.Look.strip.ground ? 1 : 0
-    visible: opacity > 0
-
-    Behavior on opacity {
-        enabled: !Hale.Look.still
-        NumberAnimation { duration: Hale.Look.quick }
-    }
+    readonly property bool dense: covered || strange || Hale.Look.strip.ground
 
     Rectangle {
         anchors.fill: parent
-        color: Hale.Look.faint(Hale.Look.sky, ground.thin)
-        radius: ground.loose ? Math.max(Hale.Look.radius, 5) : 0
+        color: ground.dense ? Hale.Look.faint(Hale.Look.sky, ground.thin) : Hale.Look.faint(Hale.Look.sheet, Hale.Look.day ? 0.5 : 0.6)
+        radius: ground.loose ? Hale.Look.round : 0
         border { width: ground.loose ? 1 : 0; color: Hale.Look.hairline }
+        Behavior on color {
+            enabled: !Hale.Look.still
+            ColorAnimation { duration: Hale.Look.quick }
+        }
+    }
+    Rectangle {
+        visible: !ground.loose
+        width: parent.width
+        height: 1
+        y: Hale.Look.above ? parent.height - 1 : 0
+        color: Hale.Look.hairline
     }
     Item {
         anchors.fill: parent
         clip: true
-        visible: ground.thin < Hale.Look.density
+        visible: ground.dense && ground.thin < Hale.Look.density
         Repeater {
             model: ground.groups
             delegate: RectangularShadow {

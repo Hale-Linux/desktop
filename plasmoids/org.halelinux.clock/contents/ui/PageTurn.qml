@@ -20,17 +20,17 @@ Item {
     Keys.onReturnPressed: triggered()
     Keys.onSpacePressed: triggered()
 
+    Hale.Plate {
+        anchors.fill: parent
+        warm: area.containsMouse
+        solid: true
+        focused: turn.activeFocus
+    }
     Hale.Glyph {
         id: arrow
         anchors.centerIn: parent
         size: 18
-        color: area.containsMouse || turn.activeFocus ? Hale.Look.text : Hale.Look.accentText
-    }
-    Rectangle {
-        visible: turn.activeFocus
-        anchors { left: arrow.left; right: arrow.right; top: arrow.bottom }
-        height: Hale.Look.line
-        color: Hale.Look.accent
+        color: Hale.Look.text2
     }
     MouseArea {
         id: area

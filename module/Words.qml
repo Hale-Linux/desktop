@@ -176,6 +176,7 @@ QtObject {
             "%1 cannot be used right now. You can set it up from the list or choose another one.").arg(name);
     }
     readonly property string whatToDo: say("Ne yapalım?", "What shall we do?")
+    readonly property string howToBegin: say("Aklındakini yaz, bir resim bırak ya da bir örnekle başla.", "Write what you have in mind, drop a picture or begin with an example.")
     readonly property string likeScreenshot: say("Masaüstümü bir ekran görüntüsüne benzet", "Make my desktop look like a screenshot")
     readonly property string likeThis: say("Masaüstümü bu resme benzet.", "Make my desktop look like this picture.")
     readonly property var ideas: [

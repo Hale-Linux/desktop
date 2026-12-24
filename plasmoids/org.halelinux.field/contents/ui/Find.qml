@@ -7,6 +7,7 @@ import org.halelinux.desktop as Hale
 Item {
     id: find
 
+    // the name of the group above its first row
     property string group
     property string title
     property string detail
@@ -16,38 +17,51 @@ Item {
     property Item aside: null
     readonly property real besides: aside?.visible ? Math.min(aside.implicitWidth, width * 0.36) + 20 : 0
     default property alias sign: sign.data
-    readonly property int column: Hale.Look.type(176)
+    readonly property int above: group !== "" ? caption.height + 8 : 0
     readonly property bool warm: marked || area.containsMouse
     signal triggered
 
-    height: Math.max(44, Hale.Look.type(40))
+    height: above + place.height
     Accessible.role: Accessible.ListItem
     Accessible.name: title + (detail !== "" ? ", " + detail : "")
     Accessible.selected: marked
     Accessible.onPressAction: find.triggered()
 
     Hale.Copy {
-        width: find.column - 16
-        anchors.verticalCenter: parent.verticalCenter
+        id: caption
+        visible: find.group !== ""
+        x: 12
+        y: 4
+        width: parent.width - 24
         elide: Text.ElideRight
+        size: 13
+        weight: Font.DemiBold
         color: Hale.Look.text3
         text: find.group
         Accessible.ignored: true
     }
+    Hale.Plate {
+        id: place
+        y: find.above
+        width: parent.width
+        height: Math.max(46, Hale.Look.type(42))
+        warm: area.containsMouse
+        on: find.marked
+    }
     Item {
         id: sign
-        x: find.column
+        x: 12
         width: 28
         height: 28
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenter: place.verticalCenter
     }
     Hale.Copy {
         id: name
         readonly property real most: hint.x - x - 20 - find.besides
-        anchors { left: sign.right; leftMargin: 12; verticalCenter: parent.verticalCenter }
+        anchors { left: sign.right; leftMargin: 14; verticalCenter: place.verticalCenter }
         width: Math.min(implicitWidth, most)
         elide: Text.ElideRight
-        color: find.warm ? Hale.Look.text : Hale.Look.text2
+        color: Hale.Look.text
         text: find.title
         Accessible.ignored: true
     }
@@ -88,8 +102,8 @@ Item {
     }
     Row {
         id: hint
-        x: find.width - (visible ? width : 0)
-        anchors.verticalCenter: parent.verticalCenter
+        x: find.width - 12 - (visible ? width : 0)
+        anchors.verticalCenter: place.verticalCenter
         visible: find.marked
         spacing: 10
         Hale.Copy {
@@ -103,17 +117,9 @@ Item {
             Accessible.ignored: true
         }
     }
-    Rectangle {
-        visible: find.marked
-        x: find.column - 7
-        y: parent.height - height
-        width: name.x + name.width + 14 - find.column
-        height: Hale.Look.heavy
-        color: Hale.Look.accent
-    }
     MouseArea {
         id: area
-        anchors { fill: parent; leftMargin: find.column - 8 }
+        anchors.fill: place
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: find.triggered()

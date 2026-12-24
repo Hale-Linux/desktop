@@ -1,7 +1,6 @@
 /*
-    The line of the open field: the ring at its left end, the text, and at the right end the
-    applications or the main action of the page. While the sheet rises everything slides from its
-    place in the closed field to the one here.
+    The open field: it lies over the closed one, in the same place and of the same size, and beside it
+    the applications.
 */
 pragma ComponentBehavior: Bound
 
@@ -14,12 +13,10 @@ Item {
     required property Field field
     property alias text: input.text
     readonly property alias writer: input
-    readonly property alias block: block
     readonly property real way: field.rise
-    // The closed field as seen from the paper. It moves when applications come and go, so it is
+    // The closed field as seen from here. It moves when applications come and go, so it is
     // measured again on the way.
     property real restX: 0
-    property real restEnd: 0
     onWayChanged: measure()
     onMoved: touched()
     readonly property bool request: field.shown === "request"
@@ -30,21 +27,10 @@ Item {
     signal touched
     signal moved(int dx, int dy)
     signal entered
-    signal decided(bool allow)
-    signal setUp
 
     function measure(): void {
-        restX = field.rest.mapToItem(null, 0, 0).x + (field.rest.Window.window?.x ?? field.area.x) - field.place.x - field.shade;
-        restEnd = restX + field.rest.width;
+        restX = field.rest.mapToItem(null, 0, 0).x + (field.rest.Window.window?.x ?? field.area.x) - field.place.x;
     }
-
-    function between(from: real, to: real): real {
-        return Math.round(from + (to - from) * way);
-    }
-
-    // from the coordinates of the strip to those of this line, which ends where the paper does
-    readonly property real whole: height + Hale.Look.below
-    readonly property real shift: Hale.Look.above ? Hale.Look.below : 0
 
     function take(): void {
         input.forceActiveFocus(Qt.ActiveWindowFocusReason);
@@ -65,44 +51,41 @@ Item {
         }
     }
 
-    Hale.Horizon {
-        id: horizon
-        x: line.between(line.restX + ring.width / 2, 38 + ring.width / 2)
-        width: line.between(line.restEnd, line.width) - x
-        y: Hale.Look.lineY(line.whole, height) - line.shift
-    }
-    Hale.Ring {
-        id: ring
-        x: line.between(line.restX, 38)
-        y: Hale.Look.ringY(line.whole) - line.shift
-        phase: Hale.Session.phase
+    Pill {
+        id: pill
+        x: Math.round(line.restX)
+        anchors.verticalCenter: parent.verticalCenter
+        width: line.field.rest.place.width
+        lit: true
     }
 
     Item {
         id: place
         // a little room before the hint for the caret; a long text ends where a short one begins
         readonly property int margin: input.text === "" ? 10 : 2
-        x: line.between(line.restX + 48, line.field.left) - margin
-        width: (no.visible ? no.x : block.visible ? block.x : apps.x) - x - 24
-        height: Math.max(32, guide.implicitHeight)
-        y: Hale.Look.wordY(line.whole, guide.baselineOffset) - line.shift
+        x: pill.x + pill.inset - margin
+        width: pill.width - pill.inset + margin - 14
+        height: Math.max(28, guide.implicitHeight)
+        anchors.verticalCenter: parent.verticalCenter
         clip: true
 
         Hale.Copy {
             id: guide
             onStrip: true
             x: place.margin
+            anchors.verticalCenter: parent.verticalCenter
             width: place.width - x
             visible: input.text === "" && input.preeditText === ""
             elide: Text.ElideRight
             color: line.request && Hale.Session.busy ? Hale.Look.text : Hale.Look.text3
-            text: !line.request ? line.field.cursor.meaning || (line.field.pages.picked && line.field.pages.goesOn ? line.field.pages.aim("") : Hale.Session.able ? Hale.Words.hint : Hale.Words.hintAlone)
+            text: !line.request ? line.field.cursor.meaning || (line.field.pages.picked && line.field.pages.goesOn ? line.field.pages.aim("") : line.field.rest.hint)
                 : Hale.Session.busy ? Hale.Session.word : Hale.Words.next
             Accessible.ignored: true
         }
         TextInput {
             id: input
             x: place.margin
+            anchors.verticalCenter: parent.verticalCenter
             width: place.width - x
             focus: true
             activeFocusOnTab: false
@@ -116,9 +99,9 @@ Item {
             cursorDelegate: Rectangle {
                 visible: (input.activeFocus || line.field.quiet) && line.way > 0.5
                 width: 2
-                height: 22
+                height: 20
                 color: Hale.Look.accent
-                transform: Translate { x: input.text === "" ? -8 : 0; y: -1 }
+                transform: Translate { x: input.text === "" ? -4 : 0 }
             }
             Accessible.role: Accessible.EditableText
             Accessible.name: Hale.Words.field
@@ -150,38 +133,9 @@ Item {
 
     Apps {
         id: apps
-        x: line.between(line.restEnd - 8, line.width - line.field.right) - width
-        y: Hale.Look.markY(line.whole, height) - line.shift
-        visible: !block.visible
+        x: pill.x + pill.width + line.field.rest.gap
+        anchors.verticalCenter: parent.verticalCenter
         tasks: line.field.tasks
-        most: line.width * 0.5
-    }
-    Hale.Block {
-        id: block
-        readonly property bool markable: true
-        visible: line.main !== ""
-        marked: line.field.cursor.at === this
-        hangs: Hale.Look.above
-        anchors { right: parent.right; rightMargin: line.field.right }
-        y: hangs ? horizon.y + horizon.height : horizon.y - height
-        activeFocusOnTab: false
-        text: line.main
-        onTriggered: {
-            if (line.field.shown === "setup") {
-                line.setUp();
-            } else {
-                line.decided(true);
-            }
-        }
-    }
-    Door {
-        id: no
-        cursor: line.field.cursor
-        visible: block.visible && line.request
-        anchors { right: block.left; rightMargin: 28 }
-        y: Hale.Look.wordY(line.whole, baselineOffset) - line.shift
-        size: 16
-        text: Hale.Words.giveUp
-        onTriggered: line.decided(false)
+        most: line.field.rest.most - line.field.rest.gap - pill.width
     }
 }

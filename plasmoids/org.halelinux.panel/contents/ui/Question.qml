@@ -51,11 +51,10 @@ Column {
     }
     Item {
         width: parent.width
-        height: 46
-        // the main action stands on a line, as everywhere
+        height: yes.height
         Hale.Block {
             id: yes
-            anchors { left: parent.left; bottom: under.top }
+            anchors.left: parent.left
             text: question.here ? Hale.Words.allow : Hale.Words.openApproval
             onTriggered: {
                 if (question.here) {
@@ -65,15 +64,12 @@ Column {
                 }
             }
         }
-        Hale.TextAction {
-            anchors { left: yes.right; leftMargin: 24; verticalCenter: yes.verticalCenter }
-            size: 16
+        Hale.Push {
+            anchors { left: yes.right; leftMargin: 10 }
+            height: yes.height
+            size: 15
             text: Hale.Words.giveUp
             onTriggered: Hale.Session.decide(String(question.pending.id ?? ""), false)
-        }
-        Hale.Horizon {
-            id: under
-            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         }
     }
 }

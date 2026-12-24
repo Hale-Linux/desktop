@@ -11,6 +11,8 @@ ListView {
     id: said
 
     required property Chat chat
+    // to this chat in Memo's own window
+    signal elsewhere
     readonly property var rows: chat.rows
     readonly property int amount: rows.length
 
@@ -19,7 +21,7 @@ ListView {
     verticalLayoutDirection: ListView.BottomToTop
     boundsBehavior: Flickable.StopAtBounds
     clip: true
-    spacing: 26
+    spacing: 14
     cacheBuffer: 600
     header: Item { width: 1; height: 18 }
     footer: Item { width: 1; height: 24 }
@@ -56,6 +58,7 @@ ListView {
         message: said.rows[said.rows.length - 1 - index] ?? ({})
         newest: index === 0
         chat: said.chat
+        onElsewhere: said.elsewhere()
     }
 
     Hale.Copy {

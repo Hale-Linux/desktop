@@ -1,6 +1,6 @@
 /*
-    One application on the line: dim while it is only pinned, bright while it runs, with the heavy
-    part of the line below it while it has the focus.
+    One application on the strip. While it runs a small mark stands below it, coloured while its window
+    is the one in front.
 */
 pragma ComponentBehavior: Bound
 
@@ -16,7 +16,7 @@ Item {
     required property var model
     required property TaskManager.TasksModel tasks
     // half of the gap to the neighbour also belongs to the button
-    property real reach: 15
+    property real reach: 7
 
     readonly property bool running: model.IsWindow || model.IsStartup || model.IsGroupParent || false
     readonly property bool active: model.IsActive || false
@@ -24,7 +24,7 @@ Item {
     readonly property string title: model.AppName || model.display || ""
     property AppMenu menu: null
 
-    readonly property int size: Hale.Look.lineMarks ? 24 : 28
+    required property int size
     width: size
     height: size
 
@@ -98,6 +98,10 @@ Item {
         }
     }
 
+    Hale.Plate {
+        anchors { fill: parent; margins: -Math.min(5, button.reach - 1) }
+        warm: area.containsMouse
+    }
     Hale.AppMark {
         id: mark
         size: button.size
@@ -105,19 +109,21 @@ Item {
         icon: button.model.decoration
         color: button.active || area.containsMouse ? Hale.Look.text : button.running ? Hale.Look.text2 : Hale.Look.text3
         lively: area.containsMouse
-        opacity: button.running || area.containsMouse || !lines || drawing !== "" ? 1 : 0.72
     }
 
     Rectangle {
-        visible: button.active || button.calling
-        anchors { left: parent.left; right: parent.right; margins: -7 }
-        y: Hale.Look.above ? button.size / 2 - 21 : button.height + 21 - button.size / 2 - height
-        height: button.active ? Hale.Look.heavy : Hale.Look.line
-        color: Hale.Look.accent
+        visible: button.running
+        anchors.horizontalCenter: parent.horizontalCenter
+        // from the middle of the strip, where the icon has its own
+        y: Hale.Look.markY(button.size) - (Hale.Look.stripHeight - button.size) / 2
+        width: 14
+        height: 3
+        radius: 1.5
+        color: button.active || button.calling ? Hale.Look.accent : Hale.Look.text3
     }
 
     PlasmaCore.ToolTipArea {
-        anchors { fill: parent; leftMargin: -button.reach; rightMargin: -button.reach; topMargin: Hale.Look.above ? button.size / 2 - 21 : -12; bottomMargin: Hale.Look.above ? -12 : -9 }
+        anchors { fill: parent; leftMargin: -button.reach; rightMargin: -button.reach; topMargin: -(Hale.Look.stripHeight - button.size) / 2; bottomMargin: -(Hale.Look.stripHeight - button.size) / 2 }
         mainText: button.title
         subText: button.running && button.model.display !== button.title ? button.model.display : ""
         // the title of a window can be anything

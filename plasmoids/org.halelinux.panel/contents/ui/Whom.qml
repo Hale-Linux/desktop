@@ -13,6 +13,8 @@ Column {
     required property Chat chat
     property bool open: false
     signal done
+    // to another window
+    signal away
 
     spacing: 6
     visible: open || consequence.visible
@@ -30,11 +32,6 @@ Column {
         Accessible.role: Accessible.List
         Accessible.name: Hale.Words.whom
 
-        Rectangle {
-            width: parent.width
-            height: 1
-            color: Hale.Look.hairline
-        }
         Repeater {
             id: rows
             model: Hale.Session.assistants
@@ -55,7 +52,7 @@ Column {
                     } else if (!able) {
                         whom.chat.trouble = Hale.Words.goneSentence(modelData.name);
                     } else {
-                        Hale.Session.prepareAssistant(modelData.id, () => whom.chat.trouble = Hale.Words.notPassed);
+                        Hale.Session.prepareAssistant(modelData.id, () => whom.away(), () => whom.chat.trouble = Hale.Words.notPassed);
                     }
                     whom.open = false;
                     whom.done();
@@ -73,6 +70,12 @@ Column {
                 Keys.onUpPressed: whom.step(index, -1)
                 Keys.onDownPressed: whom.step(index, 1)
 
+                Hale.Plate {
+                    anchors.fill: parent
+                    warm: row.warm
+                    on: row.now
+                    focused: row.activeFocus
+                }
                 MouseArea {
                     id: area
                     anchors.fill: parent
@@ -82,6 +85,7 @@ Column {
                 }
                 Hale.Copy {
                     id: name
+                    x: 12
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.min(implicitWidth, parent.width * 0.5)
                     elide: Text.ElideRight
@@ -91,16 +95,10 @@ Column {
                     text: row.modelData.name
                     Accessible.ignored: true
                 }
-                Rectangle {
-                    visible: row.now || row.activeFocus
-                    anchors { left: name.left; right: name.right; bottom: parent.bottom; bottomMargin: 2 }
-                    height: row.now ? Hale.Look.heavy : Hale.Look.line
-                    color: Hale.Look.accent
-                }
                 Hale.Copy {
                     id: state_
                     visible: !main.visible
-                    anchors { right: parent.right; baseline: name.baseline }
+                    anchors { right: parent.right; rightMargin: 12; baseline: name.baseline }
                     size: 13
                     color: row.warm && !row.ready && row.able ? Hale.Look.accentText : Hale.Look.text3
                     // whoever is made the main one here has read to which company the words go
@@ -111,7 +109,7 @@ Column {
                 Hale.TextAction {
                     id: main
                     visible: row.ready && !row.modelData.main && row.warm
-                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                    anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
                     size: 13
                     text: Hale.Words.makeMain
                     Accessible.name: text + ": " + row.modelData.name

@@ -117,8 +117,8 @@ Item {
     }
 
     // Opens the place where it is installed or signed in.
-    function prepareAssistant(id: string, failed: var): void {
-        call("PrepareAssistant", "(s)", [new DBus.string(id)], undefined, failed);
+    function prepareAssistant(id: string, done: var, failed: var): void {
+        call("PrepareAssistant", "(s)", [new DBus.string(id)], done, failed);
     }
 
     // The next question goes on in the last chat, however old it is.

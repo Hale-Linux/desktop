@@ -1,6 +1,6 @@
 /*
-    The field. In the strip it is the ring with its word or the hint, and the applications on the
-    same line. The Meta key or a click raises its sheet, see Field.qml.
+    The field. In the strip it is a place with the ring and its word or the hint, and the
+    applications beside it. The Meta key or a click raises its sheet, see Field.qml.
 */
 pragma ComponentBehavior: Bound
 
@@ -110,9 +110,9 @@ PlasmoidItem {
     fullRepresentation: Rest {
         tasks: windows
         room: root.room
-        // The sheet draws the same line while it is on the screen.
+        // The sheet draws the same while it is on the screen.
         opacity: (root.field?.rise ?? 0) > 0 ? 0 : 1
-        // It may open with a text, and before it rises both lines lie on each other.
+        // It may open with a text, and before it rises both lie on each other.
         wordless: (root.field?.wanted ?? false) && root.field?.typed !== ""
         onActivated: {
             root.prepare();
@@ -128,7 +128,7 @@ PlasmoidItem {
         Field {
             applet: root
             tasks: windows
-            rest: root.fullRepresentationItem
+            rest: root.fullRepresentationItem as Rest
             area: Plasmoid.containment.screenGeometry
             bar: root.bar
         }
