@@ -17,7 +17,7 @@ WallpaperItem {
 
     readonly property string mood: String(configuration.Mood ?? "auto")
     readonly property bool day: mood === "auto" ? Hale.Look.day : mood === "day"
-    // false on the lock screen
+    // false on the lock screen, and when the person wants the ring calm
     readonly property bool inside: configuration.ShowState !== false
     readonly property string phase: inside ? Hale.Session.phase : "idle"
 
@@ -30,6 +30,10 @@ WallpaperItem {
     property bool broken: false
     onPictureChanged: broken = false
     onKindChanged: broken = false
+
+    readonly property var shown: ({ place: visible && !painted && !coloured ? Screen.name : "", day: day })
+    onShownChanged: Hale.Skies.tell(root, shown.place, shown.day)
+    Component.onDestruction: Hale.Skies.tell(root, "", day)
 
     Loader {
         anchors.fill: parent
@@ -66,7 +70,8 @@ WallpaperItem {
     }
 
     Loader {
-        active: root.inside
+        // A person can calm the ring and still type on the desktop; the lock screen is another program.
+        active: root.inside || Application.name === "plasmashell"
         sourceComponent: Hale.Desk {}
     }
 

@@ -48,6 +48,18 @@ function kindOf(row) {
     return kind.split(" ").length <= 4 ? kind : "";
 }
 
+// What people type who want to change how everything looks, or want the look of Hale back.
+const lookWords = ["gorunum", "tema", "varsayilan", "tasarim", "look", "theme", "default", "design", "appearance"];
+
+// How well that is meant, 0.9 for one of these words, 2.5 for the beginning of one, or null.
+function looks(typed) {
+    const word = plain(typed);
+    if (lookWords.some(one => word.startsWith(one) && word.length <= one.length + 3 && !word.includes(" "))) {
+        return 0.9;
+    }
+    return word.length >= 3 && lookWords.some(one => one.startsWith(word)) ? 2.5 : null;
+}
+
 // 0 is best. A row is { title, detail, app, sum, deed, bare, own }: `sum` is a result of the
 // calculator, `deed` something an application can do, `bare` a row without an address (switches and
 // system information), `own` a folder of the person. Among equals applications and own folders come
@@ -55,6 +67,9 @@ function kindOf(row) {
 function fit(row, typed) {
     if (row.sum) {
         return 0;
+    }
+    if (row.look) {
+        return looks(typed) ?? CHANCE;
     }
     const words = plain(typed), name = plain(row.title), more = plain(row.detail), kind = kindOf(row);
     const later = row.deed ? 3.5 : row.bare ? 0.5 : 0;

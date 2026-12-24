@@ -94,17 +94,17 @@ FocusScope {
             spacing: 22
             Hale.TextAction {
                 text: talk.listing ? Hale.Words.back : Hale.Words.chats
-                visible: Hale.Session.able && (talk.listing || talked.list.length > 0)
+                visible: talked.reachable && (talk.listing || talked.list.length > 0)
                 onTriggered: talk.listing = !talk.listing
             }
             Hale.TextAction {
                 text: Hale.Words.newChat
-                visible: Hale.Session.able && (talk.listing || !talked.blank)
+                visible: talked.reachable && (talk.listing || !talked.blank)
                 onTriggered: talk.fresh()
             }
             Hale.TextAction {
                 text: Hale.Words.inMemo
-                visible: Hale.Session.able && !talk.listing && !talked.blank && talked.at !== ""
+                visible: talked.reachable && !talk.listing && !talked.blank && talked.at !== ""
                 onTriggered: Hale.Session.openChat(talked.at, undefined, talked.say)
             }
         }
@@ -122,18 +122,21 @@ FocusScope {
 
         Loader {
             anchors { fill: parent; leftMargin: talk.side; rightMargin: talk.side; topMargin: 24 }
-            active: !Hale.Session.able
-            sourceComponent: Absent {}
+            active: !talked.reachable || !talk.listing && talked.blank && !talked.able
+            sourceComponent: Absent {
+                chat: talked
+                onChosen: write.take()
+            }
         }
         Said {
             // the ground under a question reaches out beside the words
             anchors { fill: parent; leftMargin: talk.side - 14; rightMargin: talk.side - 14 }
-            visible: Hale.Session.able && !talk.listing && !talked.blank
+            visible: talked.reachable && !talk.listing && !talked.blank
             chat: talked
         }
         Begin {
             anchors { fill: parent; leftMargin: talk.side; rightMargin: talk.side; topMargin: 24 }
-            visible: Hale.Session.able && !talk.listing && talked.blank
+            visible: talked.able && !talk.listing && talked.blank
             chat: talked
             onPicked: text => {
                 write.text = text;
@@ -143,7 +146,7 @@ FocusScope {
         }
         Chats {
             anchors { fill: parent; leftMargin: talk.side; rightMargin: talk.side; topMargin: 8 }
-            visible: Hale.Session.able && talk.listing
+            visible: talked.reachable && talk.listing
             chat: talked
             onPicked: {
                 talk.listing = false;
@@ -155,7 +158,7 @@ FocusScope {
     Write {
         id: write
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: talk.side - 8; rightMargin: talk.side; bottomMargin: 10 }
-        visible: Hale.Session.able
+        visible: talked.able
         chat: talked
         most: talk.height * 0.4
     }

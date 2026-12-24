@@ -46,6 +46,8 @@ QtObject {
     readonly property string often: say("Sık açtıkların", "Used often")
     readonly property string allApps: say("Bütün uygulamalar", "All apps")
     readonly property string settings: say("Ayarlar", "Settings")
+    readonly property string looks: say("Görünüm", "Look")
+    readonly property string looksDetail: say("Hazır tasarımlar ve Hale’nin kendi görünümü", "Ready designs, and the look of Hale itself")
     readonly property string lock: say("Kilitle", "Lock")
     readonly property string sleep: say("Uyut", "Sleep")
     readonly property string logOut: say("Oturumu kapat", "Log out")

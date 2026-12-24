@@ -21,6 +21,7 @@ function read(json) {
         }
         if (one.id === "memo") {
             all[0].main = one.main === true;
+            all[0].state = one.state === "sign-in" ? "sign-in" : "ready";
         } else if (!all.some(other => other.id === one.id) && all.length < 24) {
             const name = typeof one.name === "string" ? one.name.replace(/[\x00-\x1f]/g, " ").trim().slice(0, 40) : "";
             all.push({ id: one.id, name: name || one.id, state: ["ready", "sign-in", "missing"].includes(one.state) ? one.state : "missing", main: one.main === true });

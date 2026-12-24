@@ -22,6 +22,11 @@ TestCase {
         compare(all[1].state, "missing");
         compare(all.filter(one => one.main).length, 1);
     }
+    // Memo can be without a model of its own; it can never be missing.
+    function test_memoSignIn() {
+        compare(Hale.Helpers.read('[{"id":"memo","state":"sign-in"},{"id":"codex","state":"ready","main":true}]')[0].state, "sign-in");
+        compare(Hale.Helpers.read('[{"id":"memo","state":"missing"}]')[0].state, "ready");
+    }
     function test_names() {
         compare(Hale.Helpers.find([], "old").name, "old");
         compare(Hale.Helpers.company("codex"), "OpenAI");

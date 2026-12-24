@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/godbus/dbus/v5"
 )
@@ -82,9 +83,37 @@ func (v *service) AskWith(assistant, text string, pictures []string) (string, *d
 	case unknown:
 		return "", refused("Unknown", errors.New("there is no such assistant"))
 	case !ready:
-		return "", refused("NotReady", errors.New("it cannot be used yet"))
+		return v.missed(text), nil
 	}
 	return v.ask(assistant, "", strings.TrimSpace(text), pictures)
+}
+
+// missed is a question that never reaches its assistant: it ends with a sentence and without a chat.
+func (v *service) missed(text string) string {
+	s := v.stage
+	s.mu.Lock()
+	s.turn++
+	id := fmt.Sprintf("R%d", 100+s.turn)
+	s.state, s.word, s.since = "working", both{"Düşünüyor", "Thinking"}, time.Now().UnixMilli()
+	s.current = &request{ID: id, Ask: text, State: "working"}
+	turn := s.turn
+	s.mu.Unlock()
+	v.tell()
+	go func() {
+		time.Sleep(200 * time.Millisecond)
+		s.mu.Lock()
+		if s.turn != turn {
+			s.mu.Unlock()
+			return
+		}
+		s.state, s.word = "idle", both{"Hazır", "Ready"}
+		s.current.State, s.current.Answer = "failed", both{"Bu yardımcıya henüz giriş yapılmadı.", "This assistant is not signed in yet."}.in(s.lang)
+		answer := s.current.Answer
+		s.mu.Unlock()
+		v.tell()
+		v.say(id, "error", answer)
+	}()
+	return id
 }
 
 // Assistants plays another list, as JSON.

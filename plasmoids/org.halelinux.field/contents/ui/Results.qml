@@ -127,6 +127,12 @@ Item {
         if (!row) {
             return;
         }
+        if (row.open) {
+            if (row.open()) {
+                opened();
+            }
+            return;
+        }
         if (row.source === null) {
             Qt.openUrlExternally(row.url);
             opened();

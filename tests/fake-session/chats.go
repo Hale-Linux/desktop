@@ -113,7 +113,9 @@ func (v *service) begin(assistant, id, text string, pictures []string) (string, 
 	defer v.tell()
 	defer s.mu.Unlock()
 	switch {
-	case !s.configured || s.state == "off":
+	// without a model of its own Memo still passes a question on to somebody else
+	case !s.configured && (assistant == "memo" || !slices.ContainsFunc(s.helpers, func(h helper) bool { return h.ID == assistant && h.State == "ready" })),
+		s.configured && s.state == "off":
 		return "", refused("NotReady", errors.New("the assistant cannot be asked"))
 	case s.state == "working" || s.state == "waiting":
 		return "", refused("Busy", errors.New("something is going on already"))

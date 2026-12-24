@@ -27,6 +27,11 @@ Item {
     // whose chat is open
     property string owner: ""
     readonly property var who: Hale.Helpers.find(Hale.Session.assistants, blank || at === "" ? picked || Hale.Session.main.id : owner || "memo")
+    // Whether there is anybody to talk to at all, and whether the one in question can be: Memo can be
+    // without a model while another one works.
+    readonly property var others: Hale.Session.assistants.filter(one => one.id !== "memo" && one.state === "ready")
+    readonly property bool reachable: Hale.Session.able || Hale.Session.present && !Hale.Session.configured && others.length > 0
+    readonly property bool able: Hale.Session.able || reachable && who.id !== "memo" && who.state === "ready"
     // those of whom it was said to which company the words go
     property var told: []
     readonly property string notice: blank && who.id !== "memo" && !told.includes(who.id)
@@ -78,7 +83,7 @@ Item {
 
     property bool chosen: false
     function read(): void {
-        if (!open || !Hale.Session.able) {
+        if (!open || !reachable) {
             return;
         }
         Hale.Session.chats(200, all => {
@@ -164,7 +169,7 @@ Item {
     // Somebody else to talk to. A chat never changes its assistant, so one that has begun stays as it
     // is and a new one begins; until something is sent nothing has happened.
     function choose(id: string): void {
-        if (id === who.id || busy) {
+        if (id === who.id || sent !== null) {
             return;
         }
         const begun = !blank;
@@ -227,7 +232,19 @@ Item {
     // the service has the question now, and says in which chat
     function meet(): void {
         if (sent && sent.id !== "" && current.id === sent.id) {
-            if (at === "" && current.chat) {
+            if (at === "" && !current.chat) {
+                // A chat begins once the assistant is reached. When it is not, the question comes back
+                // with the sentence that says why.
+                if (!["working", "waiting"].includes(current.state)) {
+                    const lost = sent;
+                    sent = null;
+                    album = [];
+                    refused(lost.text, lost.pictures);
+                    trouble = String(current.answer ?? "") || Hale.Words.notPassed;
+                }
+                return;
+            }
+            if (at === "") {
                 at = current.chat;
                 title = sent.text;
                 owner = current.assistant ?? (owner || "memo");
@@ -270,8 +287,11 @@ Item {
         function onChatsChanged(): void {
             soon.restart();
         }
-        function onAbleChanged(): void {
-            if (!Hale.Session.able && chat.sent) {
+    }
+    Connections {
+        target: chat
+        function onReachableChanged(): void {
+            if (!chat.reachable && chat.sent) {
                 // nobody will take this question over any more
                 const lost = chat.sent;
                 chat.sent = null;

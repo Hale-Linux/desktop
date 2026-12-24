@@ -4,21 +4,21 @@
     time of day get the plain colour of the sky in front of them, because the words must stay readable. Who wants to see through it can: then
     the ground is only as dense as it has to be where words stand, and thinner between them.
 */
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Effects
 import org.halelinux.desktop as Hale
 import org.kde.plasma.plasmoid
-import org.kde.plasma.workspace.dbus as DBus
 import org.kde.taskmanager as TaskManager
 
 Item {
     id: ground
 
     required property ContainmentItem strip
-    property bool foreign: false
-    // "night" or "day" when the sky does not follow the desktop
-    property string fixed: ""
-    readonly property bool strange: foreign || fixed !== "" && (fixed === "day") !== Hale.Look.day
+    readonly property bool strange: waited && !Hale.Skies.clear(Screen.name, Hale.Look.day)
+    // The desktop may appear after the strip.
+    property bool waited: false
     // the groups of widgets
     property list<Item> groups
     property bool loose: false
@@ -78,40 +78,9 @@ Item {
         groupMode: TaskManager.TasksModel.GroupDisabled
     }
 
-    function readWallpaper(): void {
-        if (Plasmoid.containment.screen < 0) {
-            return;
-        }
-        DBus.SessionBus.asyncCall({
-            service: "org.kde.plasmashell",
-            path: "/PlasmaShell",
-            iface: "org.kde.PlasmaShell",
-            member: "wallpaper",
-            signature: "(u)",
-            arguments: [new DBus.uint32(Plasmoid.containment.screen)]
-        }, reply => {
-            const plugin = String(reply.value?.wallpaperPlugin ?? "");
-            const kind = String(reply.value?.Kind ?? "sky");
-            ground.foreign = plugin !== "" && (plugin !== "org.halelinux.wallpaper" || kind !== "sky");
-            const mood = String(reply.value?.Mood ?? "auto");
-            ground.fixed = mood === "night" || mood === "day" ? mood : "";
-        }, () => {});
-    }
-
-    DBus.SignalWatcher {
-        busType: DBus.BusType.Session
-        service: "org.kde.plasmashell"
-        path: "/PlasmaShell"
-        iface: "org.kde.PlasmaShell"
-        function dbuswallpaperChanged(screen: int): void {
-            Qt.callLater(ground.readWallpaper);
-        }
-    }
-    // The desktop may appear after the strip.
     Timer {
-        interval: 1500
+        interval: 3000
         running: true
-        onTriggered: ground.readWallpaper()
+        onTriggered: ground.waited = true
     }
-    Component.onCompleted: readWallpaper()
 }

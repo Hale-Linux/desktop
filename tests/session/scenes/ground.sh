@@ -7,12 +7,14 @@ paper() { # KEY VALUE...
     script "const d = desktops()[0]; d.wallpaperPlugin = 'org.halelinux.wallpaper'; d.currentConfigGroup = ['Wallpaper', 'org.halelinux.wallpaper', 'General']; $lines d.reloadConfig()" >/dev/null
 }
 place() { see tree | grep -m1 -E "^ *button \| $1 \|" | cut -d'|' -f4 | tr -d ' ' | tr , ' '; }
-# The words are only points of a few pixels, so what is measured is a little less than what is drawn.
+# From the ink to the point of the ground that is farthest from it, less how much the ground differs in
+# itself just above the word: what is left is the contrast to the point that is nearest.
 readable() { # PICTURE X Y WIDTH HEIGHT
-    local c; c=$(see contrast "/logs/$1.png" "${@:2}"); echo "note $1: $c"
-    awk -v c="${c:-0}" 'BEGIN { exit !(c >= 3.9) }'
+    local all calm; all=$(see contrast "/logs/$1.png" "${@:2}"); calm=$(see contrast "/logs/$1.png" "$2" $(($3 + 6)) "$4" 8)
+    echo "note $1: $all, the ground in itself $calm"
+    # the words are thin, so their points are a little paler than their ink
+    awk -v all="${all:-0}" -v calm="${calm:-99}" 'BEGIN { exit !(all / calm >= 3.9) }'
 }
-# The ground itself has to be calm: next to nothing of a busy picture shows between the words.
 draw() { echo "<svg xmlns='http://www.w3.org/2000/svg' width='1920' height='1080'><rect width='1920' height='1080' fill='$2'/>${3:-}</svg>" > ~/"$1.svg"; }
 draw light "#F4EFE6"; draw dark "#0B1016"
 draw busy "#FFFFFF" "$(for x in {0..47}; do echo "<rect x='$((x * 40))' width='20' height='1080' fill='#000000'/>"; done)"

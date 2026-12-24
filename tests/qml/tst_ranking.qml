@@ -30,6 +30,19 @@ TestCase {
         compare(found.map(row => row.group + ": " + row.title).join(), "Sistem Ayarları: Ses,Sistem Bilgisi: Ses");
     }
 
+    // These words lead to the page of Hale Center, before the many pages of KDE.
+    function test_look() {
+        const own = { title: "Görünüm", detail: "", group: "Ayarlar", app: "applications:c", url: "hale:look", look: true };
+        const global = setting("Global Tema", "Global görünüm ve his'i seçin");
+        for (const word of ["görünüm", "gorunum", "GÖRÜNÜM", "tema", "varsayılan", "look", "theme", "default", "temalar"]) {
+            compare(titles([global, setting("Tema", ""), own], word)[0], "Görünüm", word);
+        }
+        compare(titles([setting("Tema", ""), own], "tem")[0], "Tema");
+        compare(titles([own], "te").length, 0);
+        compare(titles([own], "sinema").length, 0);
+        compare(titles([own], "tema parkı").length, 0);
+    }
+
     // People type what an application is more often than what it is called.
     function test_kindOfApplication() {
         const calculator = app("KCalc", "Bilimsel Hesap Makinesi"), files = app("Dolphin", "Dosya Yöneticisi"), viewer = app("Okular", "Belge Görüntüleyici");

@@ -62,6 +62,10 @@ Item {
             }
         }
         const named = folders.filter(folder => Hale.Ranking.fit(folder, typed) < 4);
+        if (centre.count > 0) {
+            named.push({ title: Hale.Words.looks, detail: Hale.Words.looksDetail, group: Hale.Words.settings, icon: "hale", app: "applications:" + centre.favorites[0],
+                url: "hale:look", sum: false, deed: false, bare: false, look: true, source: null, open: centre.look });
+        }
         return Hale.Ranking.order(named.concat(rows), typed, most);
     }
 
@@ -112,6 +116,19 @@ Item {
                 }
                 Plasmoid.configuration.favoritesFilled = true;
             }
+        }
+    }
+
+    // Hale Center, if it is there: its page about the look has no entry of its own among the settings.
+    Kicker.SimpleFavoritesModel {
+        id: centre
+
+        favorites: ["org.halelinux.center.desktop"]
+
+        function look(): bool {
+            const actions = Array.from(data(index(0, 0), Qt.UserRole + 9) ?? []);
+            const page = actions.find(action => action.actionId === "_kicker_jumpListAction" && ["Görünüm", "Look"].includes(action.text));
+            return page ? trigger(0, page.actionId, page.actionArgument) : trigger(0, "", null);
         }
     }
 

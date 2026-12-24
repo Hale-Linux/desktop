@@ -212,8 +212,30 @@ TestCase {
         chat.choose("codex");
         chat.ask("merhaba", []);
         tryCompare(refused, "count", 1);
-        verify(write.trouble.includes("Codex"));
+        verify(/giriş|signed in/.test(write.trouble), "the sentence of the service is shown: " + write.trouble);
+        compare(input.text, "merhaba", "what was written is not lost");
         verify(chat.blank);
+    }
+    // Memo has no model, but somebody else can be asked.
+    function test_withoutMemo(): void {
+        command("Assistants", "(s)", new DBus.string('[{"id":"memo","state":"sign-in","main":true},{"id":"claude-code","name":"Claude","state":"ready"}]'));
+        scene("unconfigured", "off");
+        tryCompare(Hale.Session, "configured", false);
+        talk.fresh();
+        verify(chat.reachable);
+        verify(!chat.able);
+        verify(!write.visible, "nobody writes to somebody who is not there");
+        const other = find(talk, item => item.text === Hale.Words.writeTo("claude-code", "Claude") && item.triggered !== undefined);
+        verify(other);
+        other.triggered();
+        verify(chat.able);
+        verify(write.visible);
+        chat.ask("merhaba", []);
+                tryVerify(() => chat.at !== "" && chat.owner === "claude-code");
+        tryVerify(() => !chat.busy);
+        command("Assistants", "(s)", new DBus.string(helpers));
+        scene("idle", "idle");
+        tryCompare(Hale.Session, "configured", true);
     }
     function test_main(): void {
         Hale.Session.setAssistant("claude-code", reason => fail(reason));
