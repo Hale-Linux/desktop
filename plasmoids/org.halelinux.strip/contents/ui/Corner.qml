@@ -16,9 +16,18 @@ Row {
     property var widgets: []
     // the most a widget may take, 0 for no limit
     property real limit: 0
+    // steps back, because a sheet covers a part of it
+    property bool aside: false
 
     height: parent.height
     spacing: 18
+    opacity: aside ? 0 : 1
+    visible: opacity > 0
+
+    Behavior on opacity {
+        enabled: !Hale.Look.still
+        NumberAnimation { duration: Hale.Look.quick }
+    }
 
     Repeater {
         model: corner.widgets

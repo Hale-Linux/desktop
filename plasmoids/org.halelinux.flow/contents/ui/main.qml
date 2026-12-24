@@ -59,7 +59,7 @@ PlasmoidItem {
             }
         }
         Rectangle {
-            visible: (root.sheet?.wanted ?? false) || corner.activeFocus
+            visible: root.sheet?.wanted ?? false
             anchors { left: row.left; right: row.right; margins: -7 }
             y: corner.height - Hale.Look.below - height
             height: Hale.Look.heavy

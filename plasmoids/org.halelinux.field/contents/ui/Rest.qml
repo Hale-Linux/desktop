@@ -15,6 +15,8 @@ Item {
     signal activated
 
     readonly property int inset: 48
+    // as far as the mark of the keyboard goes
+    readonly property real marked: inset + words.width
     readonly property bool telling: ["working", "waiting", "failed"].includes(Hale.Session.phase)
     readonly property real most: room > 0 ? room : 900
     readonly property real forWords: most - inset - 32 - apps.leastWidth - 8

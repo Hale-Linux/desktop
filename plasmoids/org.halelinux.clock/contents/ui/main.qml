@@ -58,7 +58,7 @@ PlasmoidItem {
             text: Qt.locale().toString(root.now, Qt.locale().timeFormat(Locale.ShortFormat))
         }
         Rectangle {
-            visible: (root.sheet?.wanted ?? false) || corner.activeFocus
+            visible: root.sheet?.wanted ?? false
             anchors { left: time.left; right: time.right; margins: -7 }
             y: corner.height - Hale.Look.below - height
             height: Hale.Look.heavy
