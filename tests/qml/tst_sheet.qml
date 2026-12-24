@@ -42,6 +42,13 @@ Item {
             const at = sheet.mark.mapToItem(null, 0, 0);
             return Qt.rect(sheet.x + at.x, sheet.y + at.y, sheet.mark.width, sheet.mark.height);
         }
+        // A window that opens is a pixel beside its place for a moment, several times, see Seat.qml.
+        function sits(sheet: var, where: rect): void {
+            tryVerify(() => {
+                const now = covered(sheet);
+                return ["x", "y", "width", "height"].every(side => now[side] === where[side]);
+            }, 5000, "the paper never covers " + where);
+        }
 
         // What was read only after the sheet opened lets the paper grow. A window that grew with it got
         // the size back that the compositor had confirmed last, and the paper was cut off.
@@ -53,7 +60,7 @@ Item {
             tryCompare(sheet, "rise", 1);
             tryCompare(sheet.mark, "height", 600);
             compare(Qt.size(sheet.width, sheet.height), size);
-            compare(Qt.point(sheet.x, sheet.y), at);
+            tryVerify(() => sheet.x === at.x && sheet.y === at.y);
             // all of the paper is inside the window
             verify(sheet.mark.mapToItem(null, 0, 0).y >= 0);
             // and it never gets higher than the screen
@@ -73,22 +80,20 @@ Item {
             const sheet = createTemporaryObject(maker, this, { stand: data.stand });
             sheet.open();
             tryCompare(sheet, "rise", 1);
-            compare(covered(sheet), data.covers);
+            sits(sheet, data.covers);
 
             // Another popup gets a background: Plasma then finds its margins at this one as well.
             const popup = createTemporaryObject(other, this, { visible: true });
             popup.backgroundHints = PlasmaCore.Dialog.StandardBackground;
             verify(popup.margins.left > 0);
             sheet.paperHeight = 200;
-            tryVerify(() => sheet.mark.height === data.covers.height - 100);
-            const now = covered(sheet);
-            compare(now.x, data.covers.x);
-            compare(now.y, data.covers.y + 100);
+            const now = Qt.rect(data.covers.x, data.covers.y + 100, data.covers.width, 200);
+            sits(sheet, now);
             sheet.close();
             tryCompare(sheet, "visible", false);
             sheet.open();
             tryCompare(sheet, "rise", 1);
-            compare(covered(sheet), now);
+            sits(sheet, now);
         }
     }
 }
