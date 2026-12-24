@@ -9,22 +9,21 @@ same() { # BEFORE AFTER: the paper inside is where it was
     set -- $1 $2; [[ $# == 8 ]] || return 1
     local frame=$((($7 - $3) / 2)); (($5 == $1 - frame && $6 == $2 - frame && $8 == $4 + 2 * frame))
 }
-design() { play Look '{"version":1,"look":"'"$MOOD"'","strip":{"position":"'"$1"'"}'"$2"'}'; }
-BLUE=',"radius":9,"colors":{"night":{"ground":"#16202E","text":"#E4ECF7","accent":"#7FB2FF"},"day":{"ground":"#EDF3FB","text":"#1F2A3A","accent":"#2B62B8"}}'
+# Another height of the strip and wider letters give the windows another size, which is when KWin moves them.
+design() { play Look '{"version":1,"look":"'"$MOOD"'","strip":{"position":"'"$1"'","height":'"${2:-56}"'}'"${3:-}"'}'; }
+OTHER=',"fonts":{"text":"JetBrains Mono"},"colors":{"night":{"ground":"#16202E","text":"#E4ECF7","accent":"#7FB2FF"},"day":{"ground":"#EDF3FB","text":"#1F2A3A","accent":"#2B62B8"}}'
 FLOW=$(say Akış Activity)
 until_ 25 see is "$FLOW" button; sleep 3
 change() { # NAME PLACE: with the sheet open, there and back
-    sleep 2.5; local before after way; before=$(sheet); check "$1 is open, strip at the $2" test -n "$before"
-    for way in "$BLUE" ""; do
-        design "$2" "$way"; sleep 3.5; after=$(sheet)
-        check "$1 keeps its place when the design changes, strip at the $2" same "$before" "$after"
-        same "$before" "$after" || echo "note $before became $after"
-    done
+    sleep 2.5; local before after; before=$(sheet); check "$1 is open, strip at the $2" test -n "$before"
+    design "$2" 40 "$OTHER"; sleep 3.5; design "$2"; sleep 3.5; after=$(sheet)
+    check "$1 keeps its place when the design changes, strip at the $2" same "$before" "$after"
+    same "$before" "$after" || echo "note $before became $after"
     hands press Escape wait 600; gone || { hands press Escape wait 600; }
     check "and closes" until_ 3 gone
 }
 for place in bottom top; do
-    script "panels()[0].location = '$place'" >/dev/null; design $place ""; sleep 2
+    script "panels()[0].location = '$place'" >/dev/null; design $place; sleep 2
     hands press Meta M; change "the panel" $place
     hands press Meta; change "the menu" $place
     hands move $(see at "$(say "Saat ve takvim" "Clock and calendar")*" button) wait 80 click; change "the calendar" $place
