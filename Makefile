@@ -36,6 +36,7 @@ lint:
 	test -z "$$(gofmt -l cmd tools tests)" || { gofmt -d cmd tools tests; exit 1; }
 	go vet ./...
 	bash tests/lint.sh
+	bash tools/shaders.sh --check
 
 test:
 	go test ./...

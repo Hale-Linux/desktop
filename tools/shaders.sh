@@ -10,7 +10,11 @@ run=${HALE_RUN:-} here=${HALE_ROOT:+$HALE_ROOT/wallpapers/org.halelinux.wallpape
 here=${here:-$PWD} suffix=
 [[ ${1:-} == --check ]] && suffix=.new
 qsb=$($run bash -c 'for p in /t/usr/lib64/qt6/bin/qsb /usr/lib64/qt6/bin/qsb /usr/lib/qt6/bin/qsb; do [ -x $p ] && echo $p && break; done; true')
-[[ -n $qsb ]] || { echo "qsb is missing" >&2; exit 1; }
+if [[ -z $qsb ]]; then
+    echo "qsb is missing: the shaders were NOT compiled" >&2
+    [[ -n $suffix && ${HALE_LINT:-} == optional ]] && exit 0
+    exit 1
+fi
 for source in *.frag *.vert; do
     $run env LD_LIBRARY_PATH=/t/usr/lib64 "$qsb" --glsl "100 es,120,150,300 es" \
         -o "$here/$source.qsb$suffix" "$here/$source"

@@ -19,6 +19,7 @@ layout(std140, binding = 0) uniform buf {
     float broken;     // 1: cut in two
     float cutAt;
     vec2 slip;        // how far one half moved, in radii
+    float foot;       // the halo sinks into haze from three times this height down to it
 };
 layout(binding = 1) uniform sampler2D cloud;
 
@@ -77,6 +78,7 @@ void main() {
     float d = length(from), s = d - radius, angle = atan(from.y, from.x);
     float low = qt_TexCoord0.y;
     float veil = texture(cloud, 0.5 + (qt_TexCoord0 - 0.5) * cover).r;
+    float rise = ramp(foot, foot * 3.0, size.y - at.y);
 
     // The sky: the same cloud runs through; only the band just inside the ring is darker.
     float ground = 0.0098 + 0.0030 * low * low + 0.0038 * veil * (0.55 + 0.45 * low);
@@ -89,13 +91,14 @@ void main() {
     float w = s * unit;
     if (w < 0.0) {
         float dark = 0.19 * exp(w / 230.0) * (1.0 - ramp(-2.0, 2.0, w)) * (0.25 + 0.75 * ramp(-60.0, 110.0, g));
-        ground *= 1.0 - dark * (1.0 - broken);
+        ground *= 1.0 - dark * (1.0 - broken) * rise;
         // the moon itself, hidden behind cloud
         float m = d * unit;
         ground += 0.0036 * exp(-m * m / 96000.0) * (0.35 + 0.9 * veil);
     }
     vec3 light = ground * vec3(0.92, 1.0, 1.20);
 
+    vec3 halo = vec3(0.0);
     if (broken > 0.0) {
         for (int i = 0; i < 2; ++i) {
             float way = i == 0 ? 1.0 : -1.0;
@@ -103,10 +106,11 @@ void main() {
             float r = radius * 0.85, a = atan(q.y, q.x);
             float along = (1.57079633 - away(a, cutAt + way * 1.57079633)) * r;
             float e = length(q) - r;
-            light += ring(e * unit, e * fine, along * unit, along * fine, a, veil, low, 1.0);
+            halo += ring(e * unit, e * fine, along * unit, along * fine, a, veil, low, 1.0);
         }
     } else {
-        light += ring(w, s * fine, g, nearEnd, angle, veil, low, 1.0 + 0.2 * min(1.0, opening));
+        halo = ring(w, s * fine, g, nearEnd, angle, veil, low, 1.0 + 0.2 * min(1.0, opening));
     }
+    light += halo * rise;
     fragColor = vec4(display(light) + grain(floor(at)) * (0.95 / 255.0), 1.0) * qt_Opacity;
 }

@@ -23,4 +23,13 @@ Rectangle {
         antialiasing: true
         border { width: 2; color: sky.day ? Hale.Look.dayRing : "#7D7466" }
     }
+    // the haze above the strip
+    Rectangle {
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+        height: Hale.Look.stripHeight * 3
+        gradient: Gradient {
+            GradientStop { position: 0; color: Hale.Look.faint(sky.color, 0) }
+            GradientStop { position: 0.66; color: sky.color }
+        }
+    }
 }

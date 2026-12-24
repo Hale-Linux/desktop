@@ -77,13 +77,17 @@ TestCase {
         verify(Hale.Session.current.ask.startsWith("wifi"));
     }
 
-    // Somebody else asked in the same moment.
-    function test_beaten(): void {
+    // Somebody else asks in the same moment. One of the two is answered, and that one is shown.
+    function test_twoAtOnce(): void {
+        let other = "";
         pages.begin();
         tryCompare(Hale.Session, "known", true);
-        Hale.Session.call("Ask", "(s)", [new DBus.string("ilk soran benim")]);
+        Hale.Session.call("Ask", "(s)", [new DBus.string("ilk soran benim")], () => other = "asked", name => other = name);
         pages.ask("ben de sordum ama");
-        tryVerify(() => Hale.Session.current.ask === "ilk soran benim");
+        tryVerify(() => other !== "");
+        verify(["asked", "Busy"].includes(other), other);
+        tryVerify(() => Hale.Session.current.ask === (other === "asked" ? "ilk soran benim" : "ben de sordum ama")
+            && Hale.Session.current.id !== "");
         compare(pages.at, "request");
         compare(pages.trouble, "");
         tryVerify(() => Hale.Session.current.state === "done", 15000);

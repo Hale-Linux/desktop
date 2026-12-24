@@ -13,6 +13,7 @@ Item {
     property alias centre: strip.centre
     property alias size: strip.size
     property alias pixel: strip.pixel
+    property alias foot: strip.foot
     property alias sky: strip.sky
 
     // The small ring turns in 3.6 s. The great one is forty times as large and would race around
@@ -27,6 +28,7 @@ Item {
         property point centre
         property size size
         property real pixel: 1
+        property real foot
         property real head: Hale.Look.ringOpenAt * Math.PI / 180
         property real span: Hale.Look.ringArc * Math.PI / 180
         property real thick: arc.day ? 12 : 15

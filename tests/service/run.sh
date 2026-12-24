@@ -7,4 +7,5 @@ shift
 "$@"
 result=$?
 kill $service
+wait $service 2>/dev/null
 exit $result

@@ -22,6 +22,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 glow;
     vec4 warm;
     vec4 ink;
+    float foot;       // the halo sinks into haze from three times this height down to it
 };
 layout(binding = 1) uniform sampler2D cloud;
 
@@ -61,7 +62,7 @@ void main() {
 
     // Light outside of the ring, a slightly darker sky inside of it.
     float s = (d - radius) * unit, outside = clamp(d - radius + 0.5, 0.0, 1.0), beyond = max(s, 0.0);
-    float whole = 1.0 - broken;
+    float rise = ramp(foot, foot * 3.0, size.y - at.y), whole = (1.0 - broken) * rise;
     colour = mix(colour, glow.rgb, outside * whole * 0.62 * (0.72 * exp(-beyond / 40.0) + 0.28 * exp(-beyond / 190.0)));
     colour = mix(colour, warm.rgb, outside * whole * 0.34 * exp(-beyond / 15.0));
     float in_ = d / radius;
@@ -85,6 +86,6 @@ void main() {
         float along = opening > 0.0 ? (away(angle, openAt) - opening * 0.5) * radius : 1.0;
         covered = line(d, radius, along, stroke);
     }
-    colour = mix(colour, ink.rgb, covered);
+    colour = mix(colour, ink.rgb, covered * rise);
     fragColor = vec4(colour + grain(floor(at)) * (0.9 / 255.0), 1.0) * qt_Opacity;
 }

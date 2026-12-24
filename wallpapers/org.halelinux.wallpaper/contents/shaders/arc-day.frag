@@ -14,6 +14,7 @@ layout(std140, binding = 0) uniform buf {
     float thick;
     float pixel;
     vec4 ink;
+    float foot;
 };
 
 void main() {
@@ -33,5 +34,6 @@ void main() {
     } else if (a <= 0.0) {
         covered = 0.0;
     }
-    fragColor = vec4(ink.rgb, 1.0) * covered * qt_Opacity;
+    float rise = smoothstep(foot, foot * 3.0, size.y - centre.y - from.y);
+    fragColor = vec4(ink.rgb, 1.0) * covered * rise * qt_Opacity;
 }

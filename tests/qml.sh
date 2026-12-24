@@ -11,7 +11,12 @@ if [[ -z $runner ]]; then
 fi
 quiet=(env LD_LIBRARY_PATH=/t/usr/lib64 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software LANG=tr_TR.UTF-8 TZ=Europe/Istanbul)
 modules=(-import "$root/build/root/lib64/qt6/qml" -import /usr/lib64/qt6/qml)
-$run "${quiet[@]}" "$runner" "${modules[@]}" -input "$root/tests/qml"
+# The report decides together with the exit status: proot, in which the build machine runs this,
+# sometimes loses the status.
+passed() {
+    tee /dev/stderr | awk '/^Totals: [1-9][0-9]* passed, 0 failed/ { fine = 1 } /^FAIL!/ { bad = 1 } END { exit bad || !fine }'
+}
+$run "${quiet[@]}" "$runner" "${modules[@]}" -input "$root/tests/qml" | passed
 
 # The connection to the session service, with a stand-in for it on a bus of its own.
 if ! $run bash -c 'command -v dbus-run-session' >/dev/null; then
@@ -20,4 +25,4 @@ if ! $run bash -c 'command -v dbus-run-session' >/dev/null; then
     exit 1
 fi
 $run "${quiet[@]}" dbus-run-session -- bash "$root/tests/service/run.sh" "$root/build/fake-session" \
-    "$runner" "${modules[@]}" -input "$root/tests/service"
+    "$runner" "${modules[@]}" -input "$root/tests/service" | passed
