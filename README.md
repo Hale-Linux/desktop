@@ -57,9 +57,12 @@ A desktop that somebody arranged without the strip is left alone.
 Needs Go 1.27, for the checks also Qt 6.12 and Plasma 6.8.
 
     make build                       # writes build/root
-    make check                       # formatting, linting and tests, see tests/lint.sh
+    make check                       # formatting, linting and tests, see tests/lint.sh; ends with the scenes
     make session                     # the scenes alone; tests/session/run.sh plays others and explains itself
     make install DESTDIR=/some/tree  # copies files, starts nothing
+
+The scenes need `bwrap`, `dbus-daemon` and Plasma. Without them `make session` fails, and `make check` says as its last word
+that they were not played: then nobody has tried what a person sees.
 
 The compiled shaders (`*.qsb`) are part of the repository, because the machine that builds the image
 has no Qt. `tools/shaders.sh` writes them again after a change.

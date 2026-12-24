@@ -46,11 +46,13 @@ test:
 	CGO_ENABLED=0 go build -o build/fake-session ./tests/fake-session
 	bash tests/qml.sh
 
-# A whole session of Plasma without a screen. A computer without Plasma cannot play it, and says so.
+# A whole session of Plasma without a screen. Where it cannot be played, "make session" fails, because it was asked for, and
+# "make check" ends with a word about it.
 SESSION := bash tests/session/run.sh
 session: build
 	@status=0; $(SESSION) -s 1024x768 buttons seat grown keys panel helpers ground look month parts wallpaper || status=$$?; \
-	if [ $$status = 77 ]; then echo "the scenes in tests/session were NOT played"; else exit $$status; fi
+	if [ $$status != 77 ] || [ -n "$(filter session,$(MAKECMDGOALS))" ]; then exit $$status; fi; \
+	echo "make check: the rest is fine, but the scenes in tests/session were NOT played. What a person sees and uses is NOT tested."
 
 install: build
 	mkdir -p $(DESTDIR)$(PREFIX)

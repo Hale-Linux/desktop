@@ -29,6 +29,13 @@ long=$(git ls-files -co --exclude-standard 2>/dev/null | grep -E '\.(qml|js|go|s
 long=$(for file in $long; do lines=$(wc -l < "$file"); ((lines <= 500)) || echo "$file has $lines lines, 500 are allowed"; done)
 [[ -z $long ]] || { echo "$long" >&2; exit 1; }
 
+# Scenes that could not be played (77) are a failure for whoever asked for them, and "make check" says it.
+unplayed() { make -s -o build -o lint -o test "$1" SESSION='sh -c "exit 77"' 2>&1; }
+if unplayed session > /dev/null || ! said=$(unplayed check) || [[ $said != *"NOT played"* ]]; then
+    echo "scenes that were not played look like scenes that passed" >&2
+    exit 1
+fi
+
 run=${HALE_RUN:-} root=${HALE_ROOT:-$PWD}
 lint=$($run bash -c 'for p in /t/usr/lib64/qt6/bin/qmllint /usr/lib64/qt6/bin/qmllint /usr/lib/qt6/bin/qmllint; do [ -x $p ] && echo $p && break; done; true')
 if [[ -z $lint ]]; then
