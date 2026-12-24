@@ -1,0 +1,12 @@
+# After an update or a broken layout the parts everybody needs are put back on the strip. It looks once
+# after login and ends.
+[Unit]
+Description=Whole strip
+After=plasma-plasmashell.service
+Requisite=plasma-plasmashell.service
+PartOf=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/hale-field --mend
+Slice=background.slice

@@ -5,6 +5,8 @@
 // Plasma has one way to reach KRunner: it activates org.kde.krunner on the session bus. The unit
 // behind that name starts this program instead (systemd/plasma-krunner.service.d). It tells the field
 // what was typed, asks Plasma to open its launcher, and ends when nobody needs it for a while.
+//
+// With --mend it looks once, after login, whether the parts everybody needs are on the strip.
 package main
 
 import (
@@ -154,7 +156,11 @@ func run() error {
 }
 
 func main() {
-	if err := run(); err != nil {
+	do := run
+	if len(os.Args) == 2 && os.Args[1] == "--mend" {
+		do = runMend
+	}
+	if err := do(); err != nil {
 		fmt.Fprintln(os.Stderr, "hale-field:", err)
 		os.Exit(1)
 	}

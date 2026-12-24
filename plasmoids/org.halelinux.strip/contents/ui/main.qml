@@ -145,6 +145,9 @@ ContainmentItem {
         widgets: root.places.right
     }
 
+    Keep {
+        applets: root.places.left.concat(root.places.middle, root.places.right)
+    }
     TrayKeeper {
         strip: root
         applets: root.places.right

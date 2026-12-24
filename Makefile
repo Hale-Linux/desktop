@@ -23,6 +23,9 @@ build:
 	cp -r layout/layout-templates layout/shells $(SHARE)/plasma/
 	CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o $(OUT)/libexec/hale-field ./cmd/hale-field
 	install -D -m644 -t $(OUT)/lib/systemd/user/plasma-krunner.service.d systemd/plasma-krunner.service.d/*
+	install -D -m644 -t $(OUT)/lib/systemd/user systemd/hale-strip.service
+	mkdir -p $(OUT)/lib/systemd/user/plasma-workspace.target.wants
+	ln -sf ../hale-strip.service $(OUT)/lib/systemd/user/plasma-workspace.target.wants/hale-strip.service
 	install -D -m644 -t $(SHARE)/hale/xdg defaults/xdg/*
 	@# These two packages belong to the theme repository, which knows nothing about the sky.
 	for mood in gece gunduz; do \
