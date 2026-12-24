@@ -42,19 +42,19 @@ Item {
     // on another screen
     Connections {
         target: Hale.Typing
-        function onTyped(letter: var): void {
-            if (!letter.taken && letter.screen === "B") {
-                letter.taken = true;
+        function onTyped(text: string, screen: string): void {
+            if (!Hale.Typing.taken && screen === "B") {
+                Hale.Typing.taken = true;
                 root.others += "B";
             }
         }
     }
     Connections {
         target: Hale.Typing
-        function onTyped(letter: var): void {
-            if (!root.away && !letter.taken && letter.screen === "A") {
-                letter.taken = true;
-                line.text += letter.text;
+        function onTyped(text: string, screen: string): void {
+            if (!root.away && !Hale.Typing.taken && screen === "A") {
+                Hale.Typing.taken = true;
+                line.text += text;
                 if (root.passes) {
                     Hale.Typing.pass("A", [line, board]);
                 }

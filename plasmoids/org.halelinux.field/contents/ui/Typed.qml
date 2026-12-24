@@ -31,10 +31,10 @@ Item {
 
     Connections {
         target: Hale.Typing
-        function onTyped(letter: var): void {
-            if (!letter.taken && letter.screen === typed.Screen.name && (typed.open || letter.text.trim() !== "")) {
-                letter.taken = true;
-                typed.letter(letter.text);
+        function onTyped(text: string, screen: string): void {
+            if (!Hale.Typing.taken && screen === typed.Screen.name && (typed.open || text.trim() !== "")) {
+                Hale.Typing.taken = true;
+                typed.letter(text);
             }
         }
     }

@@ -12,8 +12,10 @@ pragma Singleton
 import QtQuick
 
 QtObject {
-    // The first one. `letter` is { text, screen, taken }; whoever takes it sets `taken`.
-    signal typed(var letter)
+    // The first one. Whoever takes it sets `taken`; an answer inside the signal would be lost,
+    // because Qt hands every listener a copy.
+    signal typed(string text, string screen)
+    property bool taken: false
 
     // Where the desktop on `screen` passes its keys on to, the next item getting what the one before
     // did not want.
@@ -28,9 +30,9 @@ QtObject {
         if (event.accepted || event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier) || text < " " || text === "\x7f") {
             return;
         }
-        const letter = { text: text, screen: screen, taken: false };
-        typed(letter);
-        event.accepted = letter.taken;
+        taken = false;
+        typed(text, screen);
+        event.accepted = taken;
     }
 
     function pass(screen: string, items: var): void {
