@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -28,6 +29,19 @@ func init() {
 					Title: both{"Geri dönüş noktası oluşturuldu", "Restore point made"}, Detail: both{"Ev klasörünün şu anki hâli.", "Your home folder as it is now."},
 					State: "done", Undo: "yes", Asked: &asked{Who: "Kup", Known: true}},
 			}, s.events...)
+		},
+		// nine things of one day, and one of them tells more than anybody wants to read
+		"morning": func(s *stage) {
+			s.events = nil
+			for i := range 9 {
+				one := event{ID: fmt.Sprintf("M%d", i+1), Time: time.Now().Add(-time.Duration(i) * time.Second).UnixMilli(), Actor: "memo", UID: 1000,
+					Title: both{"Kablosuz kartın güç tasarrufu kapatıldı", "Wireless power saving turned off"}, Detail: both{"Onayınla yapıldı.", "Done with your approval."}, State: "done", Undo: "yes"}
+				if i == 4 {
+					long := strings.Repeat("uzunbirsöz", 40)
+					one.Detail, one.State = both{long, long}, "failed"
+				}
+				s.events = append(s.events, one)
+			}
 		},
 		"unconfigured": func(s *stage) {
 			s.state, s.ready, s.configured = "off", false, false
@@ -98,6 +112,15 @@ func init() {
 				Steps: []step{{Name: both{"Hava durumuna baktı", "Checked the weather"}.in(s.lang), Found: both{"İstanbul, 25 Aralık", "Istanbul, 25 December"}.in(s.lang), State: "done"}},
 				Answer: both{"Yarın İstanbul’da **parçalı bulutlu**, en yüksek 11°, en düşük 6°.\n\n- Sabah sis olabilir, 10.00’a doğru açılır.\n- Akşam lodos 40 km/sa hıza çıkar.\n- Yağmur beklenmiyor.",
 					"Tomorrow in Istanbul: **partly cloudy**, high 11°, low 6°.\n\n- Fog in the morning, clearing by 10.\n- Southerly wind up to 40 km/h in the evening.\n- No rain expected."}.in(s.lang)}
+		},
+		// steps with long names, and one that names what it is about
+		"steps": func(s *stage) {
+			s.state, s.word = "working", both{"Çalışıyor", "Working"}
+			s.current = &request{ID: "R10", Ask: both{"bluetooth kulaklığım bağlanmıyor", "my bluetooth headphones do not connect"}.in(s.lang), State: "working",
+				Steps: []step{
+					{Name: both{"Geri dönüş noktası aldı", "Saved a restore point"}.in(s.lang), Found: both{"Ev klasörünün şu anki hâli saklandı.", "Your home folder as it is now."}.in(s.lang), State: "done"},
+					{Name: both{"Sistem sürümüne baktı", "Checked the system version"}.in(s.lang), Found: both{"0.1, güncel.", "0.1, up to date."}.in(s.lang), State: "done"},
+					{Name: both{"Bluetooth’u yeniden başlatıyor", "Restarting Bluetooth"}.in(s.lang), State: "working"}}}
 		},
 		// every mark an answer can contain
 		"long": func(s *stage) {
