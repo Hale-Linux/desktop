@@ -3,9 +3,10 @@
 #
 # qmllint must know Plasma, so it runs inside a tree that has it. HALE_RUN is the command that enters
 # such a tree and HALE_ROOT the place of this repository in there; without them the tools of this
-# computer are used. Example on the build machine:
+# computer are used. Example on the build machine, with TREE for an unpacked system and TOOLS for Fedora's package
+# qt6-qtdeclarative-devel, unpacked as well:
 #
-#	HALE_RUN="bash /content/scripts/in-root.sh /content/ram/root -b $PWD:/src -b /content/w/desktop-tools:/t" HALE_ROOT=/src make check
+#	HALE_RUN="bash /content/src/tooling/colab/in-root.sh TREE -b $PWD:/src -b TOOLS:/t" HALE_ROOT=/src make check
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
