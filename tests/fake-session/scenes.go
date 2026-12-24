@@ -75,6 +75,11 @@ func init() {
 				Pending: &proposal{ID: "P2", Where: "here", Title: both{"14 dosya çöp kutusuna taşınsın mı?", "Move 14 files to the trash?"}.in(s.lang),
 					Text: both{"Toplam 2,1 GB. Çöp kutusunu boşaltana kadar geri alabilirsin.", "2.1 GB in all. You can get them back until you empty the trash."}.in(s.lang)}}
 		},
+		// a question of Memo that did not begin in the field: in its window, or by a routine
+		"elsewhere": func(s *stage) {
+			s.state, s.word = "waiting", both{"Onayını bekliyor", "Waiting for you"}
+			s.detail = both{"Memo bir şey soruyor", "Memo has a question"}
+		},
 		"allowed": func(s *stage) {
 			scenes["asking"](s)
 			s.state, s.word = "idle", both{"Hazır", "Ready"}

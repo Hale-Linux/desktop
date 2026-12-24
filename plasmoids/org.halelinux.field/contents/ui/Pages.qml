@@ -13,6 +13,8 @@ Item {
     property string trouble: ""
     // Memo's window did not come
     property bool shut: false
+    // somebody clicked on the words of the field, not on the Meta key: they want what it tells
+    property bool sought: false
     signal leave
     property bool open: false
     // Memo finished while nobody was looking
@@ -28,7 +30,23 @@ Item {
         Hale.Session.look();
     }
 
+    // A question from Memo's window, a routine or another assistant has no page here.
+    function follow(): void {
+        const mine = ["working", "waiting"].includes(Hale.Session.current.state);
+        if (sought && !mine && Hale.Session.phase === "waiting") {
+            at = "start";
+            if (Hale.Session.pending > 0) {
+                Hale.Session.openApproval();
+                leave();
+            } else {
+                openMemo();
+            }
+        }
+        sought = false;
+    }
+
     function end(): void {
+        sought = false;
         open = false;
         at = "start";
         Hale.Session.lookAway();
@@ -65,6 +83,9 @@ Item {
         function onKnownChanged(): void {
             if (Hale.Session.known && !Hale.Session.current.ask && pages.at === "request") {
                 pages.at = "start";
+            }
+            if (Hale.Session.known && pages.open) {
+                pages.follow();
             }
         }
         function onPhaseChanged(): void {

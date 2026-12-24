@@ -94,7 +94,13 @@ PlasmoidItem {
         opacity: (root.field?.rise ?? 0) > 0 ? 0 : 1
         // It may open with a text, and before it rises both lines lie on each other.
         wordless: (root.field?.wanted ?? false) && root.field?.typed !== ""
-        onActivated: root.toggle()
+        onActivated: {
+            root.prepare();
+            if (root.field && !root.field.wanted) {
+                root.field.pages.sought = true;
+            }
+            root.toggle();
+        }
     }
 
     Component {

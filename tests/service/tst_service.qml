@@ -202,6 +202,33 @@ TestCase {
         verify(!Hale.Session.busy);
     }
 
+    // The words of the field lead to a question that is asked in Memo's window; the Meta key does not.
+    function test_elsewhere(): void {
+        scene("elsewhere", "waiting");
+        leaving.clear();
+        pages.begin();
+        tryVerify(() => Hale.Session.known);
+        wait(100);
+        compare(leaving.count, 0);
+        pages.end();
+        pages.sought = true;
+        pages.begin();
+        tryCompare(leaving, "count", 1);
+        verify(!pages.sought);
+    }
+
+    // A question that belongs to the field is shown there, also after a click.
+    function test_sought_here(): void {
+        scene("asking", "waiting");
+        leaving.clear();
+        pages.sought = true;
+        pages.begin();
+        tryVerify(() => (Hale.Session.current.pending ?? null) !== null);
+        wait(100);
+        compare(leaving.count, 0);
+        compare(pages.at, "request");
+    }
+
     function test_cancel(): void {
         scene("working", "working");
         pages.begin();
