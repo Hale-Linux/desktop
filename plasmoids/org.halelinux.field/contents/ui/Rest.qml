@@ -12,6 +12,7 @@ Item {
 
     required property TaskManager.TasksModel tasks
     property real room: 0
+    property bool wordless: false
     signal activated
 
     readonly property int inset: 48
@@ -68,6 +69,7 @@ Item {
 
     Row {
         id: words
+        opacity: rest.wordless ? 0 : 1
         x: rest.inset
         y: line.y + line.height - Hale.Look.wordBase - guide.baselineOffset
         spacing: 9

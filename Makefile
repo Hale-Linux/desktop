@@ -21,6 +21,8 @@ build:
 	mkdir -p $(SKY)/images
 	go run ./tools/cloud > $(SKY)/images/cloud.png
 	cp -r layout/layout-templates layout/shells $(SHARE)/plasma/
+	CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o $(OUT)/libexec/hale-field ./cmd/hale-field
+	install -D -m644 -t $(OUT)/lib/systemd/user/plasma-krunner.service.d systemd/plasma-krunner.service.d/*
 	install -D -m644 -t $(SHARE)/hale/xdg defaults/xdg/*
 	@# These two packages belong to the theme repository, which knows nothing about the sky.
 	for mood in gece gunduz; do \
@@ -31,7 +33,7 @@ build:
 check: build lint test
 
 lint:
-	test -z "$$(gofmt -l tools tests)" || { gofmt -d tools tests; exit 1; }
+	test -z "$$(gofmt -l cmd tools tests)" || { gofmt -d cmd tools tests; exit 1; }
 	go vet ./...
 	bash tests/lint.sh
 

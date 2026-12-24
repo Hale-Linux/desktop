@@ -24,6 +24,8 @@ PlasmaCore.Dialog {
     property real reach: paperHeight
     property real rise: 0
     property bool wanted: false
+    // On the screen, while the keyboard is still where it was, see Typing.qml.
+    property bool quiet: false
 
     // rises and sinks with the paper; its lower edge is the lower edge of the window
     default property alias content: body.data
@@ -52,13 +54,37 @@ PlasmaCore.Dialog {
         }
         wanted = true;
         sink.stop();
+        if (!visible) {
+            dress();
+        }
         visible = true;
-        raise();
-        requestActivate();
+        if (!quiet) {
+            raise();
+            requestActivate();
+        }
         opened();
         if (Look.still) {
             rise = 1;
         }
+    }
+
+    function openQuietly(): void {
+        quiet = quiet || !wanted && !visible;
+        open();
+    }
+
+    function takeKeyboard(): void {
+        if (quiet) {
+            quiet = false;
+            dress();
+        }
+    }
+
+    // KWin gives the keyboard to every new window of the shell except to a notification that does not
+    // want it, and to that one as soon as it does. The type has to be the last to change.
+    function dress(): void {
+        flags = Qt.FramelessWindowHint | (quiet ? Qt.WindowDoesNotAcceptFocus : 0);
+        type = quiet ? PlasmaCore.Dialog.Notification : PlasmaCore.Dialog.AppletPopup;
     }
 
     function close(): void {
@@ -88,10 +114,8 @@ PlasmaCore.Dialog {
         closed();
     }
 
-    type: PlasmaCore.Dialog.AppletPopup
     location: PlasmaCore.Types.Floating
     backgroundHints: PlasmaCore.Dialog.NoBackground
-    flags: Qt.FramelessWindowHint
     hideOnWindowDeactivate: true
     color: "transparent"
     visible: false
@@ -112,6 +136,8 @@ PlasmaCore.Dialog {
     onFrameSwapped: if (wanted && rise < 1 && !climb.running) {
         climb.start();
     }
+    onClosed: quiet = false
+    Component.onCompleted: dress()
 
     mainItem: Item {
         id: board

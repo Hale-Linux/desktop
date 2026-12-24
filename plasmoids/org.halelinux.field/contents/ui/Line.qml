@@ -13,6 +13,7 @@ Item {
 
     required property Field field
     property alias text: input.text
+    readonly property alias writer: input
     readonly property real way: field.rise
     // The closed field as seen from the paper. It moves when applications come and go, so it is
     // measured again on the way.
@@ -23,6 +24,8 @@ Item {
     // what Memo asks inside the session, or the way to set it up
     readonly property string main: field.shown === "setup" && Hale.Session.present && !Hale.Session.configured ? Hale.Words.setUp
         : request && Hale.Session.phase === "waiting" && field.here ? Hale.Words.allow : ""
+    // a key was pressed, or a text arrived
+    signal touched
     signal moved(int dx, int dy)
     signal entered
     signal decided(bool allow)
@@ -104,7 +107,7 @@ Item {
             font.pixelSize: 16
             selectByMouse: true
             cursorDelegate: Rectangle {
-                visible: input.activeFocus && line.way > 0.5
+                visible: (input.activeFocus || line.field.quiet) && line.way > 0.5
                 width: 2
                 height: 22
                 color: Hale.Look.accent
@@ -114,6 +117,11 @@ Item {
             Accessible.name: Hale.Words.field
             Accessible.description: guide.visible ? guide.text : ""
 
+            onTextChanged: line.touched()
+            Keys.onPressed: event => {
+                event.accepted = false;
+                line.touched();
+            }
             Keys.onUpPressed: line.moved(0, -1)
             Keys.onDownPressed: line.moved(0, 1)
             Keys.onLeftPressed: event => line.sideways(event, -1)

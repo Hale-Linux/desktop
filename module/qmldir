@@ -2,9 +2,11 @@ module org.halelinux.desktop
 singleton Look 1.0 Look.qml
 singleton Words 1.0 Words.qml
 singleton Session 1.0 Session.qml
+singleton Typing 1.0 Typing.qml
 AppMark 1.0 AppMark.qml
 Block 1.0 Block.qml
 Copy 1.0 Copy.qml
+Desk 1.0 Desk.qml
 Glyph 1.0 Glyph.qml
 Heading 1.0 Heading.qml
 Horizon 1.0 Horizon.qml

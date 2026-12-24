@@ -16,11 +16,18 @@ WallpaperItem {
 
     readonly property string mood: String(configuration.Mood ?? "auto")
     readonly property bool day: mood === "auto" ? Hale.Look.day : mood === "day"
-    readonly property string phase: configuration.ShowState === false ? "idle" : Hale.Session.phase
+    // false on the lock screen
+    readonly property bool inside: configuration.ShowState !== false
+    readonly property string phase: inside ? Hale.Session.phase : "idle"
 
     Loader {
         anchors.fill: parent
         sourceComponent: GraphicsInfo.api === GraphicsInfo.Software ? plain : sky
+    }
+
+    Loader {
+        active: root.inside
+        sourceComponent: Hale.Desk {}
     }
 
     Component {

@@ -41,7 +41,23 @@ PlasmoidItem {
         onTriggered: root.prepare()
     }
 
-    Plasmoid.onActivated: toggle()
+    Typed {
+        id: desktop
+        open: root.field?.wanted ?? false
+        onLetter: text => {
+            root.prepare();
+            root.field?.openQuietly();
+            root.field?.append(text);
+        }
+        onWhole: text => {
+            root.prepare();
+            root.field?.openQuietly();
+            root.field?.bring(text);
+        }
+    }
+    Plasmoid.onActivated: if (!desktop.claim()) {
+        toggle();
+    }
 
     TaskManager.ActivityInfo {
         id: activities
@@ -76,6 +92,8 @@ PlasmoidItem {
         room: root.room
         // The sheet draws the same line while it is on the screen.
         opacity: (root.field?.rise ?? 0) > 0 ? 0 : 1
+        // It may open with a text, and before it rises both lines lie on each other.
+        wordless: (root.field?.wanted ?? false) && root.field?.typed !== ""
         onActivated: root.toggle()
     }
 

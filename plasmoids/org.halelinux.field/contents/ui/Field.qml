@@ -41,6 +41,20 @@ Hale.Sheet {
     paperHeight: shown === "index" ? 640 : listing ? 480 : Math.max(240, top + (body.item?.implicitHeight ?? 0) + gap)
     reach: tallest
 
+    function append(text: string): void {
+        line.append(text);
+    }
+
+    // For a text that comes as a whole each time, and can come late: what was typed here meanwhile
+    // belongs behind it.
+    property string brought: ""
+    function bring(text: string): void {
+        if (text.startsWith(brought) && line.text.startsWith(brought)) {
+            line.text = text + line.text.slice(brought.length);
+            brought = text;
+        }
+    }
+
     function begin(text: string): void {
         if (Hale.Session.busy) {
             page = "request";
@@ -62,6 +76,8 @@ Hale.Sheet {
     }
 
     onOpened: {
+        brought = "";
+        line.clear();
         line.measure();
         page = Hale.Session.busy || unseen ? "request" : "start";
         unseen = false;
@@ -77,6 +93,27 @@ Hale.Sheet {
         Hale.Session.lookAway();
     }
     onSpokenChanged: line.say(spoken)
+    // Somebody types on the desktop. The keyboard changes hands in the first pause.
+    onQuietChanged: {
+        if (quiet) {
+            Hale.Typing.pass(applet.Screen.name, [line.writer, mainItem]);
+        } else {
+            Hale.Typing.rest();
+        }
+    }
+    Timer {
+        id: pause
+        running: sheet.quiet
+        interval: 400
+        onTriggered: sheet.takeKeyboard()
+    }
+    Connections {
+        target: Hale.Typing
+        enabled: sheet.quiet
+        function onLeft(): void {
+            sheet.close();
+        }
+    }
     // Typing goes into the field from everywhere.
     onKeyPressed: event => {
         if (event.key === Qt.Key_Escape && line.text !== "") {
@@ -213,6 +250,9 @@ Hale.Sheet {
             } else {
                 sheet.cursor.trigger();
             }
+        }
+        onTouched: if (sheet.quiet) {
+            pause.restart();
         }
         onDecided: allow => Hale.Session.decide(String(Hale.Session.current.pending?.id ?? ""), allow)
         onSetUp: {
