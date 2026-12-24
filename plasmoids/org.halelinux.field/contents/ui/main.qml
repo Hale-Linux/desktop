@@ -16,6 +16,8 @@ PlasmoidItem {
     // how much the strip can give at most, 0 when it does not say
     property real room: 0
     property Field field: null
+    // for the strip
+    readonly property Field sheet: field
     readonly property alias tasks: windows
 
     preferredRepresentation: fullRepresentation
@@ -23,7 +25,7 @@ PlasmoidItem {
 
     function prepare(): void {
         if (!field && fullRepresentationItem) {
-            field = sheet.createObject(root) as Field;
+            field = paper.createObject(root) as Field;
         }
     }
 
@@ -78,7 +80,7 @@ PlasmoidItem {
     }
 
     Component {
-        id: sheet
+        id: paper
         Field {
             applet: root
             tasks: windows

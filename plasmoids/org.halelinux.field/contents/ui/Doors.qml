@@ -21,7 +21,6 @@ Item {
         id: session
     }
 
-
     Row {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 24

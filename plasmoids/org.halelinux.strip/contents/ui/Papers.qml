@@ -13,34 +13,55 @@ Item {
 
     required property ContainmentItem strip
     property var widgets: []
+    // how much of the strip they cover at each end
+    property real coveredLeft: 0
+    property real coveredRight: 0
 
     clip: true
 
-    Repeater {
-        model: papers.widgets
-        delegate: Item {
-            id: end
-
-            required property var modelData
-            readonly property var widget: papers.strip.itemFor(modelData)
-            // a sheet, for widgets that have one
-            readonly property var sheet: widget?.sheet ?? null
-            readonly property bool atLeft: sheet !== null && sheet.stand === Hale.Sheet.Stand.Left
-
-            visible: sheet !== null && sheet.rise > 0
-            width: papers.width
-            height: papers.height - Hale.Look.below
-            clip: true
-
-            Hale.SheetPaper {
-                visible: end.visible
-                x: end.atLeft ? 0 : end.width - width
-                y: end.height - height
-                width: end.sheet ? Math.round(end.sheet.paperWidth) : 0
-                height: end.sheet ? Math.round(end.sheet.standing * end.sheet.rise) : 0
-                leftEdge: !end.atLeft
-                rightEdge: end.atLeft
+    function measure(): void {
+        const covered = atLeft => {
+            let most = 0;
+            for (let i = 0; i < ends.count; ++i) {
+                const end = ends.itemAt(i) as End;
+                most = Math.max(most, end && end.atLeft === atLeft ? end.covers : 0);
             }
+            return most;
+        };
+        coveredLeft = covered(true);
+        coveredRight = covered(false);
+    }
+
+    Repeater {
+        id: ends
+        model: papers.widgets
+        delegate: End {}
+    }
+
+    component End: Item {
+        id: end
+
+        required property var modelData
+        readonly property var widget: papers.strip.itemFor(modelData)
+        // a sheet, for widgets that have one
+        readonly property var sheet: widget?.sheet ?? null
+        readonly property bool atLeft: sheet !== null && sheet.stand === Hale.Sheet.Stand.Left
+        readonly property real covers: visible ? Math.round(sheet.paperWidth) : 0
+        onCoversChanged: papers.measure()
+
+        visible: sheet !== null && sheet.rise > 0
+        width: papers.width
+        height: papers.height - Hale.Look.below
+        clip: true
+
+        Hale.SheetPaper {
+            visible: end.visible
+            x: end.atLeft ? 0 : end.width - width
+            y: end.height - height
+            width: end.sheet ? Math.round(end.sheet.paperWidth) : 0
+            height: end.sheet ? Math.round(end.sheet.standing * end.sheet.rise) : 0
+            leftEdge: !end.atLeft
+            rightEdge: end.atLeft
         }
     }
 }

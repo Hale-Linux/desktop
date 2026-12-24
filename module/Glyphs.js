@@ -29,6 +29,7 @@ const all = {
     code: { line: "M8.500 7.500 4 12l4.500 4.500M15.500 7.500 20 12l-4.500 4.500M13.500 5.500l-3 13" },
     disk: { line: "M4 14.500h16V19H4zM4 14.500l2.500-9h11l2.500 9M16.500 16.800h.8" },
     window: { line: "M4.500 5.500h15c.6 0 1 .4 1 1v11c0 .6-.4 1-1 1h-15c-.6 0-1-.4-1-1v-11c0-.6.4-1 1-1zM3.500 9.500h17" },
+    hale: { line: circle(12, 11, 7.500) + "M3.500 18.500h17" },
     left: { line: "M14.500 5.500 8 12l6.500 6.500" },
     right: { line: "M9.500 5.500 16 12l-6.500 6.500" }
 };
@@ -57,7 +58,7 @@ const applications = {
     "org.kde.kate": "text",
     "org.kde.konsole": "terminal",
     "alacritty": "terminal",
-    "hale-terminal": "terminal",
+    "org.halelinux.center": "hale",
     "org.halelinux.terminal": "terminal",
     "org.kde.discover": "bag",
     "systemsettings": "sliders",

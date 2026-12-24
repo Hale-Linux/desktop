@@ -79,7 +79,7 @@ Item {
             visible: input.text === "" && input.preeditText === ""
             elide: Text.ElideRight
             color: line.request && Hale.Session.busy ? Hale.Look.text : Hale.Look.text3
-            text: !line.request ? (Hale.Session.able ? Hale.Words.hint : Hale.Words.hintAlone)
+            text: !line.request ? line.field.cursor.meaning || (Hale.Session.able ? Hale.Words.hint : Hale.Words.hintAlone)
                 : Hale.Session.busy ? Hale.Session.word : Hale.Words.next
             Accessible.ignored: true
         }
@@ -105,7 +105,7 @@ Item {
             }
             Accessible.role: Accessible.EditableText
             Accessible.name: Hale.Words.field
-            Accessible.description: guide.text
+            Accessible.description: guide.visible ? guide.text : ""
 
             Keys.onUpPressed: line.moved(0, -1)
             Keys.onDownPressed: line.moved(0, 1)

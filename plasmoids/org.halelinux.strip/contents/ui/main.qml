@@ -79,32 +79,50 @@ ContainmentItem {
         strip: root
     }
     Papers {
+        id: papers
         anchors.fill: parent
         widgets: root.places.left.concat(root.places.right)
         strip: root
     }
 
+    // On a narrow screen the sheet of the field reaches over the corners. What would stand half
+    // under its edge steps back until it is closed.
+    readonly property var middleWidget: root.places.middle.length > 0 ? itemFor(root.places.middle[0]) : null
+    readonly property var field: middleWidget?.sheet ?? null
+    readonly property real beside: (width - (field && field.rise > 0 ? field.paperWidth : 0)) / 2
+
     Corner {
         id: leftCorner
         anchors { left: parent.left; leftMargin: root.corner; top: parent.top }
+        visible: x + width + 12 < root.beside
         strip: root
         widgets: root.places.left
     }
     Corner {
         id: rightCorner
         anchors { right: parent.right; rightMargin: root.corner; top: parent.top }
+        visible: root.width - x + 12 < root.beside
         strip: root
         widgets: root.places.right
     }
-    Corner {
-        // in the middle of the screen, whatever stands in the corners
-        id: middle
-        readonly property real room: root.width - 2 * (root.corner + 24 + Math.max(leftCorner.width, rightCorner.width))
-        x: Math.round((root.width - width) / 2)
-        anchors.top: parent.top
-        strip: root
-        widgets: root.places.middle
-        limit: room
+    Item {
+        // The sheets of the corners lie over the ends of the field.
+        id: free
+        x: papers.coveredLeft
+        width: root.width - x - papers.coveredRight
+        height: root.height
+        clip: papers.coveredLeft + papers.coveredRight > 0
+
+        Corner {
+            // in the middle of the screen, whatever stands in the corners
+            id: middle
+            readonly property real room: root.width - 2 * (root.corner + 24 + Math.max(leftCorner.width, rightCorner.width))
+            x: Math.round((root.width - width) / 2) - free.x
+            anchors.top: parent.top
+            strip: root
+            widgets: root.places.middle
+            limit: room
+        }
     }
 
     TrayKeeper {

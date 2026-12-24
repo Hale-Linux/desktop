@@ -13,9 +13,16 @@ QtObject {
     // the part of the sheet the keys move in
     property Item view: null
     property Item at: null
+    // below the pointer
+    property Item under: null
+    // what the marked thing is, for names that do not say it
+    readonly property string meaning: String((under ?? at)?.["meaning"] ?? "")
     signal moved(Item to)
 
-    onViewChanged: at = null
+    onViewChanged: {
+        at = null;
+        under = null;
+    }
 
     function stops(): var {
         const found = [];
@@ -42,6 +49,8 @@ QtObject {
     }
 
     function go(item: Item): void {
+        // what was done last counts, also when the pointer still rests somewhere
+        under = null;
         at = item;
         moved(item);
     }

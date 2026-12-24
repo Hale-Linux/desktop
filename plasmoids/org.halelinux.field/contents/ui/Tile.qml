@@ -21,6 +21,7 @@ Item {
     readonly property bool marked: cursor.at === tile
     readonly property string app: String(model.favoriteId ?? "")
     readonly property string title: String(model.display ?? "")
+    readonly property string meaning: String(model.description ?? "")
     signal triggered
     signal opened
 
@@ -29,7 +30,7 @@ Item {
     height: 40
     Accessible.role: Accessible.Button
     Accessible.name: title
-    Accessible.description: String(model.description ?? "")
+    Accessible.description: meaning
     Accessible.onPressAction: tile.triggered()
 
     onTriggered: if (source.trigger(index, "", null)) {
@@ -67,6 +68,11 @@ Item {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onContainsMouseChanged: if (containsMouse) {
+            tile.cursor.under = tile;
+        } else if (tile.cursor.under === tile) {
+            tile.cursor.under = null;
+        }
         onClicked: mouse => {
             if (mouse.button === Qt.LeftButton) {
                 tile.triggered();

@@ -11,7 +11,7 @@
     </entry>
     <entry name="favorites" type="StringList">
       <label>applications pinned to the start view the first time it opens</label>
-      <default>preferred://browser,org.kde.dolphin.desktop,org.kde.discover.desktop,org.kde.kwrite.desktop,org.kde.okular.desktop,org.kde.gwenview.desktop,org.kde.kcalc.desktop,Alacritty.desktop,org.kde.plasma-systemmonitor.desktop</default>
+      <default>preferred://browser,org.kde.dolphin.desktop,org.kde.discover.desktop,org.halelinux.center.desktop,org.kde.kwrite.desktop,org.kde.okular.desktop,org.kde.gwenview.desktop,org.kde.kcalc.desktop,Alacritty.desktop,org.kde.plasma-systemmonitor.desktop</default>
     </entry>
     <entry name="favoritesFilled" type="Bool">
       <default>false</default>
