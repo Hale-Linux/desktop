@@ -42,12 +42,18 @@ Item {
     // The running or last request, as contract 4 describes it; {} when there is none. Kept up to
     // date only while somebody is looking.
     property var current: ({})
+    // whether the service has said what there is since somebody looks
+    property bool known: false
     property int lookers: 0
     readonly property bool busy: phase === "working" || phase === "waiting"
 
     signal flowChanged
 
     function look(): void {
+        if (lookers === 0) {
+            current = {};
+            known = false;
+        }
         lookers += 1;
         refresh();
     }
@@ -116,7 +122,7 @@ Item {
 
     function refresh(): void {
         if (!present) {
-            current = {};
+            lose();
             return;
         }
         call("Current", "", [], json => {
@@ -125,8 +131,22 @@ Item {
             if (current.id === "" && now.ask !== current.ask) {
                 return;
             }
-            current = now;
+            if (now.ask === undefined) {
+                lose();
+            } else {
+                current = now;
+                known = true;
+            }
         }, () => {});
+    }
+
+    // The service went away, or came back without the request. What somebody is reading stays.
+    function lose(): void {
+        if (current.state === "working" || current.state === "waiting") {
+            const steps = Array.from(current.steps ?? [], step => step.state === "working" ? Object.assign({}, step, { state: "failed" }) : step);
+            current = Object.assign({}, current, { state: "failed", answer: Words.interrupted, pending: null, steps: steps });
+        }
+        known = true;
     }
 
     function call(member: string, signature: string, args: var, done: var, failed: var): void {

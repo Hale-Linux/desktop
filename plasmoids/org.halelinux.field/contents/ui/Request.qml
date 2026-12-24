@@ -11,7 +11,8 @@ Hale.Rolls {
 
     required property Cursor cursor
     readonly property var request: Hale.Session.current
-    readonly property string state_: String(request.state ?? "working")
+    // "" until the service has answered
+    readonly property string state_: String(request.state ?? "")
     readonly property bool running: state_ === "working" || state_ === "waiting"
     readonly property var pending: request.pending ?? null
     // answered in this sheet, or on the screen of the system
@@ -143,7 +144,7 @@ Hale.Rolls {
             }
             Door {
                 cursor: page.cursor
-                visible: page.trouble === ""
+                visible: page.trouble === "" && Hale.Session.present
                 size: 16
                 text: Hale.Words.inMemo
                 onTriggered: {

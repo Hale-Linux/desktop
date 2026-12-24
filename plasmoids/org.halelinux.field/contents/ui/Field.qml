@@ -92,6 +92,11 @@ Hale.Sheet {
         page = "start";
         Hale.Session.lookAway();
     }
+    // The service does not know the request any more.
+    readonly property bool blank: page === "request" && Hale.Session.known && !Hale.Session.current.ask
+    onBlankChanged: if (blank) {
+        page = "start";
+    }
     onSpokenChanged: line.say(spoken)
     // Somebody types on the desktop. The keyboard changes hands in the first pause.
     onQuietChanged: {
