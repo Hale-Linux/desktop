@@ -29,6 +29,10 @@ long=$(git ls-files -co --exclude-standard 2>/dev/null | grep -E '\.(qml|js|go|s
 long=$(for file in $long; do lines=$(wc -l < "$file"); ((lines <= 500)) || echo "$file has $lines lines, 500 are allowed"; done)
 [[ -z $long ]] || { echo "$long" >&2; exit 1; }
 
+# Colours come from the tokens, through Look.qml. The ring of a sky without graphics is the one that they do not have.
+own=$(grep -rnE '"#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?"' module plasmoids wallpapers --include='*.qml' | grep -v '/PlainSky.qml:' || true)
+[[ -z $own ]] || { printf 'colours written by hand:\n%s\n' "$own" >&2; exit 1; }
+
 # Scenes that could not be played (77) are a failure for whoever asked for them, and "make check" says it.
 unplayed() { make -s -o build -o lint -o test "$1" SESSION='sh -c "exit 77"' 2>&1; }
 if unplayed session > /dev/null || ! said=$(unplayed check) || [[ $said != *"NOT played"* ]]; then

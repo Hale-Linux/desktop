@@ -46,7 +46,7 @@ WallpaperItem {
             day: root.day
             phase: root.phase
             ink: !root.coloured ? (root.day ? Hale.Look.dayRing : Hale.Look.nightRing)
-                : root.lightness(root.tint) > 0.5 ? "#2A2723" : "#ECE9E3"
+                : root.lightness(root.tint) > 0.5 ? Hale.Look.darkInk : Hale.Look.lightInk
         }
     }
 

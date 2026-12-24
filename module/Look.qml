@@ -79,6 +79,10 @@ Item {
     readonly property color nightRing: design.moods.night.ring
     readonly property color nightSky: design.moods.night.sky
 
+    // Lines over a colour of which only the lightness is known. They are the same in every mood and every design.
+    readonly property color darkInk: Tokens.moods.day.text
+    readonly property color lightInk: Tokens.moods.night.text
+
     // The strip: everything on it has its middle on one line, and stands in places of the same height.
     readonly property var strip: design.strip
     // The strip says where it really stands, which can differ from what was wished.
