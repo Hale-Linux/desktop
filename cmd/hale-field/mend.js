@@ -11,6 +11,11 @@
     const ours = () => panels().filter(panel => panel.type === "org.halelinux.strip");
     let mended = false;
 
+    if (screenCount === 0) {
+        // At the end of a session: Plasma crashes when it is asked for the height of a strip then.
+        print("wait");
+        return;
+    }
     if (ours().length === 0) {
         if (panels().length > 0 && !had) {
             // somebody who arranged a desktop of their own
